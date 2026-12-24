@@ -1,4 +1,4 @@
-import { Text } from '@fluentui/react-components';
+import { Card, Text } from '@fluentui/react-components';
 import type { SeriesSummaryDto } from '../api/series';
 import { useEventStyles } from './events-styles';
 
@@ -58,6 +58,7 @@ export function SeriesSummaryTiles({
   label = 'Series summary',
   expectedLabel,
   period,
+  variant = 'rail',
 }: {
   summary: SeriesSummaryDto;
   occurrenceCount: number;
@@ -92,6 +93,8 @@ export function SeriesSummaryTiles({
     /** Every date's register, so the caption states how far the first date's figure holds. */
     readonly registers: readonly number[];
   };
+  /** `cards` draws the four facts as the event detail rail's 2×2 KPI dashboard. */
+  variant?: 'rail' | 'cards';
 }) {
   const styles = useEventStyles();
   // FR-6e: the roster is the window list's first figure, and the caption states how far it holds -
@@ -150,6 +153,22 @@ export function SeriesSummaryTiles({
       caption: offeringCount > 0 ? 'attached to this event' : 'None attached',
     },
   ];
+
+  if (variant === 'cards') {
+    return (
+      <section aria-label={label}>
+        <div className={styles.kpiGrid}>
+          {facts.map((fact) => (
+            <Card key={fact.label} className={styles.kpiCard}>
+              <Text className={styles.kpiLabel}>{fact.label}</Text>
+              <Text className={styles.kpiValue}>{fact.value}</Text>
+              <Text className={styles.kpiCaption}>{fact.caption}</Text>
+            </Card>
+          ))}
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className={styles.panel} aria-label={label}>

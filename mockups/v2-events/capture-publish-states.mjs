@@ -19,27 +19,27 @@ const set = 'v2-events';
 const states = [
   [
     '28-publish-pick-dialog',
-    'viewport',
+    're-cut 2026-12-24 (owner row-affordance ruling, Q4 - the page behind, and the active matrix on 30/31): the occurrence rows take the trailing row menu with the date as navigation, so the draft states keep the draft matrix (Sub-activities, Media, Cancel disabled with its reason under the panel) and the two active states carry Scheduled open on each future row; nothing in the dialog itself moved. viewport',
     're-cut 2026-12-16 (owner ruling on the publishing verb): the event detail’s verb is **Publish**, not Activate - new 2026-12-16 (round publish-opening-ui; AC-56/AC-62, grill Q3/Q4): the `422 template_ambiguous` door over the draft Sunday Evening Service detail - a Fluent Dropdown drawn open with the two offerable matches (Sunday announcement \u00b7 r8 \u00b7 ready, Evening welcome \u00b7 r3 \u00b7 ready), no default selection, so Publish stays unavailable; the hint names the three match refusals the pick resolves and the facts line names the event\'s own audience (128 of 150, Email 97, WhatsApp 54, SMS 128, Inbox 128). The detail beneath is the draft',
   ],
   [
     '29-publish-acknowledgement',
-    'viewport',
+    're-cut 2026-12-24 (owner row-affordance ruling, Q4 - the page behind, and the active matrix on 30/31): the occurrence rows take the trailing row menu with the date as navigation, so the draft states keep the draft matrix (Sub-activities, Media, Cancel disabled with its reason under the panel) and the two active states carry Scheduled open on each future row; nothing in the dialog itself moved. viewport',
     're-cut 2026-12-16 (owner ruling on the publishing verb): the event detail’s verb is **Publish**, not Activate - new 2026-12-16 (round publish-opening-ui; AC-56/AC-62, grill Q6): the `422 acknowledgement_required` door, reframed so the typed number reads as an arbitrary confirmation token - the field is labelled Type 128 to confirm and its help line says It\'s an arbitrary check that you\'ve read the reach — not a figure to work out - and it shows the API\'s own sentence (This act reaches 128 SMS messages, above the 100 the church confirms; carry an acknowledgement), an empty typed-count field with its hint, and Publish unavailable until a count is typed. The event stays a draft, so the detail beneath is the draft',
   ],
   [
     '30-publish-held',
-    'page',
+    're-cut 2026-12-24 (owner row-affordance ruling, Q4 - the page behind, and the active matrix on 30/31): the occurrence rows take the trailing row menu with the date as navigation, so the draft states keep the draft matrix (Sub-activities, Media, Cancel disabled with its reason under the panel) and the two active states carry Scheduled open on each future row; nothing in the dialog itself moved. page',
     're-cut 2026-12-16 (owner ruling on the publishing verb): the event detail’s verb is **Publish**, not Activate - new 2026-12-16 (round publish-opening-ui; AC-56/AC-62, grill Q8): active with `openedPlan: null` - the event is published (Status Active, Publish gone, Archive offered) and the warning MessageBar carries the shared coverage sentence Held - the cadence is too coarse for a starts slot, naming that nothing is in force and nothing was sent; the Notifications card reads Held with the same reason and keeps its one Open plan control',
   ],
   [
     '31-publish-opened',
-    'page',
+    're-cut 2026-12-24 (owner row-affordance ruling, Q4 - the page behind, and the active matrix on 30/31): the occurrence rows take the trailing row menu with the date as navigation, so the draft states keep the draft matrix (Sub-activities, Media, Cancel disabled with its reason under the panel) and the two active states carry Scheduled open on each future row; nothing in the dialog itself moved. page',
     're-cut 2026-12-16 (owner ruling on the publishing verb): the event detail’s verb is **Publish**, not Activate - new 2026-12-16 (round publish-opening-ui; AC-56/AC-62, grill Q9): the happy path after the verb - a success MessageBar naming the four openedPlan facts (Sunday announcement \u00b7 r8, plan revision r1, 7 instances, 128 SMS messages) with Open plan, and the Notifications card reading Covered, in force since 2 Dec 2026 10:05, next send 5 Dec 2026 09:00, Sunday announcement r8 frozen, plan r1',
   ],
   [
     '32-publish-refused',
-    'page',
+    're-cut 2026-12-24 (owner row-affordance ruling, Q4 - the page behind, and the active matrix on 30/31): the occurrence rows take the trailing row menu with the date as navigation, so the draft states keep the draft matrix (Sub-activities, Media, Cancel disabled with its reason under the panel) and the two active states carry Scheduled open on each future row; nothing in the dialog itself moved. page',
     're-cut 2026-12-16 (owner ruling on the publishing verb): the event detail’s verb is **Publish**, not Activate - new 2026-12-16 (round publish-opening-ui; AC-56/AC-62, grill Q5): the `422 no_matching_template` refusal over the draft detail - an error MessageBar titled with the code\'s own sentence (No template matches this event), the fact that the event stays a draft, and the repair pointer to Templates where the Applies to is authored; the page beneath is unchanged and Publish remains offered',
   ],
 ];

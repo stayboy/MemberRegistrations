@@ -32,6 +32,12 @@ export interface NotificationTemplateScope {
 
 export type NotificationSlotKind = 'announce' | 'reminder' | 'starts' | 'last';
 
+/** The three occurrence trigger kinds (event-occurrence-media Q1-Q3, Q14). */
+export type NotificationTriggerKind = 'occurrence_opened' | 'activity_start' | 'media_posted';
+
+/** Every content kind a template revision may carry: the slots plus the triggers. */
+export type NotificationContentKind = NotificationSlotKind | NotificationTriggerKind;
+
 export type NotificationSlotAnchor =
   'revision' | 'event_start' | 'event_end' | 'occurrence_start' | 'occurrence_end';
 
@@ -203,6 +209,17 @@ export interface NotificationTemplatePreviewSlot {
   readonly occurrenceCount: number | null;
 }
 
+/** One trigger kind rendered for one content channel with sample values (Q14). */
+export interface NotificationTemplateTriggerPreviewBlock {
+  readonly kind: NotificationTriggerKind;
+  readonly channel: NotificationChannel;
+  readonly subject: string | null;
+  readonly body: string;
+  readonly screens: readonly string[];
+  readonly html: string | null;
+  readonly templateName: string | null;
+}
+
 export interface NotificationTemplatePreview {
   readonly revision: number;
   readonly sampleEventId: string | null;
@@ -211,6 +228,8 @@ export interface NotificationTemplatePreview {
   /** One entry per schedule slot, in schedule order. */
   readonly slots: readonly NotificationTemplatePreviewSlot[];
   readonly blocks: readonly NotificationTemplatePreviewBlock[];
+  /** Trigger kinds defined on the revision, rendered with sample values (Q14). */
+  readonly triggers?: readonly NotificationTemplateTriggerPreviewBlock[];
   readonly counts: Readonly<{
     audience: number;
     email: number;

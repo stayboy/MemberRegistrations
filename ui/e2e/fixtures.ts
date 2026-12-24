@@ -128,7 +128,7 @@ export async function open(page: Page, route: `/${string}`): Promise<void> {
  * (`page.getByRole('menuitem', { name: … })`), so this returns nothing.
  */
 export async function openActions(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Actions' }).click();
+  await page.getByRole('button', { name: 'Actions', exact: true }).click();
 }
 
 // ---------------------------------------------------------------------------
@@ -2790,6 +2790,222 @@ function notificationTemplateDetail(
     ...overrides,
   };
 }
+
+/** The trigger-content template used by the round-2 trigger captures (80-83). */
+function notificationTriggerTemplateDetail(): NotificationTemplateDetail {
+  const emailDoc = (textBody: string) => ({
+    type: 'doc',
+    content: [{ type: 'paragraph', content: [{ type: 'text', text: textBody }] }],
+  });
+  const head = notificationTemplateRevision({
+    revision: 8,
+    state: 'draft',
+    schedule: [
+      { slotId: 'slot_announce', kind: 'announce', anchor: 'revision', offsetMinutes: 0 },
+      {
+        slotId: 'slot_reminder_1',
+        kind: 'reminder',
+        anchor: 'occurrence_start',
+        offsetMinutes: -2880,
+      },
+      {
+        slotId: 'slot_reminder_2',
+        kind: 'reminder',
+        anchor: 'occurrence_start',
+        offsetMinutes: -1440,
+      },
+      { slotId: 'slot_starts', kind: 'starts', anchor: 'occurrence_start', offsetMinutes: -30 },
+    ],
+    content: {
+      kinds: {
+        announce: {
+          email: {
+            subject: 'Sunday announcement',
+            body: emailDoc('Sunday Service is on Sunday at 09:00.'),
+            bodyText: 'Sunday Service is on Sunday at 09:00.',
+            bodyTextGenerated: true,
+          },
+          sms: { bodyText: 'Sunday announcement' },
+        },
+        reminder: {
+          sms: { bodyText: 'Reminder: Sunday at 09:00.' },
+          whatsapp: {
+            templateName: 'service_reminder_v1',
+            parameterMap: { eventName: 1, daysToGo: 2 },
+          },
+        },
+        starts: { sms: { bodyText: 'Service starts in 30 minutes.' } },
+        occurrence_opened: {
+          email: {
+            subject: 'Sunday Service is open',
+            body: emailDoc('Sunday Service is open — join us at {{startTime}} in {{venue}}.'),
+            bodyText: 'Sunday Service is open — join us at 09:00 in the Auditorium.',
+            bodyTextGenerated: false,
+          },
+          sms: { bodyText: '{{eventName}} has started. Join us at {{venue}}.' },
+          whatsapp: {
+            templateName: 'service_opened_v1',
+            parameterMap: { eventName: 1, eventDate: 2, venue: 3 },
+          },
+          ussd: { bodyText: 'Sunday Service has started. Join us at the Auditorium.' },
+        },
+        activity_start: {
+          email: {
+            subject: '{{subActivityName}} begins now',
+            body: emailDoc('{{subActivityName}} begins now, in {{venue}}.'),
+            bodyText: 'Bible study begins now, in the Auditorium.',
+            bodyTextGenerated: true,
+          },
+          sms: { bodyText: '{{subActivityName}} starts now at {{venue}}.' },
+          whatsapp: {
+            templateName: 'study_start_v1',
+            parameterMap: { subActivityName: 1, eventName: 2, startTime: 3 },
+          },
+        },
+        media_posted: {
+          email: {
+            subject: '{{mediaTitle}} is ready',
+            body: emailDoc('{{mediaTitle}} is ready · {{mediaUrl}}'),
+            bodyText: 'Order of service is ready · /m/9c1e',
+            bodyTextGenerated: true,
+          },
+          sms: { bodyText: '{{mediaTitle}}: {{mediaUrl}}' },
+          whatsapp: {
+            templateName: 'media_post_v1',
+            // mediaUrl is carried so the WhatsApp refusal dialog (mock 82) is reachable.
+            parameterMap: { mediaTitle: 1, subActivityName: 2, mediaUrl: 3 },
+          },
+          ussd: { bodyText: '{{mediaTitle}}: {{mediaUrl}}' },
+        },
+      },
+    },
+    publishedBy: null,
+    publishedAt: null,
+    publishSummary: null,
+    publishReason: null,
+    frozenAt: null,
+  });
+  return notificationTemplateDetail({
+    id: 'template-triggers',
+    name: 'Sunday announcement',
+    description: 'The weekly Sunday invite',
+    revisionCount: 8,
+    headRevision: head,
+    readyRevision: null,
+    revisions: [head],
+  });
+}
+
+const TRIGGER_PREVIEW_BLOCKS = [
+  {
+    kind: 'occurrence_opened' as const,
+    channel: 'email' as const,
+    subject: 'Sunday Service is open',
+    body: 'Sunday Service is open — join us at 09:00 in the Auditorium.',
+    screens: [],
+    html: null,
+    templateName: null,
+  },
+  {
+    kind: 'occurrence_opened' as const,
+    channel: 'sms' as const,
+    subject: null,
+    body: 'Sunday Service has started. Join us at the Auditorium.',
+    screens: [],
+    html: null,
+    templateName: null,
+  },
+  {
+    kind: 'occurrence_opened' as const,
+    channel: 'whatsapp' as const,
+    subject: null,
+    body: 'Sunday Service · 6 Dec 2026 · Auditorium',
+    screens: [],
+    html: null,
+    templateName: 'service_opened_v1',
+  },
+  {
+    kind: 'occurrence_opened' as const,
+    channel: 'ussd' as const,
+    subject: null,
+    body: 'Sunday Service has started. Join us at the Auditorium.',
+    screens: ['Sunday Service has started. Join us at the Auditorium.'],
+    html: null,
+    templateName: null,
+  },
+  {
+    kind: 'activity_start' as const,
+    channel: 'email' as const,
+    subject: 'Bible study begins now',
+    body: 'Bible study begins now, in the Auditorium.',
+    screens: [],
+    html: null,
+    templateName: null,
+  },
+  {
+    kind: 'activity_start' as const,
+    channel: 'sms' as const,
+    subject: null,
+    body: 'Bible study starts now at the Auditorium.',
+    screens: [],
+    html: null,
+    templateName: null,
+  },
+  {
+    kind: 'activity_start' as const,
+    channel: 'whatsapp' as const,
+    subject: null,
+    body: 'Bible study · Sunday Service · 09:00',
+    screens: [],
+    html: null,
+    templateName: 'study_start_v1',
+  },
+  {
+    kind: 'activity_start' as const,
+    channel: 'ussd' as const,
+    subject: null,
+    body: 'Bible study starts now at the Auditorium.',
+    screens: ['Bible study starts now at the Auditorium.'],
+    html: null,
+    templateName: null,
+  },
+  {
+    kind: 'media_posted' as const,
+    channel: 'email' as const,
+    subject: 'Order of service is ready',
+    body: 'Order of service is ready · /m/9c1e',
+    screens: [],
+    html: null,
+    templateName: null,
+  },
+  {
+    kind: 'media_posted' as const,
+    channel: 'sms' as const,
+    subject: null,
+    body: 'Order of service: /m/9c1e',
+    screens: [],
+    html: null,
+    templateName: null,
+  },
+  {
+    kind: 'media_posted' as const,
+    channel: 'whatsapp' as const,
+    subject: null,
+    body: 'Order of service · Bible study',
+    screens: [],
+    html: null,
+    templateName: 'media_post_v1',
+  },
+  {
+    kind: 'media_posted' as const,
+    channel: 'ussd' as const,
+    subject: null,
+    body: 'Order of service: /m/9c1e',
+    screens: ['Order of service: /m/9c1e'],
+    html: null,
+    templateName: null,
+  },
+];
 
 /** The `If-Match` token the fixture's detail read advertises. */
 const NOTIFICATION_TEMPLATE_ETAG = '"e2e-template-3"';
@@ -6004,6 +6220,8 @@ function buildRoutes(
   recordEventPatch: (body: unknown) => void,
   recordWrite: EventWriteRecorder,
   composeState: ComposeStubState,
+  triggerPreviewMode: () => 'ack' | 'reach' | 'no-notice',
+  openedOccurrence: () => boolean,
 ): readonly RouteEntry[] {
   // The action-state events exist for the capture-state tests; they are opt-in so a
   // session dated today cannot win another surface's "next session" selection.
@@ -6028,6 +6246,232 @@ function buildRoutes(
     HEADCOUNTS.map((headcount) => [headcount.id, headcount]),
   );
   let headcountSeq = HEADCOUNTS.length;
+
+  // The occurrence-media portal's per-occurrence state (round 2): the first
+  // occurrence of event-1 carries sub-activities and four media items so the
+  // signed tab/dialog states are reachable from the existing fixture.
+  const OCC = 'event-1@2026-01-04';
+  const occurrenceOpenState = new Map<string, Record<string, unknown>>([
+    [
+      'event-1@2026-01-18',
+      {
+        occurrenceId: 'event-1@2026-01-18',
+        opened: null,
+        scheduledFor: '2026-01-18T09:00:00.000Z',
+        voided: null,
+      },
+    ],
+  ]);
+  const occurrenceSubState = new Map<string, Array<Record<string, unknown>>>([
+    [
+      OCC,
+      [
+        {
+          id: 'sub-1',
+          occurrenceId: OCC,
+          name: 'Bible study',
+          startTime: '10:00',
+          endTime: '11:00',
+          status: 'scheduled',
+          venue: 'Main auditorium',
+          createdBy: 'officer-1',
+          createdAt: '2026-01-04T08:30:00.000Z',
+          updatedBy: 'officer-1',
+          updatedAt: '2026-01-04T08:30:00.000Z',
+          cancelledAt: null,
+          cancelledBy: null,
+          cancelReason: null,
+        },
+        {
+          id: 'sub-2',
+          occurrenceId: OCC,
+          name: 'Sermon',
+          startTime: '11:00',
+          endTime: null,
+          status: 'cancelled',
+          venue: 'Main auditorium',
+          createdBy: 'officer-1',
+          createdAt: '2026-01-04T08:35:00.000Z',
+          updatedBy: 'officer-1',
+          updatedAt: '2026-01-04T08:40:00.000Z',
+          cancelledAt: '2026-01-04T08:40:00.000Z',
+          cancelledBy: 'officer-1',
+          cancelReason: 'Preacher delayed',
+        },
+      ],
+    ],
+  ]);
+  const occurrenceMediaState = new Map<string, Array<Record<string, unknown>>>([
+    [
+      OCC,
+      [
+        {
+          id: 'media-1',
+          occurrenceId: OCC,
+          subActivityId: null,
+          subActivityName: null,
+          kind: 'link',
+          title: 'Watch the service',
+          description: null,
+          status: 'published',
+          visibleUntil: null,
+          token: '1'.repeat(32),
+          shortToken: '9c1e0123456789ab',
+          url: `/m/${'1'.repeat(32)}`,
+          shortUrl: '/m/9c1e0123456789ab',
+          revision: 2,
+          content: {
+            linkUrl: 'https://live.example/service',
+            contentType: null,
+            byteSize: null,
+            sha256: null,
+          },
+          postedAt: '2026-01-04T09:35:00.000Z',
+          postedBy: 'officer-1',
+          withdrawnAt: null,
+          withdrawnBy: null,
+          withdrawReason: null,
+          copiedFromItemId: null,
+          createdBy: 'officer-1',
+          createdAt: '2026-01-04T08:30:00.000Z',
+          updatedBy: 'officer-1',
+          updatedAt: '2026-01-04T09:35:00.000Z',
+        },
+        {
+          id: 'media-2',
+          occurrenceId: OCC,
+          subActivityId: 'sub-1',
+          subActivityName: 'Bible study',
+          kind: 'pdf',
+          title: 'Bible study notes — Week 3',
+          description: null,
+          status: 'published',
+          visibleUntil: '2026-01-11T23:59:59.000Z',
+          token: '2'.repeat(32),
+          shortToken: '9c1e222222222222',
+          url: `/m/${'2'.repeat(32)}`,
+          shortUrl: '/m/9c1e222222222222',
+          revision: 1,
+          content: {
+            linkUrl: null,
+            contentType: 'application/pdf',
+            byteSize: 98304,
+            sha256: null,
+          },
+          postedAt: '2026-01-04T10:04:00.000Z',
+          postedBy: 'officer-1',
+          withdrawnAt: null,
+          withdrawnBy: null,
+          withdrawReason: null,
+          copiedFromItemId: null,
+          createdBy: 'officer-1',
+          createdAt: '2026-01-04T08:40:00.000Z',
+          updatedBy: 'officer-1',
+          updatedAt: '2026-01-04T10:04:00.000Z',
+        },
+        {
+          id: 'media-3',
+          occurrenceId: OCC,
+          subActivityId: null,
+          subActivityName: null,
+          kind: 'pdf',
+          title: 'Order of service',
+          description: null,
+          status: 'draft',
+          visibleUntil: null,
+          token: '3'.repeat(32),
+          shortToken: '9c1e333333333333',
+          url: `/m/${'3'.repeat(32)}`,
+          shortUrl: '/m/9c1e333333333333',
+          revision: 1,
+          content: {
+            linkUrl: null,
+            contentType: 'application/pdf',
+            byteSize: 219136,
+            sha256: null,
+          },
+          postedAt: null,
+          postedBy: null,
+          withdrawnAt: null,
+          withdrawnBy: null,
+          withdrawReason: null,
+          copiedFromItemId: null,
+          createdBy: 'officer-1',
+          createdAt: '2026-01-04T08:45:00.000Z',
+          updatedBy: 'officer-1',
+          updatedAt: '2026-01-04T08:45:00.000Z',
+        },
+      ],
+    ],
+  ]);
+  function occurrenceOpenFor(occurrenceId: string): Record<string, unknown> {
+    if (openedOccurrence() && occurrenceId === OCC) {
+      return {
+        occurrenceId,
+        opened: {
+          id: 'open-1',
+          openedAt: '2026-01-04T09:04:00.000Z',
+          openedBy: 'officer-1',
+          scheduled: false,
+          scheduledFor: null,
+        },
+        scheduledFor: null,
+        voided: null,
+      };
+    }
+    return (
+      occurrenceOpenState.get(occurrenceId) ?? {
+        occurrenceId,
+        opened: null,
+        scheduledFor: null,
+        voided: null,
+      }
+    );
+  }
+  function triggerPreviewFor(occurrenceId: string, kind: string): Record<string, unknown> {
+    const occurrenceDate = occurrenceId.split('@')[1] ?? '2026-01-04';
+    if (triggerPreviewMode() === 'no-notice') {
+      return {
+        kind,
+        occurrenceId,
+        occurrenceDate,
+        willNotify: false,
+        reason: 'no_plan',
+        projected: {
+          recipients: 0,
+          channels: { email: 0, sms: 0, whatsapp: 0 },
+        },
+        smsReach: 0,
+        smsConfirmThreshold: 100,
+        acknowledgementRequired: false,
+        smsBodyPresent: false,
+        kindSuppressed: false,
+        smsSuppressed: false,
+        message: 'No trigger notice will send.',
+      };
+    }
+    return {
+      kind,
+      occurrenceId,
+      occurrenceDate,
+      willNotify: true,
+      reason: null,
+      projected: {
+        recipients: 150,
+        channels: { email: 97, sms: 128, whatsapp: 54 },
+      },
+      smsReach: 128,
+      smsConfirmThreshold: 100,
+      acknowledgementRequired: triggerPreviewMode() === 'ack',
+      smsBodyPresent: true,
+      kindSuppressed: false,
+      smsSuppressed: false,
+      message:
+        triggerPreviewMode() === 'ack'
+          ? '128 members will be notified.'
+          : 'A trigger notice will send to 150 recipients.',
+    };
+  }
 
   /**
    * The close a test just recorded, per event id: the action-state pair's parent read has to show the
@@ -6094,6 +6538,7 @@ function buildRoutes(
   /** FR-46/FR-75: the notification template's own state, so a write is visible to the refetch. */
   const templateState = new Map<string, NotificationTemplateDetail>([
     ['template-1', notificationTemplateDetail()],
+    ['template-triggers', notificationTriggerTemplateDetail()],
   ]);
   let templateSeq = 0;
 
@@ -6376,7 +6821,10 @@ function buildRoutes(
             `revision ${revision} does not exist`,
           );
         }
-        return reply(notificationTemplatePreview({ sampleEventId, revision }));
+        const preview = notificationTemplatePreview({ sampleEventId, revision });
+        return reply(
+          id === 'template-triggers' ? { ...preview, triggers: TRIGGER_PREVIEW_BLOCKS } : preview,
+        );
       },
     },
     {
@@ -7713,6 +8161,331 @@ function buildRoutes(
         return reply(event, 200, { ETag: '"e2e-event"' });
       },
     },
+    // --- Occurrence-media portal (round 2) --------------------------------
+    {
+      method: 'GET',
+      pattern: /^\/gateway\/v1\/events\/([^/]+)\/occurrences\/([^/]+)\/trigger-preview$/,
+      handle: (call, [, occurrenceId]) =>
+        reply(triggerPreviewFor(occurrenceId!, call.search.get('kind') ?? 'occurrence_opened')),
+    },
+    {
+      method: 'GET',
+      pattern: /^\/gateway\/v1\/events\/([^/]+)\/occurrences\/([^/]+)\/open$/,
+      handle: (_call, [, occurrenceId]) => reply(occurrenceOpenFor(occurrenceId!)),
+    },
+    {
+      method: 'POST',
+      pattern: /^\/gateway\/v1\/events\/([^/]+)\/occurrences\/([^/]+)\/open$/,
+      handle: (_call, [, occurrenceId]) => {
+        const current = occurrenceOpenFor(occurrenceId!);
+        const next = {
+          ...current,
+          opened: {
+            id: 'open-1',
+            openedAt: '2026-01-04T09:02:00.000Z',
+            openedBy: 'officer-1',
+            scheduled: false,
+            scheduledFor: null,
+          },
+          scheduledFor: null,
+          created: true,
+          notice: {
+            kind: 'occurrence_opened',
+            status: 'queued',
+            reason: null,
+            instanceId: 'trigger-instance-1',
+            shortfall: null,
+            message: 'The trigger notice is queued.',
+          },
+        };
+        occurrenceOpenState.set(occurrenceId!, next);
+        return reply(next, 201);
+      },
+    },
+    {
+      method: 'PUT',
+      pattern: /^\/gateway\/v1\/events\/([^/]+)\/occurrences\/([^/]+)\/open-schedule$/,
+      handle: (call, [, occurrenceId]) => {
+        const body = asRecord(call.body);
+        const next = {
+          ...occurrenceOpenFor(occurrenceId!),
+          scheduledFor: text(body.scheduledFor),
+        };
+        occurrenceOpenState.set(occurrenceId!, next);
+        return reply(next);
+      },
+    },
+    {
+      method: 'DELETE',
+      pattern: /^\/gateway\/v1\/events\/([^/]+)\/occurrences\/([^/]+)\/open-schedule$/,
+      handle: (_call, [, occurrenceId]) => {
+        const next = { ...occurrenceOpenFor(occurrenceId!), scheduledFor: null };
+        occurrenceOpenState.set(occurrenceId!, next);
+        return reply(next);
+      },
+    },
+    {
+      method: 'POST',
+      pattern: /^\/gateway\/v1\/events\/([^/]+)\/occurrences\/([^/]+)\/open\/void$/,
+      handle: (call, [, occurrenceId]) => {
+        const body = asRecord(call.body);
+        const next = {
+          occurrenceId: occurrenceId!,
+          opened: null,
+          scheduledFor: null,
+          voided: {
+            id: 'void-1',
+            at: '2026-01-04T09:30:00.000Z',
+            actor: 'officer-1',
+            reason: text(body.reason),
+          },
+          created: true,
+          suppressedInstance: false,
+        };
+        occurrenceOpenState.set(occurrenceId!, next);
+        return reply(next);
+      },
+    },
+    {
+      method: 'GET',
+      pattern: /^\/gateway\/v1\/events\/([^/]+)\/occurrences\/([^/]+)\/sub-activities$/,
+      handle: (_call, [, occurrenceId]) =>
+        reply({ items: occurrenceSubState.get(occurrenceId!) ?? [] }),
+    },
+    {
+      method: 'POST',
+      pattern: /^\/gateway\/v1\/events\/([^/]+)\/occurrences\/([^/]+)\/sub-activities$/,
+      handle: (call, [, occurrenceId]) => {
+        const body = asRecord(call.body);
+        const items = occurrenceSubState.get(occurrenceId!) ?? [];
+        const created = {
+          id: `sub-${items.length + 1}`,
+          occurrenceId: occurrenceId!,
+          name: text(body.name),
+          startTime: text(body.startTime),
+          endTime: optionalText(body.endTime),
+          status: 'scheduled',
+          venue: 'Main auditorium',
+          createdBy: 'officer-1',
+          createdAt: '2026-01-04T09:00:00.000Z',
+          updatedBy: 'officer-1',
+          updatedAt: '2026-01-04T09:00:00.000Z',
+          cancelledAt: null,
+          cancelledBy: null,
+          cancelReason: null,
+        };
+        occurrenceSubState.set(occurrenceId!, [...items, created]);
+        return reply(created, 201);
+      },
+    },
+    {
+      method: 'PATCH',
+      pattern: /^\/gateway\/v1\/events\/([^/]+)\/occurrences\/([^/]+)\/sub-activities\/([^/]+)$/,
+      handle: (call, [, occurrenceId, subId]) => {
+        const body = asRecord(call.body);
+        const items = occurrenceSubState.get(occurrenceId!) ?? [];
+        const current = items.find((item) => item.id === subId);
+        if (!current) return problem(404, 'Sub-activity not found');
+        const updated = {
+          ...current,
+          ...(body.name !== undefined ? { name: text(body.name) } : {}),
+          ...(body.startTime !== undefined ? { startTime: text(body.startTime) } : {}),
+          ...(body.endTime !== undefined ? { endTime: optionalText(body.endTime) } : {}),
+        };
+        occurrenceSubState.set(
+          occurrenceId!,
+          items.map((item) => (item.id === subId ? updated : item)),
+        );
+        return reply(updated);
+      },
+    },
+    {
+      method: 'POST',
+      pattern:
+        /^\/gateway\/v1\/events\/([^/]+)\/occurrences\/([^/]+)\/sub-activities\/([^/]+)\/cancel$/,
+      handle: (call, [, occurrenceId, subId]) => {
+        const body = asRecord(call.body);
+        const items = occurrenceSubState.get(occurrenceId!) ?? [];
+        const current = items.find((item) => item.id === subId);
+        if (!current) return problem(404, 'Sub-activity not found');
+        const updated = {
+          ...current,
+          status: 'cancelled',
+          cancelledAt: '2026-01-04T09:10:00.000Z',
+          cancelledBy: 'officer-1',
+          cancelReason: optionalText(body.reason),
+        };
+        occurrenceSubState.set(
+          occurrenceId!,
+          items.map((item) => (item.id === subId ? updated : item)),
+        );
+        return reply(updated);
+      },
+    },
+    {
+      method: 'GET',
+      pattern: /^\/gateway\/v1\/events\/([^/]+)\/occurrences\/([^/]+)\/media$/,
+      handle: (_call, [, occurrenceId]) =>
+        reply({ items: occurrenceMediaState.get(occurrenceId!) ?? [] }),
+    },
+    {
+      method: 'POST',
+      pattern: /^\/gateway\/v1\/events\/([^/]+)\/occurrences\/([^/]+)\/media$/,
+      handle: (call, [, occurrenceId]) => {
+        const items = occurrenceMediaState.get(occurrenceId!) ?? [];
+        const query = call.search;
+        const isPdf = String(call.headers['content-type'] ?? '').includes('application/pdf');
+        const body = asRecord(call.body);
+        const id = `media-${items.length + 1}`;
+        const title = isPdf ? text(query.get('title')) : text(body.title);
+        const created = {
+          id,
+          occurrenceId: occurrenceId!,
+          subActivityId: isPdf
+            ? optionalText(query.get('subActivityId'))
+            : optionalText(body.subActivityId),
+          subActivityName: null,
+          kind: isPdf ? 'pdf' : 'link',
+          title,
+          description: isPdf
+            ? optionalText(query.get('description'))
+            : optionalText(body.description),
+          status: 'draft',
+          visibleUntil: isPdf
+            ? optionalText(query.get('visibleUntil'))
+            : optionalText(body.visibleUntil),
+          token: `${items.length + 4}`.repeat(32).slice(0, 32),
+          shortToken: `9c1e44${String(items.length + 1).padStart(10, '0')}`,
+          url: `/m/${'4'.repeat(32)}`,
+          shortUrl: '/m/9c1e444444444444',
+          revision: 1,
+          content: isPdf
+            ? { linkUrl: null, contentType: 'application/pdf', byteSize: 1024, sha256: null }
+            : { linkUrl: text(body.linkUrl), contentType: null, byteSize: null, sha256: null },
+          postedAt: null,
+          postedBy: null,
+          withdrawnAt: null,
+          withdrawnBy: null,
+          withdrawReason: null,
+          copiedFromItemId: null,
+          createdBy: 'officer-1',
+          createdAt: '2026-01-04T09:00:00.000Z',
+          updatedBy: 'officer-1',
+          updatedAt: '2026-01-04T09:00:00.000Z',
+        };
+        occurrenceMediaState.set(occurrenceId!, [...items, created]);
+        return reply({ item: created, copiedToOccurrenceIds: [], notice: null }, 201, {
+          Location: `/v1/events/${occurrenceId}/media/${id}`,
+        });
+      },
+    },
+    {
+      method: 'PATCH',
+      pattern: /^\/gateway\/v1\/events\/([^/]+)\/occurrences\/([^/]+)\/media\/([^/]+)$/,
+      handle: (call, [, occurrenceId, mediaId]) => {
+        const body = asRecord(call.body);
+        const items = occurrenceMediaState.get(occurrenceId!) ?? [];
+        const current = items.find((item) => item.id === mediaId);
+        if (!current) return problem(404, 'Media not found');
+        const updated = {
+          ...current,
+          ...(body.title !== undefined ? { title: text(body.title) } : {}),
+          ...(body.description !== undefined
+            ? { description: optionalText(body.description) }
+            : {}),
+          ...(body.subActivityId !== undefined
+            ? { subActivityId: optionalText(body.subActivityId) }
+            : {}),
+          ...(body.visibleUntil !== undefined
+            ? { visibleUntil: optionalText(body.visibleUntil) }
+            : {}),
+        };
+        occurrenceMediaState.set(
+          occurrenceId!,
+          items.map((item) => (item.id === mediaId ? updated : item)),
+        );
+        return reply({ item: updated, copiedToOccurrenceIds: [], notice: null });
+      },
+    },
+    {
+      method: 'POST',
+      pattern: /^\/gateway\/v1\/events\/([^/]+)\/occurrences\/([^/]+)\/media\/([^/]+)\/replace$/,
+      handle: (call, [, occurrenceId, mediaId]) => {
+        const body = asRecord(call.body);
+        const items = occurrenceMediaState.get(occurrenceId!) ?? [];
+        const current = items.find((item) => item.id === mediaId);
+        if (!current) return problem(404, 'Media not found');
+        const isPdf = String(call.headers['content-type'] ?? '').includes('application/pdf');
+        const updated = {
+          ...current,
+          ...(body.title !== undefined ? { title: text(body.title) } : {}),
+          ...(body.linkUrl !== undefined
+            ? { content: { ...(current.content as object), linkUrl: text(body.linkUrl) } }
+            : {}),
+          revision: Number(current.revision ?? 1) + 1,
+        };
+        if (isPdf && call.search.get('title')) updated.title = call.search.get('title')!;
+        occurrenceMediaState.set(
+          occurrenceId!,
+          items.map((item) => (item.id === mediaId ? updated : item)),
+        );
+        return reply({ item: updated, copiedToOccurrenceIds: [], notice: null });
+      },
+    },
+    {
+      method: 'POST',
+      pattern: /^\/gateway\/v1\/events\/([^/]+)\/occurrences\/([^/]+)\/media\/([^/]+)\/post$/,
+      handle: (_call, [, occurrenceId, mediaId]) => {
+        const items = occurrenceMediaState.get(occurrenceId!) ?? [];
+        const current = items.find((item) => item.id === mediaId);
+        if (!current) return problem(404, 'Media not found');
+        const updated = {
+          ...current,
+          status: 'published',
+          postedAt: '2026-01-04T09:15:00.000Z',
+          postedBy: 'officer-1',
+          updatedAt: '2026-01-04T09:15:00.000Z',
+        };
+        occurrenceMediaState.set(
+          occurrenceId!,
+          items.map((item) => (item.id === mediaId ? updated : item)),
+        );
+        return reply({
+          item: updated,
+          copiedToOccurrenceIds: [],
+          notice: {
+            kind: 'media_posted',
+            status: 'queued',
+            reason: null,
+            instanceId: 'trigger-instance-2',
+            shortfall: null,
+            message: 'The trigger notice is queued.',
+          },
+        });
+      },
+    },
+    {
+      method: 'POST',
+      pattern: /^\/gateway\/v1\/events\/([^/]+)\/occurrences\/([^/]+)\/media\/([^/]+)\/withdraw$/,
+      handle: (call, [, occurrenceId, mediaId]) => {
+        const body = asRecord(call.body);
+        const items = occurrenceMediaState.get(occurrenceId!) ?? [];
+        const current = items.find((item) => item.id === mediaId);
+        if (!current) return problem(404, 'Media not found');
+        const updated = {
+          ...current,
+          status: 'withdrawn',
+          withdrawnAt: '2026-01-04T09:25:00.000Z',
+          withdrawnBy: 'officer-1',
+          withdrawReason: optionalText(body.reason),
+        };
+        occurrenceMediaState.set(
+          occurrenceId!,
+          items.map((item) => (item.id === mediaId ? updated : item)),
+        );
+        return reply({ item: updated, copiedToOccurrenceIds: [], notice: null });
+      },
+    },
     {
       method: 'GET',
       pattern: /^\/gateway\/v1\/events\/([^/]+)\/headcounts$/,
@@ -8140,6 +8913,10 @@ class GatewayStub {
    * produces (drawings 28-32). Unset, its one ready match opens the plan.
    */
   publishDoor: PublishDoorScenario = 'opened';
+  /** The trigger-preview state (acknowledgement, reach-only or no-notice). */
+  triggerPreview: 'ack' | 'reach' | 'no-notice' = 'ack';
+  /** Opt-in: the fixture occurrence carries an opened fact (Void opening / marker). */
+  openedOccurrence = false;
   /**
    * Opt-in: the reply the confirmed import POSTs give. Unset, the stub accepts the rows and reports
    * one batch. The behavioural ACs assert the summary and the `422 import_failed` body, so the test
@@ -8182,6 +8959,8 @@ class GatewayStub {
       else this.lastExceptionDelete = write;
     },
     this.compose,
+    () => this.triggerPreview,
+    () => this.openedOccurrence,
   );
 
   /** The next reasons read answers the empty catalogue (drawing 72). */

@@ -18,7 +18,7 @@ const set = 'v2-events';
 const states = [
   {
     state: '22-event-detail-period',
-    note: 'the settled Monday-start calendar (524a52c): Miracle Sunday is now 6 Dec 2026, 3 Jan and 7 Feb 2027 - the meta line, the Dates tile caption, the schedule summary, cycles in this window, the first cycle\'s week and the sessions total re-stated; the provenance line "Communion Week · Sundays · monthly" names no date and is unchanged',
+    note: 're-cut 2026-12-24 (owner row-affordance ruling, Q6): the date rows take the settled affordance - the date is the row navigation and each row carries the trailing menu with the active matrix (Scheduled open on the two future dates, Sub-activities, Media, then Cancel; no opening verb on the past unopened 6 Dec row) - while the period provenance line, the rule panel and the 12-expected counts are unchanged',
   },
   {
     state: '23-event-detail-period-preview',

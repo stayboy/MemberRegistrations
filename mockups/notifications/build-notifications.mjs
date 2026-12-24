@@ -1871,14 +1871,201 @@ ${previewEmailBlock()}
       </div>`;
 
 /* --------------------------------------------------------------------------------------------
- * 49 - the Add a send control dialog, over the in-force plan page (28).
+ * The three trigger kinds, as one block inside Schedule & content (occurrence-media spec Q9, Q14).
  *
- * The axis comes first, then that axis's own value, because the three do not share one list: a kind
- * is a whole announcement on every channel, a slot is one position in a kind, and a channel is one
- * delivery surface - the inbox is not one (FR-90, FR-91). Drawn with the Slot axis chosen and the
- * second reminder named by kind and position, never by an id. The note is optional and the control
- * reaches only work not yet sent (FR-90, FR-92).
+ * A template revision may define content for `occurrence_opened`, `activity_start` and
+ * `media_posted` **alongside** its 1-20 time-offset slots, so the block sits under the slot matrix
+ * behind the slot-less `change` body's own divider (`change-sep`): it is never a slot, carries no
+ * offset and no anchor, and the kind's condition is the whole of its "schedule". The channel lines
+ * are the slot rows' - one labelled line per channel, the whole line opening that channel's editor.
  * ------------------------------------------------------------------------------------------ */
+const triggerRows = [
+  {
+    name: 'Occurrence opened',
+    code: 'occurrence_opened',
+    when: 'an officer <b>marks opened</b>',
+    resolves: 'on the commit · or at the officer’s set instant, from the tick',
+    cells: {
+      email: 'Sunday Service is open · join us at {{startTime}} in {{venue}}.',
+      sms: '{{eventName}} has started. Join us at {{venue}}.',
+      whatsapp: 'service_opened_v1 · {{eventName}}, {{eventDate}}, {{venue}}',
+    },
+  },
+  {
+    name: 'Sub-activity start',
+    code: 'activity_start',
+    when: 'a sub-activity’s <b>start time</b> is reached',
+    resolves: 'from the tick, within 15 minutes of the start · never for a past start',
+    cells: {
+      email: '{{subActivityName}} begins now, in {{venue}}.',
+      sms: '{{subActivityName}} starts now at {{venue}}.',
+      whatsapp: 'study_start_v1 · {{subActivityName}}, {{eventName}}, {{startTime}}',
+    },
+  },
+  {
+    name: 'Media live',
+    code: 'media_posted',
+    when: 'an item is <b>posted</b>',
+    resolves: 'on the commit · held to the first opening outside quiet hours',
+    cells: {
+      email: '{{mediaTitle}} is ready · {{mediaUrl}}',
+      sms: '{{mediaTitle}}: {{mediaUrl}}',
+      whatsapp: 'media_post_v1 · {{mediaTitle}}, {{subActivityName}}',
+    },
+  },
+];
+
+/* A function, not a constant: the channel lines it composes are declared after this block, and the
+   evaluation must wait for them. */
+const triggerBlock = () => `              <div class="change-sep">Trigger content · 3 kinds, no schedule</div>
+              <div class="slot-grid triggers" aria-label="Trigger content, one row per trigger kind, with the condition it fires on and every channel it carries">
+                <div class="slot-head"><span>Kind</span><span>Fires when</span><span>Content</span></div>
+${triggerRows
+  .map(
+    (row, index) => `                <div class="slot-row">
+                  <div class="slot-main">
+                    <div class="slot-kind"><span class="row-marker" aria-hidden="true">${index + 1}</span><span>${row.name}</span></div>
+                    <div class="slot-when">
+                      <div class="off">${row.when}</div>
+                      <div class="res">${row.resolves}</div>
+                    </div>
+                    <div class="slot-content">
+${channelLines(row, index, () => `the ${row.name} trigger`)}
+                    </div>
+                  </div>
+                </div>`,
+  )
+  .join('\n')}
+              </div>
+              <p class="note" style="margin-top:10px">A trigger kind is <b>not a slot</b>: it carries no offset, no anchor and no row in the schedule, and its condition is the whole of when it fires. The three kinds are closed - <span class="mono">occurrence_opened</span>, <span class="mono">activity_start</span> and <span class="mono">media_posted</span> - and a revision defines their content beside its slots, never instead of them: a template still needs at least one scheduled slot (FR-70). <b>WhatsApp</b> carries the title and the sub-activity name only, so <span class="mono">{{mediaUrl}}</span> is refused there and allowed in email, SMS, inbox and the USSD body (Q14). <b>Sub-activity start</b> fires from the tick within 15 minutes of the start, and nothing fires for a start already past.</p>`;
+
+/* The trigger block's own rules: the kind column carries a name where a slot carries its kind, so it
+   needs the words' width; nothing else is restyled. */
+const triggerCss = `
+      .slot-grid.triggers .slot-head, .slot-grid.triggers .slot-main { grid-template-columns: 150px 236px minmax(0, 1fr); }
+      .slot-grid.triggers { margin-top: 2px; }
+      /* A long reference list pages at 20 names, like every grid in the set. */
+      /* Status pills: shrink-to-fit, centred, semibold, a hairline in the status colour (owner, 2026-12-24). */
+      .grid-table .badge { width: 8.5rem; max-width: 100%; } /* one width inside a grid */
+      .badge { display: inline-flex; width: fit-content; max-width: 8.5rem; min-height: 18px; padding: 0 8px; align-items: center; justify-content: center; text-align: center; vertical-align: middle; border: 1px solid currentColor; font-weight: 600; }
+      .pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--hair); }
+      .pager-line { font-size: 11.5px; color: var(--muted); }
+      .pager-verbs { display: flex; gap: 6px; }
+      .kind-picker { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+      .kind-picker .chip { border: 1px solid var(--line); background: var(--surface); }
+      .kind-picker .chip.active { background: var(--field); border-color: var(--control-line); font-weight: 600; }
+      .kind-note { color: var(--muted); font-size: 11.5px; }
+      /* A refused WhatsApp parameter: the atom is legal elsewhere, so it is struck rather than hidden. */
+      .param-row.refused .mono { color: #a4262c; text-decoration: line-through; }
+`;
+
+/* --------------------------------------------------------------------------------------------
+ * 82 - the media_posted trigger's WhatsApp content, and the atom it refuses.
+ *
+ * WhatsApp is a structured form over an approved template, and v1 has no URL-button template, so
+ * `{{mediaUrl}}` cannot be a parameter: it is drawn in the refused state the save answers. The three
+ * accepted atoms and the form are the slot dialog's own.
+ * ------------------------------------------------------------------------------------------ */
+const triggerWhatsAppDialog = () => `      <div class="overlay page">
+        <div class="dialog" style="width: 900px">
+          <div class="dialog-head"><h2>Media live · WhatsApp</h2><button class="dialog-close" aria-label="Close">×</button></div>
+          <div class="wizard-body">
+            <nav class="v-stepper" aria-label="Form steps">
+              <div class="v-step done"><div class="bubble">${tick}</div><div class="v-label"><b>Kind</b><span>media_posted · no slot</span></div></div>
+              <div class="v-connector" aria-hidden="true"></div>
+              <div class="v-step current" aria-current="step"><div class="bubble">2</div><div class="v-label"><b>Content</b><span>four channels · WhatsApp</span></div></div>
+              <div class="v-connector" aria-hidden="true"></div>
+              <div class="v-step"><div class="bubble">3</div><div class="v-label"><b>Preview</b><span>the sample render</span></div></div>
+            </nav>
+            <div class="wizard-pane">
+              <p class="dialog-context">Fires when an item is posted · on the commit, held to the first opening outside quiet hours · opened from the WhatsApp line</p>
+              <div class="ch-tabs">
+                <button class="chip">Email</button>
+                <button class="chip">SMS</button>
+                <button class="chip active">WhatsApp</button>
+                <button class="chip">Inbox</button>
+              </div>
+              <div class="warning" role="alert">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6" /><path d="m5.9 5.9 4.2 4.2M10.1 5.9 5.9 10.1" /></svg>
+                <span><b>{{mediaUrl}} is not allowed on WhatsApp.</b> WhatsApp carries the title and the sub-activity name only — v1 has no URL-button template, so the link parameter is refused with <span class="mono">422 unsupported_variable</span>. Remove it, or put the link in the email, SMS or inbox body.</span>
+              </div>
+              <div class="field"><label>Approved template name</label><div class="input">media_post_v1 ${chev}</div></div>
+              <p class="note">Chosen from <span class="mono">notification_defaults.whatsapp_templates</span>, which stays the allowlist; a name outside it is refused (FR-62).</p>
+              <div class="sub-head"><h3>Ordered parameters</h3><span class="chan-count">2 parameters · every parameter must resolve</span></div>
+              <div>
+                <div class="param-row"><span class="idx">1</span><span>{{1}}</span><span class="mono">{{mediaTitle}}</span><span class="spacer"></span><button class="btn small">Remove</button></div>
+                <div class="param-row"><span class="idx">2</span><span>{{2}}</span><span class="mono">{{subActivityName}}</span><span class="spacer"></span><button class="btn small">Remove</button></div>
+                <div class="param-row refused"><span class="idx">3</span><span>{{3}}</span><span class="mono">{{mediaUrl}}</span><span class="chan-count">refused — WhatsApp has no URL parameter</span><span class="spacer"></span><button class="btn small">Remove</button></div>
+              </div>
+              <div class="palette" style="margin-top:8px"><button class="btn small">Add a parameter</button></div>
+              <p class="note">A parameter that resolves empty refuses the revision, and there is no free text and no HTML: the channel’s formatting lives in the approved template. The inbox and the text channels carry the link; WhatsApp does not, in this round or in v1.</p>
+            </div>
+          </div>
+          <div class="dialog-foot"><button class="btn">Cancel</button><span class="spacer"></span><button class="btn">Previous</button><button class="btn primary" disabled aria-disabled="true">Save</button></div>
+        </div>
+      </div>`;
+
+/* --------------------------------------------------------------------------------------------
+ * 83 - the preview, one block per trigger kind (spec Q14, Q22): each kind's four channels rendered
+ * with the sample occurrence, sub-activity and media values, and the line that no file is attached
+ * on any channel. The blocks are the slot preview's (`pv`, `pv-grid`, `pv-cell`).
+ * ------------------------------------------------------------------------------------------ */
+const triggerSample = {
+  facts: 'Sunday Service · Sun 6 Dec 2026 · 09:00–11:00 · Auditorium',
+  sub: 'Bible study',
+  media: 'Order of service',
+  shortUrl: '/m/9c1e',
+  recipients: 128,
+  email: 97,
+  whatsapp: 54,
+  sms: 128,
+  inbox: 128,
+};
+
+const triggerPreviewRow = ({ name, code, when, subject, email, sms, whatsapp, whatsappNote = '' }) => `              <div class="pv">
+                <div class="pv-head">
+                  <span class="pos">${name}</span>
+                  <span class="badge">${code}</span>
+                  <span class="when">${when}</span>
+                </div>
+                <div class="pv-grid">
+                  <div class="pv-cell"><div class="lbl">Email · subject</div><div class="pv-text">${subject}</div><div class="lbl" style="margin-top:6px">Email · body</div><div class="pv-text">${email}</div></div>
+                  <div class="pv-cell"><div class="lbl">SMS · plain text, 1 segment</div><div class="pv-text">${sms}</div></div>
+                  <div class="pv-cell"><div class="lbl">WhatsApp · approved template</div><div class="pv-text">${whatsapp}</div>${whatsappNote ? `<div class="pv-text" style="margin-top:6px;color:var(--muted)">${whatsappNote}</div>` : ''}</div>
+                  <div class="pv-cell"><div class="lbl">Inbox · from SMS, 1 screen</div><div class="pv-text">${sms}</div></div>
+                </div>
+              </div>`;
+
+const triggerPreviewOverlay = () => `      <div class="overlay page">
+        <div class="dialog" style="width: 980px">
+          <div class="dialog-head"><h2>Preview · Sunday announcement r8</h2><button class="dialog-close" aria-label="Close">×</button></div>
+          <div class="dialog-body" style="gap:8px">
+            <p class="dialog-context">One trigger kind at a time, on the four channels the revision carries, on one labelled sample. It writes nothing, calls no provider and carries no member's data.</p>
+            <div class="pv-summary">
+              <span><b>${triggerSample.facts}</b></span>
+              <span><b>${triggerSample.recipients}</b> recipients · email <b>${triggerSample.email}</b> · WhatsApp <b>${triggerSample.whatsapp}</b> · SMS <b>${triggerSample.sms}</b> · inbox <b>${triggerSample.inbox}</b></span>
+            </div>
+            <div class="kind-picker" role="tablist" aria-label="Trigger kind">
+              <button class="chip active" role="tab" aria-selected="true">Occurrence opened</button>
+              <button class="chip" role="tab" aria-selected="false">Sub-activity start</button>
+              <button class="chip" role="tab" aria-selected="false">Media live</button>
+              <span class="kind-note">1 of 3 · choose a kind to read its render</span>
+            </div>
+${triggerPreviewRow({
+  name: 'Occurrence opened',
+  code: 'occurrence_opened',
+  when: 'marked opened at 09:02 · quiet hours do not hold it',
+  subject: 'Sunday Service is open',
+  email: 'Sunday Service is open — join us at 09:00 in the Auditorium.',
+  sms: 'Sunday Service has started. Join us at the Auditorium.',
+  whatsapp: 'service_opened_v1 · Sunday Service · 6 Dec 2026 · Auditorium',
+})}
+            <p class="note" style="margin:2px 0 0"><b>No file is attached on any channel.</b> A PDF or a link is reached through its short first-party URL in the email, SMS, inbox and USSD body; WhatsApp carries the title alone, because v1 has no URL-button template. The trigger content is frozen with the revision, so this render is what a plan in force would send.</p>
+          </div>
+          <div class="dialog-foot"><p class="note" style="margin-right:auto">Sample values only · the occurrence, the sub-activity and the item are the sample's, not a member's.</p><button class="btn">Close</button></div>
+        </div>
+      </div>`;
+
 const suppressionOverlay = `      <div class="overlay page">
         <div class="dialog" style="width: 660px">
           <div class="dialog-head"><h2>Add a send control</h2><button class="dialog-close" aria-label="Close">×</button></div>
@@ -2531,16 +2718,16 @@ const editorSlots = [
 /* One labelled line per channel the slot carries. A channel with no body and no inheritance is
    omitted - the point of the line list - and the inbox is the last line wherever the slot carries
    SMS (FR-70, FR-76). The whole line is the link that opens the dialog on that channel. */
-const channelLines = (row, index) => {
+const channelLines = (row, index, titleOf = (at) => `slot ${at + 1}`) => {
   if (row.needs) return `                  <div class="slot-needs">Needs content</div>`;
   const lines = channelCols
     .filter((channel) => row.cells?.[channel] !== null && row.cells?.[channel] !== undefined)
     .map((channel) => {
       const value = row.cells[channel];
       if (typeof value === 'object') {
-        return `                  <button class="slot-line" title="Open the ${channelLabel[channel]} editor for slot ${index + 1}"><span class="lbl">${channelLabel[channel]}</span><span class="val inh">Inherits ${value.inherits}</span></button>`;
+        return `                  <button class="slot-line" title="Open the ${channelLabel[channel]} editor for ${titleOf(index)}"><span class="lbl">${channelLabel[channel]}</span><span class="val inh">Inherits ${value.inherits}</span></button>`;
       }
-      return `                  <button class="slot-line" title="Open the ${channelLabel[channel]} editor for slot ${index + 1}"><span class="lbl">${channelLabel[channel]}</span><span class="val">${value}</span></button>`;
+      return `                  <button class="slot-line" title="Open the ${channelLabel[channel]} editor for ${titleOf(index)}"><span class="lbl">${channelLabel[channel]}</span><span class="val">${value}</span></button>`;
     });
   const hasSms = row.cells?.sms !== null && row.cells?.sms !== undefined;
   const own = typeof row.inbox === 'string';
@@ -2550,7 +2737,7 @@ const channelLines = (row, index) => {
       ? '<span class="val inh">from SMS</span>'
       : '<span class="val none">no SMS body</span>';
   lines.push(
-    `                  <button class="slot-line" title="Open the Inbox editor for slot ${index + 1}"><span class="lbl">Inbox</span>${inbox}</button>`,
+    `                  <button class="slot-line" title="Open the Inbox editor for ${titleOf(index)}"><span class="lbl">Inbox</span>${inbox}</button>`,
   );
   return lines.join('\n');
 };
@@ -2630,7 +2817,7 @@ ${body}
 /* The Variables tab: a reference, not a control (Q6, Q7a). Every atom the body may carry, what it
    resolves to and where the value comes from; the two positional counters are a reminder body's, and
    the flier left the node set (FR-88). */
-const variablesTab = () => {
+const variablesTab = (trigger = false) => {
   const groups = [
     [
       'Event & member',
@@ -2659,6 +2846,27 @@ const variablesTab = () => {
       ],
     ],
   ];
+  /* The three closed trigger atoms (occurrence-media spec Q14). They resolve only inside a trigger
+     kind's content, and only `mediaUrl` is refused on WhatsApp - the third column is where that is
+     said, because the atom itself is legal everywhere else. */
+  if (trigger) {
+    groups.push([
+      'Trigger content · 3 closed',
+      [
+        [
+          'subActivityName',
+          "The sub-activity's name · Bible study.",
+          'activity_start · title and sub-activity name on WhatsApp',
+        ],
+        ['mediaTitle', "The posted item's title · Order of service.", 'media_posted · every channel'],
+        [
+          'mediaUrl',
+          "The item's short first-party link · /m/9c1e.",
+          'media_posted · email, SMS, inbox, USSD · refused on WhatsApp',
+        ],
+      ],
+    ]);
+  }
   const rows = groups
     .map(
       ([cap, items]) => `          <div class="var-cap">${cap}</div>
@@ -2886,6 +3094,7 @@ const templateEditor = ({
   railOpen = false,
   published = false,
   revisionsInTabs = false,
+  triggerContent = false,
 } = {}) => {
   const includeRows = include;
   /* `revisionsInTabs` is the 2026-12-16 revisions-tab recut (39, 39f): the revisions leave the rail's
@@ -2895,6 +3104,7 @@ const templateEditor = ({
      46, 47, 48, 69) keep their tabs, head markup and rail, and therefore their bytes. */
   const slotsTab = revisionsInTabs ? tab === 'slots' : tab !== 'vars';
   const varsTab = tab === 'vars';
+  const triggersTab = triggerContent && tab === 'triggers';
   const revsTab = revisionsInTabs && tab === 'revs';
   const exceptRows = [['Event', 'The Carol Service']];
   const includeCount = includeRows.length === 0 ? '0 rows · global' : `${includeRows.length} include`;
@@ -2902,7 +3112,7 @@ const templateEditor = ({
     ...includeRows.map((row) => ['include', ...row]),
     ...exceptRows.map((row) => ['except', ...row]),
   ];
-  const variables = variablesTab();
+  const variables = variablesTab(triggerContent);
 
   /* The rail's revision rows: the recut rail (U1b-2 batch 1) makes r8 the bold head, marks r7 as
      serving and draws every date date-only. The states that keep the earlier cut (39b, 42, 46, 47,
@@ -3032,6 +3242,7 @@ ${revisionsInTabs
   ? `      <div class="plan-tabs editor-tabs" role="tablist" aria-label="Schedule, content and revisions">
         <button role="tab" aria-selected="${String(slotsTab)}" aria-controls="pane-schedule" id="tab-schedule">Schedule<span class="n">${editorSlots.length}</span></button>
         <button role="tab" aria-selected="${String(varsTab)}" aria-controls="pane-vars" id="tab-vars">Content Variables<span class="n">${variables.count}</span></button>
+        ${triggerContent ? `<button role="tab" aria-selected="${String(triggersTab)}" aria-controls="pane-triggers" id="tab-triggers">Triggers<span class="n">3</span></button>` : ''}
         <button role="tab" aria-selected="${String(revsTab)}" aria-controls="pane-revs" id="tab-revs">Revisions<span class="n">4</span></button>
       </div>
       <div class="panel-pane" id="pane-schedule" role="tabpanel" aria-labelledby="tab-schedule"${slotsTab ? '' : ' hidden'}>
@@ -3051,12 +3262,22 @@ ${panel(
   '',
   `        <p class="body-tag">Sixteen body names, filtered by the kinds this revision carries - a variable is typed into the body as <span class="mono">{{name}}</span>, and nothing here inserts it.</p>
 ${variables.html}
+        <div class="pager"><span class="pager-line">Showing 1–${variables.count} of ${variables.count} · 20 per page</span><span class="pager-verbs"><button class="btn small" disabled aria-disabled="true">Previous</button><button class="btn small" disabled aria-disabled="true">Next</button></span></div>
         <p class="note" style="margin:10px 0 0">A reference, not a control: the body keeps the <span class="mono">{{atoms}}</span> typed into it and nothing inserts one for you, so a name that is not on this list is refused <code>422 unknown_variable</code> at save (FR-88). <span class="mono">reminderNumber</span> and <span class="mono">reminderCount</span> resolve on a reminder body only; <span class="mono">{{flierUrl}}</span> is available to email’s plain-text alternative only and is not one of the sixteen; <span class="mono">image</span> left the node set - the flier is the image. The member atoms resolve per recipient at fan-out; every other atom is frozen into the document at send (FR-78, N-12).</p>
 ${saveFootnote}`,
   '',
   '<span class="meta">16 names · 2 groups</span>',
 )}
       </div>
+${triggerContent ? `      <div class="panel-pane" id="pane-triggers" role="tabpanel" aria-labelledby="tab-triggers"${triggersTab ? '' : ' hidden'}>
+${panel(
+  '',
+  '',
+  triggerBlock(),
+  '',
+  '<span class="meta">3 trigger kinds · no schedule</span>',
+)}
+      </div>` : ''}
       <div class="panel-pane" id="pane-revs" role="tabpanel" aria-labelledby="tab-revs"${revsTab ? '' : ' hidden'}>
 ${panel(
   '',
@@ -5437,6 +5658,45 @@ const files = [
   ['68-plan-revisions', 'the Revisions tab, the plan’s revision history in one grid', planPageU4a({ tab: 'revisions' }), signedPlanCss + u4aCss, '', { section: 'events' }],
   ['69-template-publish-dialog', 'the publish confirmation, the compiled list and the required reason', templateEditor({ built: true, revisionsInTabs: true }), builtEditorCss + editorU1bCss + revisionReasonCss + editorTabsCss, publishDialog(), { section: 'notifications', active: 'Templates' }],
   ['66-plan-deliveries', 'the Deliveries tab, a tree per instance', planPageU4a({ tab: 'deliveries' }), signedPlanCss + u4aCss, '', { section: 'events' }],
+  /* The occurrence-media round's four states: the template editor's trigger content and its closed
+     atoms, the WhatsApp refusal, and the plan preview's three trigger kinds (spec Q9, Q14, Q22). */
+  [
+    '80-template-trigger-kinds',
+    'the template editor, the three trigger kinds under the slots',
+    templateEditor({ built: true, revisionsInTabs: true, triggerContent: true, tab: 'triggers' })
+      .replace(/4 slots(.{1,4})3 kinds/, '4 slots$13 triggers'),
+    builtEditorCss + editorU1bCss + editorTabsCss + triggerCss,
+    '',
+    { section: 'notifications', active: 'Templates' },
+  ],
+  [
+    '81-template-trigger-variables',
+    'the Content Variables tab, the three closed trigger atoms',
+    templateEditor({ built: true, revisionsInTabs: true, tab: 'vars', triggerContent: true })
+      .replace('Sixteen body names', 'Nineteen body names')
+      .replace('is not one of the sixteen', 'is not one of the nineteen')
+      .replace(/16 names(.{1,4})2 groups/, '19 names$13 groups')
+      .replace(/4 slots(.{1,4})3 kinds/, '4 slots$13 triggers'),
+    builtEditorCss + editorU1bCss + editorTabsCss + triggerCss,
+    '',
+    { section: 'notifications', active: 'Templates' },
+  ],
+  [
+    '82-template-trigger-whatsapp-refused',
+    'the media_posted WhatsApp content, the refused link parameter',
+    templateEditor({ built: true, revisionsInTabs: true, triggerContent: true }),
+    builtEditorCss + editorU1bCss + editorTabsCss + triggerCss,
+    triggerWhatsAppDialog(),
+    { section: 'notifications', active: 'Templates' },
+  ],
+  [
+    '83-template-trigger-preview',
+    'the preview, the three trigger kinds on four channels',
+    templateEditor({ built: true, revisionsInTabs: true, triggerContent: true }),
+    builtEditorCss + editorU1bCss + editorTabsCss + triggerCss,
+    triggerPreviewOverlay(),
+    { section: 'notifications', active: 'Templates' },
+  ],
 ];
 
 /* The capture tool's own selector, mirrored here: `node build-notifications.mjs 39- 47-` rewrites

@@ -18,7 +18,6 @@ import {
   TabList,
   Text,
 } from '@fluentui/react-components';
-import { CheckmarkRegular } from '@fluentui/react-icons';
 import { Suspense, lazy, useState } from 'react';
 import type {
   NotificationChannel,
@@ -54,6 +53,7 @@ import {
 import { useDateTimeFormat } from '../../shell/DateTimeProvider';
 import { SlotMessageFields } from './SlotMessageFields';
 import { InboxContentPane, SmsContentPane, WhatsappContentPane } from './SlotContentPanes';
+import { WizardStepRail } from './WizardStepRail';
 import { useTemplateStyles } from './templates-styles';
 
 /**
@@ -393,73 +393,54 @@ export function SlotWizardDialog({
               </Text>
             </div>
             <div className={styles.wizardLayout}>
-              <nav className={styles.wizardRail} aria-label="Slot steps">
-                <Button
-                  appearance="transparent"
-                  className={styles.railStep}
-                  aria-current={step === 'message' ? 'step' : undefined}
-                  onClick={() => setStep('message')}
-                >
-                  <span className={styles.railNumber} aria-hidden="true">
-                    {step === 'content' || step === 'preview' ? <CheckmarkRegular /> : '1'}
-                  </span>
-                  <span className={styles.railLabel}>
-                    Message
-                    <span className={styles.railHint}>
-                      {draft.owns ? 'own message' : `inherits the first ${slotKindLabel(kind)}`}
-                    </span>
-                  </span>
-                </Button>
-                <Button
-                  appearance="transparent"
-                  className={styles.railStep}
-                  aria-current={step === 'content' ? 'step' : undefined}
-                  onClick={() => setStep('content')}
-                >
-                  <span className={styles.railNumber} aria-hidden="true">
-                    {step === 'preview' ? <CheckmarkRegular /> : '2'}
-                  </span>
-                  <span className={styles.railLabel}>
-                    Content
-                    <span className={styles.railHint}>
-                      {step === 'content'
+              <WizardStepRail
+                steps={[
+                  {
+                    id: 'message',
+                    number: 1,
+                    label: 'Message',
+                    hint: draft.owns ? 'own message' : `inherits the first ${slotKindLabel(kind)}`,
+                    current: step === 'message',
+                    done: step === 'content' || step === 'preview',
+                    onSelect: () => setStep('message'),
+                  },
+                  {
+                    id: 'content',
+                    number: 2,
+                    label: 'Content',
+                    hint:
+                      step === 'content'
                         ? `four channels · ${CHANNEL_LABELS[channel]}`
-                        : 'four channels'}
-                    </span>
-                  </span>
-                </Button>
-                <Button
-                  appearance="transparent"
-                  className={styles.railStep}
-                  aria-current={step === 'preview' ? 'step' : undefined}
-                  disabled={!identityHolds}
-                  onClick={openPreview}
-                >
-                  <span className={styles.railNumber} aria-hidden="true">
-                    3
-                  </span>
-                  <span className={styles.railLabel}>
-                    Preview
-                    <span className={styles.railHint}>
-                      {identityHolds
-                        ? dirtyAfterSave
-                          ? 'the saved revision, as it sends'
-                          : 'current, as it sends'
-                        : 'Save the slot first'}
-                    </span>
-                  </span>
-                  {dirtyAfterSave ? (
-                    <Badge
-                      className={styles.railDirty}
-                      appearance="tint"
-                      color="warning"
-                      size="small"
-                    >
-                      unsaved
-                    </Badge>
-                  ) : null}
-                </Button>
-              </nav>
+                        : 'four channels',
+                    current: step === 'content',
+                    done: step === 'preview',
+                    onSelect: () => setStep('content'),
+                  },
+                  {
+                    id: 'preview',
+                    number: 3,
+                    label: 'Preview',
+                    hint: identityHolds
+                      ? dirtyAfterSave
+                        ? 'the saved revision, as it sends'
+                        : 'current, as it sends'
+                      : 'Save the slot first',
+                    current: step === 'preview',
+                    disabled: !identityHolds,
+                    badge: dirtyAfterSave ? (
+                      <Badge
+                        className={styles.railDirty}
+                        appearance="tint"
+                        color="warning"
+                        size="small"
+                      >
+                        unsaved
+                      </Badge>
+                    ) : undefined,
+                    onSelect: openPreview,
+                  },
+                ]}
+              />
 
               <div className={styles.wizardPane}>
                 {failure ? (

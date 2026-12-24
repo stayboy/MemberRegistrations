@@ -257,6 +257,117 @@ vi.mock('../api/notification-plans', async (importOriginal) => {
   };
 });
 
+const occurrenceMediaState = vi.hoisted(() => ({
+  open: {
+    occurrenceId: '',
+    opened: null,
+    scheduledFor: null,
+    voided: null,
+  } as unknown,
+  subActivities: [] as unknown[],
+  media: [] as unknown[],
+  preview: null as unknown,
+}));
+
+vi.mock('../api/occurrence-media', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../api/occurrence-media')>();
+  const mutation = {
+    item: {
+      id: 'media-1',
+      occurrenceId: 'occ-1',
+      subActivityId: null,
+      subActivityName: null,
+      kind: 'link',
+      title: 'Item',
+      description: null,
+      status: 'draft',
+      visibleUntil: null,
+      token: 'token',
+      shortToken: 'short',
+      url: '/m/token',
+      shortUrl: '/m/short',
+      revision: 1,
+      content: { linkUrl: null, contentType: null, byteSize: null, sha256: null },
+      postedAt: null,
+      postedBy: null,
+      withdrawnAt: null,
+      withdrawnBy: null,
+      withdrawReason: null,
+      copiedFromItemId: null,
+      createdBy: 'officer-1',
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedBy: 'officer-1',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+    },
+    copiedToOccurrenceIds: [],
+    notice: null,
+  };
+  return {
+    ...actual,
+    getOccurrenceOpen: vi.fn(
+      async (_base: string, _token: string, _e: string, occurrenceId: string) => ({
+        ...(occurrenceMediaState.open as object),
+        occurrenceId,
+      }),
+    ),
+    listSubActivities: vi.fn(async () => ({ items: occurrenceMediaState.subActivities })),
+    listOccurrenceMedia: vi.fn(async () => ({ items: occurrenceMediaState.media })),
+    previewOccurrenceTrigger: vi.fn(
+      async () =>
+        occurrenceMediaState.preview ?? {
+          kind: 'occurrence_opened',
+          occurrenceId: 'occ-1',
+          occurrenceDate: '2026-10-13',
+          willNotify: false,
+          reason: 'no_plan',
+          projected: { recipients: 0, channels: { email: 0, sms: 0, whatsapp: 0 } },
+          smsReach: 0,
+          smsConfirmThreshold: 100,
+          acknowledgementRequired: false,
+          smsBodyPresent: false,
+          kindSuppressed: false,
+          smsSuppressed: false,
+          message: 'No trigger notice will send.',
+        },
+    ),
+    markOccurrenceOpened: vi.fn(async () => ({
+      occurrenceId: 'occ-1',
+      opened: null,
+      scheduledFor: null,
+      voided: null,
+      created: true,
+      notice: {
+        kind: 'occurrence_opened',
+        status: 'no_notice',
+        reason: 'no_plan',
+        instanceId: null,
+        shortfall: null,
+        message: 'No trigger notice will send.',
+      },
+    })),
+    setOccurrenceScheduledOpen: vi.fn(async () => occurrenceMediaState.open),
+    clearOccurrenceScheduledOpen: vi.fn(async () => occurrenceMediaState.open),
+    voidOccurrenceOpen: vi.fn(async () => ({
+      occurrenceId: 'occ-1',
+      opened: null,
+      scheduledFor: null,
+      voided: null,
+      created: true,
+      suppressedInstance: false,
+    })),
+    createSubActivity: vi.fn(async () => ({})),
+    updateSubActivity: vi.fn(async () => ({})),
+    cancelSubActivity: vi.fn(async () => ({})),
+    createOccurrenceMediaLink: vi.fn(async () => mutation),
+    createOccurrenceMediaPdf: vi.fn(async () => mutation),
+    patchOccurrenceMedia: vi.fn(async () => mutation),
+    replaceOccurrenceMediaLink: vi.fn(async () => mutation),
+    replaceOccurrenceMediaPdf: vi.fn(async () => mutation),
+    postOccurrenceMedia: vi.fn(async () => mutation),
+    withdrawOccurrenceMedia: vi.fn(async () => mutation),
+  };
+});
+
 vi.mock('../api/gateway', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../api/gateway')>();
   return {
@@ -514,6 +625,20 @@ function renderDetail(
   );
 }
 
+async function openTab(name: string): Promise<void> {
+  const user = userEvent.setup();
+  await user.click(await screen.findByRole('tab', { name: new RegExp(`^${name}`) }));
+}
+
+async function openRowAction(
+  user: ReturnType<typeof userEvent.setup>,
+  dateLabel: string,
+  action: string,
+): Promise<void> {
+  await user.click(await screen.findByRole('button', { name: `More actions for ${dateLabel}` }));
+  await user.click(await screen.findByRole('menuitem', { name: action }));
+}
+
 describe('EventDetailPage parent read', () => {
   it('labels the transitional expected count Roster and shows the capture state', async () => {
     renderDetail();
@@ -545,52 +670,37 @@ describe('EventDetailPage parent read', () => {
    * the summary is the 320 px rail's child rather than a row of tiles above the
    * panels.
    */
-  it('draws the card first, the occurrences after it, the pair after them and the summary in the rail', async () => {
+  it('draws the tabbed main column and the summary KPI cards with the notifications card in the rail', async () => {
     renderDetail();
 
     const card = await screen.findByTestId('plan-status-card');
     const occurrences = await screen.findByRole('region', { name: 'Event occurrences' });
-    const recurrence = screen.getByRole('region', { name: 'Recurrence' });
-    const offerings = screen.getByRole('region', { name: 'Active offerings' });
     const summary = screen.getByRole('region', { name: 'Event summary' });
+    const tabs = screen.getByRole('tablist', { name: 'Event detail' });
+    expect(within(tabs).getByRole('tab', { name: /^Occurrences/ })).toBeVisible();
+    expect(within(tabs).getByRole('tab', { name: /^Sub-activities/ })).toBeVisible();
+    expect(within(tabs).getByRole('tab', { name: /^Media/ })).toBeVisible();
+    expect(within(tabs).getByRole('tab', { name: /^Offerings/ })).toBeVisible();
+    expect(within(tabs).getByRole('tab', { name: /^Recurrence/ })).toBeVisible();
 
-    // AC-52: the card leads the column and the occurrences follow it.
-    expect(card).toBeVisible();
-    expect(card.compareDocumentPosition(occurrences) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(
-      0,
-    );
-
-    // The pair follows the occurrences in document order.
-    expect(
-      occurrences.compareDocumentPosition(recurrence) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).not.toBe(0);
-
-    // Recurrence and Active offerings are the pair's two children, and the pair is
-    // the main column's second child, beside the rail.
-    const pair = recurrence.parentElement;
-    expect(pair).not.toBeNull();
-    expect(offerings.parentElement).toBe(pair);
-    expect(pair?.parentElement).toBe(occurrences.parentElement);
-
-    // The summary is the rail's child; the rail is the column's sibling in the body.
+    // The occurrences are the default pane; the rail holds the KPI cards then the card.
+    expect(occurrences).toBeVisible();
     const rail = summary.parentElement;
     expect(rail?.tagName).toBe('ASIDE');
     expect(rail?.getAttribute('aria-label')).toBe('Event facts');
-    expect(rail?.parentElement).toBe(occurrences.parentElement?.parentElement);
-    // The body is the two-column container, and it holds the column and the rail only.
+    expect(card).toBeVisible();
+    expect(card.parentElement).toBe(rail);
+    expect(within(summary).queryByRole('heading')).toBeNull();
     expect(rail?.parentElement?.children.length).toBe(2);
-    // The rail card keeps the drawing's own head over the fact list.
-    expect(within(summary).getByRole('heading', { name: 'Summary' })).toBeVisible();
-    // AC-52: the card is read-only - its link to the plan page is its only
-    // control.
     expect(within(card).getByRole('link', { name: 'Open plan' })).toHaveAttribute(
       'href',
       '/events/evt-1/notifications',
     );
   });
 
-  it('summarises no offerings as None, shows the list’s empty state and draws no table', async () => {
+  it("summarises no offerings as None, shows the list's empty state and draws no table", async () => {
     renderDetail();
+    await openTab('Offerings');
 
     const identity = await screen.findByTestId('event-identity');
     expect(within(identity).getByText('Offerings')).toBeVisible();
@@ -647,12 +757,12 @@ describe('EventDetailPage parent read', () => {
     // `0` on the page.
     const rail = screen.getByRole('region', { name: 'Event summary' });
     const offeringTerm = within(rail).getByText('Offerings', { exact: true });
-    const railCount = offeringTerm.parentElement?.querySelector('dd > span')?.textContent;
+    const railCount = offeringTerm.parentElement?.textContent?.match(/Offerings2/)?.[0];
     const identityCount = within(identity)
       .getByTestId('event-offerings')
       .textContent?.match(/^\d+/)?.[0];
     expect(identityCount).toBe('2');
-    expect(railCount).toBe(identityCount);
+    expect(railCount).toBe('Offerings2');
   });
 
   it('shows the server-rendered audience summary and the Draft badge on a draft parent', async () => {
@@ -660,7 +770,7 @@ describe('EventDetailPage parent read', () => {
     renderDetail();
 
     expect(await screen.findByText('Everyone in the register')).toBeVisible();
-    expect(screen.getByText('Draft')).toBeVisible();
+    expect(screen.getAllByText('Draft').length).toBeGreaterThan(0);
   });
 
   it('opens the import panel for the occurrence the import date names', async () => {
@@ -720,7 +830,7 @@ describe('EventDetailPage write verbs', () => {
     getEventParentMock.mockResolvedValue({ ...PARENT, status: 'draft' });
     const user = userEvent.setup();
     renderDetail();
-    await screen.findByText('Draft', { exact: true });
+    await screen.findAllByText('Draft', { exact: true });
 
     // MR-1: a primary verb renders visibly beside the menu.
     expect(screen.getByRole('button', { name: 'Publish' })).toBeVisible();
@@ -731,10 +841,12 @@ describe('EventDetailPage write verbs', () => {
       'aria-disabled',
       'true',
     );
+    await user.click(screen.getByRole('button', { name: 'Actions' }));
 
-    // AC-62: Cancel stays visible and disabled, with its reason shown.
-    const cancel = screen.getByRole('button', { name: 'Cancel Nov 29, 2026' });
-    expect(cancel).toBeDisabled();
+    // AC-62: the kebab carries Cancel disabled, with its reason shown outside it.
+    await user.click(screen.getByRole('button', { name: 'More actions for Nov 29, 2026' }));
+    const cancel = screen.getByRole('menuitem', { name: 'Cancel' });
+    expect(cancel).toHaveAttribute('aria-disabled', 'true');
     expect(
       screen.getAllByText('Publish the event before cancelling a date').length,
     ).toBeGreaterThan(0);
@@ -759,7 +871,7 @@ describe('EventDetailPage write verbs', () => {
     renderDetail();
     await screen.findByRole('table', { name: 'Event occurrences' });
 
-    await user.click(screen.getByRole('button', { name: 'Cancel Nov 29, 2026' }));
+    await openRowAction(user, 'Nov 29, 2026', 'Cancel');
     const dialog = screen.getByRole('dialog', { name: 'Cancel this date' });
     await user.click(within(dialog).getByRole('button', { name: 'Cancel date' }));
 
@@ -785,7 +897,7 @@ describe('EventDetailPage write verbs', () => {
     renderDetail();
     await screen.findByRole('table', { name: 'Event occurrences' });
 
-    await user.click(screen.getByRole('button', { name: 'Cancel Nov 29, 2026' }));
+    await openRowAction(user, 'Nov 29, 2026', 'Cancel');
     const dialog = screen.getByRole('dialog', { name: 'Cancel this date' });
     await user.type(within(dialog).getByRole('textbox', { name: 'Reason' }), 'Public holiday');
     await user.click(within(dialog).getByRole('button', { name: 'Cancel date' }));
@@ -811,7 +923,7 @@ describe('EventDetailPage write verbs', () => {
     renderDetail();
     await screen.findByRole('table', { name: 'Event occurrences' });
 
-    await user.click(screen.getByRole('button', { name: 'Cancel Nov 29, 2026' }));
+    await openRowAction(user, 'Nov 29, 2026', 'Cancel');
     const dialog = screen.getByRole('dialog', { name: 'Cancel this date' });
     await user.type(within(dialog).getByRole('textbox', { name: 'Reason' }), 'Public holiday');
     await user.click(within(dialog).getByRole('button', { name: 'Cancel date' }));
@@ -832,7 +944,7 @@ describe('EventDetailPage write verbs', () => {
     renderDetail();
     await screen.findByRole('table', { name: 'Event occurrences' });
 
-    await user.click(screen.getByRole('button', { name: 'Cancel Nov 29, 2026' }));
+    await openRowAction(user, 'Nov 29, 2026', 'Cancel');
     const dialog = screen.getByRole('dialog', { name: 'Cancel this date' });
     await user.type(within(dialog).getByRole('textbox', { name: 'Reason' }), 'Public holiday');
     await user.click(within(dialog).getByRole('button', { name: 'Cancel date' }));
@@ -851,7 +963,9 @@ describe('EventDetailPage write verbs', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Publish' }));
 
-    expect(await screen.findByText('The API refused this status change')).toBeVisible();
+    expect(
+      (await screen.findAllByText('The API refused this status change')).length,
+    ).toBeGreaterThan(0);
     // The immediate attempt carries only the status: no pick and no typed
     // acknowledgement until a refusal asks for one (FR-98, AC-56).
     expect(updateEventParentMock).toHaveBeenCalledWith(
@@ -1064,7 +1178,7 @@ describe('EventDetailPage write verbs', () => {
     });
     const user = userEvent.setup();
     renderDetail();
-    await screen.findByText('Draft', { exact: true });
+    await screen.findAllByText('Draft', { exact: true });
 
     // The read after the publish is the one that names the hold.
     notificationState.plan = notRevised('held', 'cadence_too_coarse');
@@ -1147,6 +1261,7 @@ describe('EventDetailPage write verbs', () => {
   it('appends a schedule version built from the cadence, never a typed RRULE', async () => {
     const user = userEvent.setup();
     renderDetail();
+    await openTab('Recurrence');
     await user.click(await screen.findByRole('button', { name: 'Add schedule version' }));
 
     const dialog = screen.getByRole('dialog', { name: 'Add schedule version' });
@@ -1177,6 +1292,7 @@ describe('EventDetailPage write verbs', () => {
     );
     const user = userEvent.setup();
     renderDetail();
+    await openTab('Recurrence');
     await user.click(await screen.findByRole('button', { name: 'Add schedule version' }));
 
     const dialog = screen.getByRole('dialog', { name: 'Add schedule version' });
@@ -1195,6 +1311,7 @@ describe('EventDetailPage write verbs', () => {
     );
     const user = userEvent.setup();
     renderDetail();
+    await openTab('Recurrence');
     await user.click(await screen.findByRole('button', { name: 'Add schedule version' }));
 
     const dialog = screen.getByRole('dialog', { name: 'Add schedule version' });
@@ -1211,6 +1328,7 @@ describe('EventDetailPage write verbs', () => {
   it('adds an extra date and offers no cancelled kind', async () => {
     const user = userEvent.setup();
     renderDetail();
+    await openTab('Recurrence');
     await user.click(await screen.findByRole('button', { name: 'Add exception' }));
 
     const dialog = screen.getByRole('dialog', { name: 'Add exception' });
@@ -1249,6 +1367,7 @@ describe('EventDetailPage write verbs', () => {
       },
     });
     renderDetail();
+    await openTab('Recurrence');
 
     const versions = await screen.findByRole('table', { name: 'Recurrence' });
     expect(within(versions).getByText('Fortnightly', { exact: true })).toBeVisible();
@@ -1263,6 +1382,7 @@ describe('EventDetailPage write verbs', () => {
       },
     });
     renderDetail();
+    await openTab('Recurrence');
 
     const versions = await screen.findByRole('table', { name: 'Recurrence' });
     expect(within(versions).getByText('FREQ=YEARLY')).toBeVisible();
@@ -1272,6 +1392,7 @@ describe('EventDetailPage write verbs', () => {
   it('removes one exception directive after a confirmation', async () => {
     const user = userEvent.setup();
     renderDetail();
+    await openTab('Recurrence');
 
     await user.click(
       await screen.findByRole('button', { name: 'Remove exception on Oct 14, 2026' }),
@@ -1298,6 +1419,7 @@ describe('EventDetailPage write verbs', () => {
       },
     });
     renderDetail();
+    await openTab('Recurrence');
 
     const grid = await screen.findByRole('table', { name: 'Recurrence' });
     expect(within(grid).getByRole('columnheader', { name: 'Date' })).toBeVisible();
@@ -1333,6 +1455,7 @@ describe('EventDetailPage write verbs', () => {
       },
     });
     renderDetail();
+    await openTab('Recurrence');
 
     const grid = await screen.findByRole('table', { name: 'Recurrence' });
     expect(within(grid).getByText('No reason recorded')).toBeVisible();
@@ -1346,6 +1469,7 @@ describe('EventDetailPage write verbs', () => {
 
   it('keeps Remove in the exception row', async () => {
     renderDetail();
+    await openTab('Recurrence');
 
     const grid = await screen.findByRole('table', { name: 'Recurrence' });
     expect(
@@ -1356,6 +1480,7 @@ describe('EventDetailPage write verbs', () => {
   it('drops Remove from the exception row on an archived event', async () => {
     getEventParentMock.mockResolvedValue({ ...PARENT, status: 'archived' });
     renderDetail();
+    await openTab('Recurrence');
 
     const grid = await screen.findByRole('table', { name: 'Recurrence' });
     expect(within(grid).queryByRole('button', { name: /Remove exception/ })).toBeNull();
@@ -1373,6 +1498,7 @@ describe('EventDetailPage write verbs', () => {
     };
     getEventParentMock.mockResolvedValue({ ...PARENT, offerings: [sunday, building] });
     renderDetail();
+    await openTab('Offerings');
 
     const panel = await screen.findByRole('region', { name: 'Active offerings' });
     const list = within(panel).getByRole('list', { name: 'Attached offerings' });
@@ -1387,7 +1513,9 @@ describe('EventDetailPage write verbs', () => {
     expect(within(rows[1]!).getByText('Building fund')).toBeVisible();
     expect(within(panel).queryByRole('table')).toBeNull();
     expect(within(panel).queryByText(/GHS\s*\d/)).toBeNull();
-    expect(within(panel).queryByText(/View terms/i)).toBeNull();
+    expect(
+      within(panel).getByRole('button', { name: 'View terms for Sunday offering' }),
+    ).toBeVisible();
   });
 
   it('lists an expired attachment and badges it', async () => {
@@ -1396,6 +1524,7 @@ describe('EventDetailPage write verbs', () => {
       offerings: [offering('Building fund', { expired: true })],
     });
     renderDetail();
+    await openTab('Offerings');
 
     const panel = await screen.findByRole('region', { name: 'Active offerings' });
     const row = within(panel).getByRole('listitem');
@@ -1416,6 +1545,7 @@ describe('EventDetailPage write verbs', () => {
       offerings: [offering('Sunday offering')],
     });
     renderDetail();
+    await openTab('Offerings');
 
     await user.click(await screen.findByRole('button', { name: 'Attach offering' }));
     const dialog = screen.getByRole('dialog', { name: 'Attach offering' });
@@ -1430,6 +1560,7 @@ describe('EventDetailPage write verbs', () => {
   it('writes the picker’s no-definitions empty state', async () => {
     const user = userEvent.setup();
     renderDetail();
+    await openTab('Offerings');
 
     await user.click(await screen.findByRole('button', { name: 'Attach offering' }));
     expect(await screen.findByText('No offering definitions exist yet.')).toBeVisible();
@@ -1445,6 +1576,7 @@ describe('EventDetailPage write verbs', () => {
       offerings: [offering('Sunday offering')],
     });
     renderDetail();
+    await openTab('Offerings');
 
     await user.click(await screen.findByRole('button', { name: 'Attach offering' }));
     expect(
@@ -1461,6 +1593,7 @@ describe('EventDetailPage write verbs', () => {
       }),
     );
     renderDetail();
+    await openTab('Offerings');
     const before = getEventParentMock.mock.calls.length;
 
     await user.click(await screen.findByRole('button', { name: 'Attach offering' }));
@@ -1480,6 +1613,7 @@ describe('EventDetailPage write verbs', () => {
     listOfferingsMock.mockResolvedValue([definition('offering-stale', 'Missions')]);
     attachOfferingMock.mockRejectedValueOnce(new ApiError(422, 'The offering has ended'));
     renderDetail();
+    await openTab('Offerings');
 
     await user.click(await screen.findByRole('button', { name: 'Attach offering' }));
     const dialog = screen.getByRole('dialog', { name: 'Attach offering' });
@@ -1498,6 +1632,7 @@ describe('EventDetailPage write verbs', () => {
       offerings: [offering('Sunday offering')],
     });
     renderDetail();
+    await openTab('Offerings');
     const before = getEventParentMock.mock.calls.length;
 
     await user.click(await screen.findByRole('button', { name: 'Detach Sunday offering' }));
@@ -1522,6 +1657,7 @@ describe('EventDetailPage write verbs', () => {
       new ApiError(409, 'The event has ended', { code: 'event_not_active' }),
     );
     renderDetail();
+    await openTab('Offerings');
     const before = getEventParentMock.mock.calls.length;
 
     await user.click(await screen.findByRole('button', { name: 'Attach offering' }));
@@ -1545,6 +1681,7 @@ describe('EventDetailPage write verbs', () => {
       offerings: [offering('Sunday offering')],
     });
     renderDetail();
+    await openTab('Offerings');
     const before = getEventParentMock.mock.calls.length;
 
     await user.click(await screen.findByRole('button', { name: 'Attach offering' }));
@@ -1569,6 +1706,7 @@ describe('EventDetailPage write verbs', () => {
     });
     detachOfferingMock.mockRejectedValueOnce(new ApiError(404, 'No active attachment'));
     renderDetail();
+    await openTab('Offerings');
     const before = getEventParentMock.mock.calls.length;
 
     await user.click(await screen.findByRole('button', { name: 'Detach Sunday offering' }));
@@ -1605,6 +1743,7 @@ describe('EventDetailPage write verbs', () => {
       offerings: [offering('Sunday offering', { availableUntil: '2026-12-31' })],
     });
     renderDetail();
+    await openTab('Offerings');
 
     const panel = await screen.findByRole('region', { name: 'Active offerings' });
     const row = within(panel).getByRole('listitem');
@@ -1786,6 +1925,7 @@ describe('EventDetailPage period block', () => {
   it('prints the period name only, and its held range in the tooltip, for a one-off', async () => {
     getEventParentMock.mockResolvedValue(ONE_OFF);
     renderDetail();
+    await openTab('Recurrence');
 
     // v16: the block prints the name; the grammar is the glyph's tooltip.
     expect(await screen.findByTestId('event-period-provenance')).toHaveTextContent(
@@ -1803,12 +1943,12 @@ describe('EventDetailPage period block', () => {
   it('prints the read’s definition beneath the name, the day in the tooltip', async () => {
     getEventParentMock.mockResolvedValue(MONTHLY_WITH_DAY);
     renderDetail();
+    await openTab('Recurrence');
 
-    const identity = await screen.findByTestId('event-identity');
-    expect(within(identity).getByTestId('event-period-provenance')).toHaveTextContent(
+    expect(await screen.findByTestId('event-period-provenance')).toHaveTextContent(
       /^Communion Week$/,
     );
-    expect(await within(identity).findByTestId('event-period-definition')).toHaveTextContent(
+    expect(await screen.findByTestId('event-period-definition')).toHaveTextContent(
       COMMUNION_DEFINITION,
     );
     expect(await periodTooltip()).toHaveTextContent('Communion Week · Sundays · monthly');
@@ -1857,6 +1997,7 @@ describe('EventDetailPage period block', () => {
   it('says whole week in the tooltip when a monthly period names no day', async () => {
     getEventParentMock.mockResolvedValue(MONTHLY_WHOLE_WEEK);
     renderDetail();
+    await openTab('Recurrence');
 
     expect(await screen.findByTestId('event-period-provenance')).toHaveTextContent(
       /^Communion Week$/,
@@ -1867,10 +2008,10 @@ describe('EventDetailPage period block', () => {
   it('names only the period and the frequency in the tooltip for a single-date period', async () => {
     getEventParentMock.mockResolvedValue(MONTHLY_SINGLE_DATE);
     renderDetail();
+    await openTab('Recurrence');
 
-    const identity = await screen.findByTestId('event-identity');
     await waitFor(() =>
-      expect(within(identity).getByTestId('event-period-definition')).toHaveTextContent(
+      expect(screen.getByTestId('event-period-definition')).toHaveTextContent(
         HOME_CELLS_DEFINITION,
       ),
     );
@@ -1891,6 +2032,7 @@ describe('EventDetailPage period block', () => {
   it('keeps the block on a draft', async () => {
     getEventParentMock.mockResolvedValue({ ...MONTHLY_WITH_DAY, status: 'draft' });
     renderDetail();
+    await openTab('Recurrence');
     expect(await screen.findByTestId('event-period-provenance')).toHaveTextContent(
       /^Communion Week$/,
     );
@@ -1899,21 +2041,23 @@ describe('EventDetailPage period block', () => {
   it('keeps the block on an archived event', async () => {
     getEventParentMock.mockResolvedValue({ ...MONTHLY_WITH_DAY, status: 'archived' });
     renderDetail();
+    await openTab('Recurrence');
     expect(await screen.findByText('This event is archived')).toBeVisible();
     expect(screen.getByTestId('event-period-provenance')).toHaveTextContent(/^Communion Week$/);
   });
 
-  it('keeps the explanation off the page, on the glyph, with no recurrence panel', async () => {
+  it('keeps the explanation off the page, on the glyph, and puts the period rule in the Recurrence pane', async () => {
     getEventParentMock.mockResolvedValue(MONTHLY_WITH_DAY);
     renderDetail();
+    await openTab('Recurrence');
 
-    const identity = await screen.findByTestId('event-identity');
     // Nothing prints the mechanics: they exist only inside the tooltip.
     expect(screen.queryByText(/rather than an rrule/, { ignore: '[role="tooltip"]' })).toBeNull();
-    // A period event has no recurrence panel left to explain away.
-    expect(screen.queryByRole('region', { name: 'Recurrence' })).toBeNull();
+    // The period event's Recurrence pane carries the rule, not a schedule grid.
+    const recurrence = screen.getByRole('region', { name: 'Recurrence' });
+    expect(within(recurrence).getByRole('table', { name: 'Period rule' })).toBeVisible();
     // The glyph is a named, focusable tab stop (reachable without a mouse).
-    const glyph = within(identity).getByLabelText('What the named period means');
+    const glyph = screen.getByLabelText('What the named period means');
     expect(glyph).toHaveAttribute('tabindex', '0');
     expect(await periodTooltip()).toHaveTextContent(/stored on the event/);
   });
@@ -1921,6 +2065,7 @@ describe('EventDetailPage period block', () => {
   it('makes no span claim and prints no definition when the read has no shape or prose', async () => {
     getEventParentMock.mockResolvedValue(UNKNOWN_SHAPE);
     renderDetail();
+    await openTab('Recurrence');
 
     expect(await screen.findByTestId('event-period-provenance')).toHaveTextContent(
       /^Communion Week$/,
@@ -2159,8 +2304,9 @@ describe('EventDetailPage non-attended and member-date facelift (rows 34/36)', (
     expect(within(table).getByText('Main Auditorium')).toBeVisible();
     expect(within(table).getByText('Birthday blessing for Kwame')).toBeVisible();
     expect(within(table).getByText('Targets this member alone')).toBeVisible();
-    expect(screen.getByText('Member dates')).toBeVisible();
+    expect(screen.getAllByText('Member dates').length).toBeGreaterThan(0);
     expect(screen.queryByRole('button', { name: 'Attach offering' })).toBeNull();
+    await openTab('Offerings');
     const panel = screen.getByRole('region', { name: 'Active offerings' });
     expect(
       within(panel).getByText(/Event-level offerings are refused on member-date events/),

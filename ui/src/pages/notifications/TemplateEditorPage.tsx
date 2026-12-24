@@ -36,6 +36,7 @@ import {
   type NotificationScopeTarget,
   type NotificationTemplateDetail,
   type NotificationTemplateScope,
+  type NotificationTriggerKind,
 } from '../../api/notification-templates';
 import { getNotificationDefaults } from '../../api/notification-defaults';
 import { useSession } from '../../auth/SessionProvider';
@@ -56,11 +57,18 @@ import { SchedulePanel } from './SchedulePanel';
 import { TemplatePlanLine } from './TemplatePlanLine';
 import { TemplatePreviewDialog } from './TemplatePreviewDialog';
 import { TemplateSaveFootnote } from './TemplateSaveFootnote';
+import { TriggersPanel } from './TriggersPanel';
 import { VariablesPanel } from './VariablesPanel';
 import { useTemplateStyles } from './templates-styles';
 
-/** The editor's strip: three peer panes of comparable weight (grill round 2, Q1). */
-type EditorPane = 'schedule' | 'variables' | 'revisions';
+/** The editor's strip: peer panes of comparable weight, with the trigger content (Q14). */
+type EditorPane = 'schedule' | 'variables' | 'triggers' | 'revisions';
+
+const TRIGGER_KINDS: readonly NotificationTriggerKind[] = [
+  'occurrence_opened',
+  'activity_start',
+  'media_posted',
+];
 
 interface FormState {
   readonly name: string;
@@ -451,17 +459,24 @@ export function TemplateEditorPage() {
   // history the read returned (the pane shows exactly those rows).
   const schedule = detail?.headRevision.schedule ?? [];
   const kinds = [...new Set(schedule.map((slot) => slot.kind))];
-  const variableCount = notificationVariableCount(kinds);
-  const variableGroupCount = notificationVariableGroups(kinds).length;
+  const triggerKinds = TRIGGER_KINDS.filter(
+    (kind) => detail?.headRevision.content.kinds[kind] !== undefined,
+  );
+  const variableCount = notificationVariableCount(kinds, triggerKinds);
+  const variableGroupCount = notificationVariableGroups(kinds, triggerKinds).length;
   const revisionCount = detail?.revisions.length ?? 0;
   const variablesMeta = `${variableCount} ${variableCount === 1 ? 'name' : 'names'} · ${variableGroupCount} ${variableGroupCount === 1 ? 'group' : 'groups'}`;
+  const editorDescription =
+    !isNew && detail
+      ? `Template · revision ${detail.headRevision.revision} · ${detail.headRevision.state} · ${schedule.length} slot${schedule.length === 1 ? '' : 's'} · ${triggerKinds.length} trigger${triggerKinds.length === 1 ? '' : 's'}`
+      : 'One editor for the record, its Applies to and the revision Publish makes ready.';
 
   return (
     <PageFrame
       sectionId="notifications"
       title={title}
       submenu="Templates"
-      description="One editor for the record, its Applies to and the revision Publish makes ready."
+      description={editorDescription}
       actions={actions}
       titleAddon={
         archived
@@ -650,13 +665,16 @@ export function TemplateEditorPage() {
                     <TabList
                       selectedValue={pane}
                       onTabSelect={(_, data) => setPane(data.value as EditorPane)}
-                      aria-label="Schedule, content and revisions"
+                      aria-label="Schedule, content, triggers and revisions"
                     >
                       <Tab value="schedule" id="tab-schedule">
                         Schedule <span className={styles.tabCount}>{schedule.length}</span>
                       </Tab>
                       <Tab value="variables" id="tab-variables">
                         Content Variables <span className={styles.tabCount}>{variableCount}</span>
+                      </Tab>
+                      <Tab value="triggers" id="tab-triggers">
+                        Triggers <span className={styles.tabCount}>{triggerKinds.length}</span>
                       </Tab>
                       <Tab value="revisions" id="tab-revisions">
                         Revisions <span className={styles.tabCount}>{revisionCount}</span>
@@ -689,9 +707,25 @@ export function TemplateEditorPage() {
                               {variablesMeta}
                             </Text>
                           </div>
-                          <VariablesPanel kinds={kinds} />
+                          <VariablesPanel kinds={kinds} triggerKinds={triggerKinds} />
                           <TemplateSaveFootnote head={detail.headRevision} />
                         </section>
+                      </div>
+                    ) : null}
+
+                    {pane === 'triggers' ? (
+                      <div role="tabpanel" id="pane-triggers" aria-labelledby="tab-triggers">
+                        <TriggersPanel
+                          templateId={detail.id}
+                          detail={detail}
+                          etag={etag ?? ''}
+                          draft={{
+                            name: form.name,
+                            description: form.description,
+                            scope: form.scope,
+                          }}
+                          onSaved={() => detailQuery.refetch()}
+                        />
                       </div>
                     ) : null}
 

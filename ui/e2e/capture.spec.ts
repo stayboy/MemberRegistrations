@@ -296,9 +296,229 @@ test('event detail', async ({ page }) => {
   await capture(page, 'event-detail');
 });
 
+test('event detail occurrence surfaces', async ({ page }) => {
+  await openScreen(page, '/events/event-1', {
+    width: 1440,
+    height: 900,
+    now: '2026-01-05T12:00:00.000Z',
+  });
+  await expect(page.getByRole('tab', { name: /^Occurrences 3/ })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  await expect(page.getByRole('tab', { name: /^Sub-activities 2/ })).toBeVisible();
+  await expect(page.getByRole('tab', { name: /^Media 3/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Next 90' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await capture(page, 'event-detail-occurrences');
+});
+
+async function openMarkOpened(
+  page: Page,
+  gateway: { triggerPreview: 'ack' | 'reach' | 'no-notice' },
+  mode: 'ack' | 'reach' | 'no-notice',
+): Promise<ReturnType<Page['getByRole']>> {
+  gateway.triggerPreview = mode;
+  await openScreen(page, '/events/event-1', {
+    width: 1440,
+    height: 900,
+    now: '2026-01-04T12:00:00.000Z',
+  });
+  await page.getByRole('button', { name: 'More actions for Jan 4, 2026' }).click();
+  await page.getByRole('menuitem', { name: 'Mark opened' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  return dialog;
+}
+
+test('event mark opened reach (39)', async ({ page, gateway }) => {
+  const dialog = await openMarkOpened(page, gateway, 'reach');
+  await expect(dialog.getByText(/members of this event's audience at this date/)).toBeVisible();
+  await expect(dialog.getByRole('textbox', { name: /Type .* to confirm/ })).toHaveCount(0);
+  await capture(page, 'event-mark-opened-reach');
+});
+
+test('event mark opened acknowledgement (40)', async ({ page, gateway }) => {
+  const dialog = await openMarkOpened(page, gateway, 'ack');
+  await expect(dialog.getByRole('textbox', { name: 'Type 128 to confirm' })).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Mark opened' })).toBeDisabled();
+  await capture(page, 'event-mark-opened-acknowledgement');
+});
+
+test('event record opening (41)', async ({ page, gateway }) => {
+  const dialog = await openMarkOpened(page, gateway, 'no-notice');
+  await expect(dialog.getByRole('heading', { name: /Record the opening/ })).toBeVisible();
+  await expect(
+    dialog.getByText(
+      'No notification plan is in force for this event, so no trigger notice will send.',
+    ),
+  ).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Record opening' })).toBeVisible();
+  await capture(page, 'event-record-opening');
+});
+
+test('event sub-activities', async ({ page }) => {
+  await openScreen(page, '/events/event-1', {
+    width: 1440,
+    height: 900,
+    now: '2026-01-05T12:00:00.000Z',
+  });
+  await page.getByRole('tab', { name: /^Sub-activities/ }).click();
+  await expect(
+    page.getByRole('table', { name: 'Sub-activities of this occurrence' }),
+  ).toBeVisible();
+  await capture(page, 'event-sub-activities');
+});
+
+test('event media', async ({ page }) => {
+  await openScreen(page, '/events/event-1', {
+    width: 1440,
+    height: 900,
+    now: '2026-01-05T12:00:00.000Z',
+  });
+  await page.getByRole('tab', { name: /^Media/ }).click();
+  await expect(page.getByRole('table', { name: 'Occurrence media' })).toBeVisible();
+  await capture(page, 'event-media');
+});
+
+test('event scheduled open', async ({ page }) => {
+  await openScreen(page, '/events/event-1', {
+    width: 1440,
+    height: 900,
+    now: '2026-01-05T12:00:00.000Z',
+  });
+  await page.getByRole('button', { name: 'More actions for Jan 18, 2026' }).click();
+  await page.getByRole('menuitem', { name: 'Scheduled open' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByText(/Currently set:/)).toBeVisible();
+  await capture(page, 'event-scheduled-open');
+});
+
+test('event void opening (43)', async ({ page, gateway }) => {
+  gateway.openedOccurrence = true;
+  await openScreen(page, '/events/event-1', {
+    width: 1440,
+    height: 900,
+    now: '2026-01-05T12:00:00.000Z',
+  });
+  await page.getByRole('button', { name: 'More actions for Jan 4, 2026' }).click();
+  await page.getByRole('menuitem', { name: 'Void opening' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByText(/by officer-1/)).toBeVisible();
+  await capture(page, 'event-void-opening');
+});
+
+test('event sub-activity dialog (45)', async ({ page }) => {
+  await openScreen(page, '/events/event-1', {
+    width: 1440,
+    height: 900,
+    now: '2026-01-05T12:00:00.000Z',
+  });
+  await page.getByRole('tab', { name: /^Sub-activities/ }).click();
+  await page.getByRole('button', { name: 'Add sub-activity' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await capture(page, 'event-sub-activity-dialog');
+});
+
+test('event sub-activity cancel (46)', async ({ page }) => {
+  await openScreen(page, '/events/event-1', {
+    width: 1440,
+    height: 900,
+    now: '2026-01-05T12:00:00.000Z',
+  });
+  await page.getByRole('tab', { name: /^Sub-activities/ }).click();
+  await page.getByRole('button', { name: 'Cancel Bible study' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await capture(page, 'event-sub-activity-cancel');
+});
+
+test('event media add dropzone (48)', async ({ page }) => {
+  await openScreen(page, '/events/event-1', {
+    width: 1440,
+    height: 900,
+    now: '2026-01-05T12:00:00.000Z',
+  });
+  await page.getByRole('tab', { name: /^Media/ }).click();
+  await page.getByRole('button', { name: 'Add media' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('tab', { name: 'PDF upload' }).click();
+  await expect(dialog.getByText(/Drop a PDF here/)).toBeVisible();
+  await capture(page, 'event-media-add');
+});
+
+test('event media post live (49)', async ({ page }) => {
+  await openScreen(page, '/events/event-1', {
+    width: 1440,
+    height: 900,
+    now: '2026-01-05T12:00:00.000Z',
+  });
+  await page.getByRole('tab', { name: /^Media/ }).click();
+  await page.getByRole('button', { name: 'Post live Order of service' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('textbox', { name: 'Type 128 to confirm' })).toBeVisible();
+  await capture(page, 'event-media-post-live');
+});
+
+test('event media post live no notice (50)', async ({ page, gateway }) => {
+  gateway.triggerPreview = 'no-notice';
+  await openScreen(page, '/events/event-1', {
+    width: 1440,
+    height: 900,
+    now: '2026-01-05T12:00:00.000Z',
+  });
+  await page.getByRole('tab', { name: /^Media/ }).click();
+  await page.getByRole('button', { name: 'Post live Order of service' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByText('No trigger notice will send.')).toBeVisible();
+  await capture(page, 'event-media-post-no-notice');
+});
+
+test('event media stop sharing (51)', async ({ page }) => {
+  await openScreen(page, '/events/event-1', {
+    width: 1440,
+    height: 900,
+    now: '2026-01-05T12:00:00.000Z',
+  });
+  await page.getByRole('tab', { name: /^Media/ }).click();
+  await page.getByRole('button', { name: 'Stop sharing Watch the service' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await capture(page, 'event-media-stop-sharing');
+});
+
+test('event occurrence readonly (52)', async ({ page }) => {
+  await openScreen(page, '/events/event-cancelled', {
+    width: 1440,
+    height: 900,
+    now: '2026-01-05T12:00:00.000Z',
+  });
+  await expect(page.getByText(/This occurrence is cancelled/)).toBeVisible();
+  await page.getByRole('tab', { name: /^Sub-activities/ }).click();
+  await expect(page.getByText('Read-only', { exact: true })).toBeVisible();
+  await capture(page, 'event-occurrence-readonly');
+});
+
+test('event occurrence row menu (53)', async ({ page }) => {
+  await openScreen(page, '/events/event-1', {
+    width: 1440,
+    height: 900,
+    now: '2026-01-05T12:00:00.000Z',
+  });
+  await page.getByRole('button', { name: 'More actions for Jan 18, 2026' }).click();
+  await expect(page.getByRole('menu')).toBeVisible();
+  await capture(page, 'event-occurrence-row-menu');
+});
+
 test('attendance dialog', async ({ page }) => {
   await openScreen(page, '/events/event-1', { width: 1440, height: 900 });
-  await page.getByRole('button', { name: 'View rows for Jan 4, 2026' }).click();
+  await page.getByRole('link', { name: 'View attendance rows for Jan 4, 2026' }).click();
 
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
@@ -341,18 +561,21 @@ test('event detail period', async ({ page }) => {
     page.getByRole('heading', { level: 1, name: 'Miracle Sunday choir ministration' }),
   ).toBeVisible();
   const identity = page.getByTestId('event-identity');
-  // The name only; the day and frequency ride the glyph's tooltip (drawing v16).
-  await expect(identity.getByTestId('event-period-provenance')).toHaveText('Communion Week');
-  await expect(identity.getByTestId('event-period-definition')).toContainText(
+  await expect(page.getByTestId('event-provenance')).toContainText('Communion Week');
+  await page.getByRole('tab', { name: /^Recurrence/ }).click();
+  const recurrence = page.getByRole('region', { name: 'Recurrence' });
+  await expect(recurrence.getByTestId('event-period-provenance')).toHaveText('Communion Week');
+  await expect(recurrence.getByTestId('event-period-definition')).toContainText(
     'week of the monthly communion service',
   );
+  await expect(recurrence.getByRole('table', { name: 'Period rule' })).toBeVisible();
   // The offerings summary is the count and the bracketed names, each an anchor,
   // with no grid below it (owner, 2026-11-26).
   await expect(identity.getByTestId('event-offerings')).toHaveText(
     '2 (Sunday offering · Building fund)',
   );
   await expect(identity.locator('a')).toHaveCount(2);
-  await expect(page.getByRole('table', { name: 'Active offerings' })).toHaveCount(0);
+  await page.getByRole('tab', { name: /^Occurrences/ }).click();
   await expect(page.getByRole('table', { name: 'Event occurrences' })).toBeVisible();
   await capture(page, 'event-detail-period');
 });
@@ -464,6 +687,54 @@ test('notification templates', async ({ page }) => {
   await expect(page.getByRole('table', { name: 'Notification templates' })).toBeVisible();
   await expect(page.getByText('8 of 8 in view · 11 matching events · 8 in force')).toBeVisible();
   await capture(page, 'notifications-templates');
+});
+
+test('template trigger kinds (80)', async ({ page }) => {
+  await openScreen(page, '/notifications/templates/template-triggers', {
+    width: 1440,
+    height: 1163,
+  });
+  await expect(page.getByRole('heading', { level: 1, name: 'Sunday announcement' })).toBeVisible();
+  await page.getByRole('tab', { name: 'Triggers 3' }).click();
+  await expect(page.getByText('3 trigger kinds · no schedule')).toBeVisible();
+  await capture(page, 'notifications-template-trigger-kinds');
+});
+
+test('template trigger variables (81)', async ({ page }) => {
+  await openScreen(page, '/notifications/templates/template-triggers', {
+    width: 1440,
+    height: 1700,
+  });
+  await page.getByRole('tab', { name: 'Content Variables 19' }).click();
+  await expect(page.getByText('19 names · 3 groups')).toBeVisible();
+  await capture(page, 'notifications-template-trigger-variables');
+});
+
+test('template trigger whatsapp refused (82)', async ({ page }) => {
+  await openScreen(page, '/notifications/templates/template-triggers', {
+    width: 1440,
+    height: 900,
+  });
+  await page.getByRole('tab', { name: 'Triggers 3' }).click();
+  await page.getByRole('button', { name: /^WhatsApp: media_post_v1/ }).click();
+  const dialog = page.getByRole('dialog', { name: 'Media live · WhatsApp' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByText('{{mediaUrl}} is not allowed on WhatsApp')).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Save' })).toBeDisabled();
+  await capture(page, 'notifications-template-trigger-whatsapp-refused');
+});
+
+test('template trigger preview (83)', async ({ page }) => {
+  await openScreen(page, '/notifications/templates/template-triggers', {
+    width: 1440,
+    height: 900,
+  });
+  await page.getByRole('button', { name: 'Preview' }).click();
+  const dialog = page.getByRole('dialog', { name: /^Preview · revision 8/ });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('tablist', { name: 'Trigger kind' })).toBeVisible();
+  await expect(dialog.getByText(/No file is attached on any channel/)).toBeVisible();
+  await capture(page, 'notifications-template-trigger-preview');
 });
 
 test('notification template editor', async ({ page }) => {

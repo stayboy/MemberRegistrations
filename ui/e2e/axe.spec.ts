@@ -149,6 +149,30 @@ test.describe('the Mutes & blocks dialogs', () => {
 });
 
 /**
+ * The event detail's occurrence dialogs are opened states, not the detail
+ * screen itself, so the Mark opened confirmation is audited where it is opened.
+ */
+test.describe('the event detail occurrence dialogs', () => {
+  test.beforeEach(async ({ page }) => {
+    await seedSession(page);
+  });
+
+  test('the Mark opened confirmation passes WCAG 2.2 AA in light mode', async ({ page }) => {
+    await seedTheme(page, 'fluent', 'light');
+    await page.clock.setFixedTime(new Date('2026-01-04T12:00:00.000Z'));
+    await open(page, '/events/event-1');
+    await expect(page.getByRole('heading', { level: 1, name: 'Sunday Service' })).toBeVisible();
+    await page.getByRole('button', { name: 'More actions for Jan 4, 2026' }).click();
+    await page.getByRole('menuitem', { name: 'Mark opened' }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByText(/members of this event's audience at this date/)).toBeVisible();
+    await expectSeededTheme(page, 'fluent', 'light');
+    await audit(page, 'event detail mark opened dialog (light)');
+  });
+});
+
+/**
  * The member notification drawer and its group retry are their own screens: the
  * tabs, the rendered bodies and the shared retry dialog are opened states, not
  * the Deliveries landing's. The panel's own card is audited with the member

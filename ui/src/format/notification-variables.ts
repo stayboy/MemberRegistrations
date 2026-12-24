@@ -1,4 +1,4 @@
-import type { NotificationSlotKind } from '../api/notification-templates';
+import type { NotificationSlotKind, NotificationTriggerKind } from '../api/notification-templates';
 
 /**
  * The **sixteen** body names (N-7, FR-14): the closed set a notification body may
@@ -32,11 +32,11 @@ export const NOTIFICATION_BODY_VARIABLE_NAMES = [
 
 export type NotificationBodyVariableName = (typeof NOTIFICATION_BODY_VARIABLE_NAMES)[number];
 
-/** The two groups the reference draws (N-7's two families of names). */
-export type NotificationVariableGroupId = 'event-member' | 'positional-dates';
+/** The groups the reference draws (N-7's two families plus trigger content). */
+export type NotificationVariableGroupId = 'event-member' | 'positional-dates' | 'trigger-content';
 
 export interface NotificationVariableInfo {
-  readonly name: NotificationBodyVariableName;
+  readonly name: string;
   readonly group: NotificationVariableGroupId;
   /** What the name resolves to, in the officer's words. */
   readonly description: string;
@@ -45,6 +45,31 @@ export interface NotificationVariableInfo {
   /** The kind the name only resolves on; null when it resolves everywhere. */
   readonly requiresKind: NotificationSlotKind | null;
 }
+
+/** The three closed trigger-content names (event-occurrence-media Q14). */
+export const NOTIFICATION_TRIGGER_VARIABLES: readonly NotificationVariableInfo[] = [
+  {
+    name: 'subActivityName',
+    group: 'trigger-content',
+    description: "The sub-activity's name · Bible study.",
+    scope: 'activity_start · title and sub-activity name on WhatsApp',
+    requiresKind: null,
+  },
+  {
+    name: 'mediaTitle',
+    group: 'trigger-content',
+    description: "The posted item's title · Order of service.",
+    scope: 'media_posted · every channel',
+    requiresKind: null,
+  },
+  {
+    name: 'mediaUrl',
+    group: 'trigger-content',
+    description: "The item's short first-party link · /m/9c1e.",
+    scope: 'media_posted · email, SMS, inbox, USSD · refused on WhatsApp',
+    requiresKind: null,
+  },
+];
 
 /**
  * The reference list, in the order the panel draws it. The order inside a group
@@ -178,25 +203,32 @@ export interface NotificationVariableGroup {
  */
 export function notificationVariablesForKinds(
   kinds: readonly NotificationSlotKind[],
+  triggerKinds: readonly NotificationTriggerKind[] = [],
 ): readonly NotificationVariableInfo[] {
-  return NOTIFICATION_VARIABLES.filter(
+  const base = NOTIFICATION_VARIABLES.filter(
     (variable) => variable.requiresKind === null || kinds.includes(variable.requiresKind),
   );
+  return triggerKinds.length > 0 ? [...base, ...NOTIFICATION_TRIGGER_VARIABLES] : base;
 }
 
 /** How many names the revision's kinds carry; the tab strip counts them. */
-export function notificationVariableCount(kinds: readonly NotificationSlotKind[]): number {
-  return notificationVariablesForKinds(kinds).length;
+export function notificationVariableCount(
+  kinds: readonly NotificationSlotKind[],
+  triggerKinds: readonly NotificationTriggerKind[] = [],
+): number {
+  return notificationVariablesForKinds(kinds, triggerKinds).length;
 }
 
 /** The filtered names, grouped the way the reference draws them. */
 export function notificationVariableGroups(
   kinds: readonly NotificationSlotKind[],
+  triggerKinds: readonly NotificationTriggerKind[] = [],
 ): readonly NotificationVariableGroup[] {
-  const variables = notificationVariablesForKinds(kinds);
+  const variables = notificationVariablesForKinds(kinds, triggerKinds);
   const groups: NotificationVariableGroup[] = [
     { id: 'event-member', label: 'Event & member', variables: [] },
     { id: 'positional-dates', label: 'Positional & dates', variables: [] },
+    { id: 'trigger-content', label: 'Trigger content · 3 closed', variables: [] },
   ];
   for (const variable of variables) {
     const group = groups.find((candidate) => candidate.id === variable.group);

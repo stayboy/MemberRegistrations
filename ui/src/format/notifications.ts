@@ -50,6 +50,30 @@ export function slotKindLabel(kind: NotificationSlotKind): string {
   return SLOT_KIND_LABELS[kind];
 }
 
+/** The three trigger kinds' officer-facing labels (event-occurrence-media Q1-Q3, Q14). */
+export const TRIGGER_KIND_LABELS: Readonly<Record<string, string>> = {
+  occurrence_opened: 'Occurrence opened',
+  activity_start: 'Sub-activity start',
+  media_posted: 'Media live',
+};
+
+export const TRIGGER_KIND_DESCRIPTIONS: Readonly<
+  Record<string, { readonly firesWhen: string; readonly detail: string }>
+> = {
+  occurrence_opened: {
+    firesWhen: 'an officer marks opened',
+    detail: "on the commit · or at the officer's set instant, from the tick",
+  },
+  activity_start: {
+    firesWhen: "a sub-activity's start time is reached",
+    detail: 'from the tick, within 15 minutes of the start · never for a past start',
+  },
+  media_posted: {
+    firesWhen: 'an item is posted',
+    detail: 'on the commit · held to the first opening outside quiet hours',
+  },
+};
+
 /**
  * `ussd` is the member-facing **inbox** body (FR-70/FR-84), so it reads as the
  * inbox rather than as the dial-in channel of the USSD section.

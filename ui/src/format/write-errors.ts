@@ -31,6 +31,8 @@ const CODE_TITLES: Readonly<Record<string, string>> = {
   slot_override_invalid: 'A slot override does not match its slot',
   inbox_without_sms: 'The inbox body needs an SMS body beside it',
   unknown_variable: 'A body uses a variable the message cannot fill',
+  media_url_not_allowed: 'The link parameter is refused on WhatsApp',
+  unsupported_variable: 'The link parameter is refused on WhatsApp',
   body_not_allowed: 'This message cannot carry a change notice',
   // Publish refuses an incomplete revision with its own two codes (FR-71).
   no_content: 'This template has no message to send',

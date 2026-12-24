@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Mock - event detail</title>
+    <title>Mock - event detail, cancel an occurrence</title>
     <link rel="stylesheet" href="../mvp-offerings/mock.css" />
-                                <style>
-      /* The events set, re-cut on the members grid (22-members-list-photos): sentence-case headers,
+    <style>
+/* The events set, re-cut on the members grid (22-members-list-photos): sentence-case headers,
          34 px identity tile, the row menu at the right edge, and a footer count. The shell is
          unchanged; only the page and its grids are declared here. */
       .mock-page { padding: 20px 26px 28px; }
@@ -395,16 +395,7 @@
       .import-note { margin: 0; font-size: 12px; color: var(--muted); }
       .import-note code { font-size: 11.5px; color: var(--ink-2); }
       .ok-text { color: var(--ok); }
-    </style>
-
-
-
-
-
-
-
-      <style>
-      /* The event detail, redrawn from the shipped EventDetailPage. The shell, panel, grid-table,
+/* The event detail, redrawn from the shipped EventDetailPage. The shell, panel, grid-table,
          kpi and empty-panel classes come from the set stylesheet; only the shapes the shipped detail
          adds are declared here, and each one is a place this drawing can drift from the build. */
       .detail-toolbar { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
@@ -466,21 +457,131 @@
       /* FR-9a's destructive group opens at the separator; a disabled item stays readable. */
       .menu-sep { height: 1px; margin: 4px 0; background: var(--line); }
       .menu-item:disabled { color: var(--muted); }
-      /* The occurrence cancel confirmation, drawn over the detail (FR-4a, AC-62). */
-      .dialog-scrim { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.4); z-index: 40; }
-      .dialog { position: fixed; z-index: 41; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 480px; max-width: calc(100vw - 32px); background: var(--surface); border-radius: 8px; box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25); padding: 20px 24px 16px; }
-      .dialog h2 { margin: 0 0 6px; font-size: 20px; line-height: 26px; font-weight: 600; }
-      .dialog .sub { margin: 0 0 12px; font-size: 12.5px; color: var(--muted); }
-      .dialog label { display: block; margin: 10px 0 4px; font-size: 12.5px; font-weight: 600; }
-      .dialog textarea { width: 100%; min-height: 74px; resize: vertical; border: 1px solid var(--control-line); border-radius: 4px; padding: 8px 10px; font: inherit; font-size: 12.5px; background: var(--field); color: var(--ink); }
-      .dialog .hint { margin: 4px 0 0; font-size: 11.5px; color: var(--muted); }
-      .dialog .count { margin: 12px 0 0; padding: 9px 11px; border: 1px solid var(--line); border-radius: 6px; background: var(--field); font-size: 12.5px; color: var(--ink-2); }
-      .dialog .count b { font-weight: 600; color: var(--ink); }
-      .dialog .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
-      .dialog .actions .btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+    </style>
+    <style>
+
+      /* ---- the two-column body (the set's .panels.wide-left idiom) ---- */
+      /* ed-grid, not detail-grid: mock.css already owns a detail-grid that restyles every bold run
+         inside it, and a wrapper named after it silently uppercases the page. */
+      .ed-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+      .detail-main { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+      .detail-rail { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+      /* The rail: a dashboard of four KPI tiles, two a row, then the Notifications and Offerings cards. */
+      /* The grid's window filter: presets, then the two fields the API reads, then the hint. */
+      .grid-filter { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 9px 13px; border-bottom: 1px solid var(--hair); }
+      .gf-label { font-size: 11px; color: var(--muted); }
+      .gf-seg { display: inline-flex; align-items: center; gap: 4px; }
+      .gf-seg .chip { height: 26px; padding: 0 10px; font-size: 11.5px; border: 1px solid var(--control-line); background: var(--surface); color: var(--ink-2); }
+      .gf-seg .chip.active { background: var(--field); border-color: var(--control-line); color: var(--ink); font-weight: 600; }
+      .gf-field { display: inline-flex; align-items: center; gap: 6px; }
+      .gf-hint { margin-left: auto; font-size: 11px; color: var(--muted); }
+      /* Status pills (owner, 2026-12-24): shrink-to-fit, never stretched across the cell, text
+         centred, semibold, with a 1 px border in the status colour. Row heights do not change. */
+      .grid-status {
+        display: inline-flex;
+        width: fit-content;
+        max-width: 8.5rem;
+        height: 18px;
+        padding: 0 8px;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        vertical-align: middle;
+        border: 1px solid currentColor;
+        font-weight: 600;
+      }
+      /* Inside a grid every status pill takes one width - the cap, or the cell when it is narrower - so
+         Held, Scheduled and Cancelled are exactly equal (owner, 2026-12-24). A lone header badge keeps
+         fit-to-text. */
+      .grid-table .grid-status { width: 8.5rem; max-width: 100%; white-space: nowrap; }
+      /* The event's own state, on the same pill. */
+      .grid-status.draft { background: var(--brand-soft); color: var(--brand); }
+      .grid-status.archived { background: var(--field); color: var(--ink-2); border-color: var(--control-line); }
+      .ed-rail-head { margin: 0 0 8px; font-size: 11px; line-height: 14px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+      .ed-dash { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      /* The tile set for a 150 px column: the set's KPI hierarchy (label, value, caption) at the sizes
+         two-up can hold, every line inside its own box and every tile the same height. */
+      .ed-dash .kpi { height: 98px; min-width: 0; overflow: hidden; display: flex; flex-direction: column; gap: 1px; padding: 9px 11px; }
+      .ed-dash .kpi-label { font-size: 11.5px; line-height: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .ed-dash .kpi-value { margin-top: auto; font-size: 16px; line-height: 21px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .ed-dash .kpi-value.attention { color: #c43501; }
+      .ed-dash .kpi-caption { font-size: 10.5px; line-height: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+      /* The identity's description, moved up beside the title (owner item 38/2). */
+      .mock-desc { margin: 6px 0 0; max-width: 760px; font-size: 13px; line-height: 19px; color: var(--ink-2); }
+      /* ---- the tab strip: the template editor's tabs, rule for rule ---- */
+      .panel-tabs { display: flex; align-items: stretch; gap: 2px; margin: 0 0 10px; border-bottom: 1px solid var(--line); }
+      .panel-tab { position: relative; display: inline-flex; align-items: baseline; gap: 7px; padding: 5px 10px 9px; border: 0; border-radius: 4px 4px 0 0; background: none; font: inherit; font-size: 13px; line-height: 18px; color: var(--muted); cursor: pointer; }
+      .panel-tab:hover { background: var(--field); }
+      .panel-tab .n { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+      .panel-tab.on { color: var(--ink); font-weight: 600; }
+      .panel-tab.on .n { color: var(--ink-2); font-weight: 400; }
+      .panel-tab.on::after { content: ''; position: absolute; left: 8px; right: 8px; bottom: -1px; height: 2px; background: var(--brand); }
+      .panel-pane[hidden] { display: none; }
+      /* ---- the compact headcount cell (owner item 53) ---- */
+      /* No header may spill into its neighbour at this width. */
+      /* A header breaks at its words rather than spilling or ellipsising. */
+      .grid-table th { white-space: normal; line-height: 15px; }
+      .occ-hc-block { display: block; }
+      .occ-hc-line { display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; white-space: nowrap; font-size: 11.5px; line-height: 16px; color: var(--ink-2); }
+      .occ-hc-line .dash { color: var(--muted); }
+      .occ-hc { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+      .occ-hc b { font-weight: 600; color: var(--ink); }
+      .occ-hc .split { color: var(--muted); font-variant-numeric: tabular-nums; }
+      .occ-hc .dot { color: var(--muted); }
+      .occ-i { width: 14px; height: 14px; display: inline-grid; place-items: center; border: 1px solid var(--control-line); border-radius: 50%; background: var(--surface); color: var(--muted); font-size: 9px; line-height: 1; cursor: help; }
+      .occ-link { background: none; border: 0; padding: 0; font: inherit; font-size: 12px; color: var(--brand); cursor: pointer; }
+      .occ-hc-line .occ-link { padding: 0; }
+      .occ-uncounted { font-size: 12px; color: var(--muted); }
+      /* An empty pane says what would be there rather than drawing an empty table. */
+      .pane-empty { padding: 18px 14px; text-align: center; }
+      .pane-empty p { margin: 0; font-size: 12.5px; color: var(--muted); }
+      .pane-empty p + p { margin-top: 3px; }
+      /* ---- the rail's compact offerings list ---- */
+      .rail-off { display: flex; flex-direction: column; }
+      .rail-off-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 7px 0; border-top: 1px solid var(--hair); font-size: 12px; }
+      .rail-off-row:first-child { border-top: 0; padding-top: 0; }
+      .rail-off-row .nm { font-weight: 600; color: var(--ink); }
+      .rail-off-row .mt { display: block; margin-top: 1px; color: var(--muted); font-size: 11px; line-height: 15px; }
+      .rail-off-row .act { align-self: center; }
+      .occ-scope { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 13px; border-bottom: 1px solid var(--hair); font-size: 12.5px; color: var(--ink-2); }
+      .occ-scope .who { margin-left: auto; color: var(--muted); font-size: 11.5px; }
+      .occ-count { margin: 0; padding: 9px 11px; border: 1px solid var(--line); border-radius: 6px; background: var(--field); font-size: 12.5px; line-height: 18px; color: var(--ink-2); }
+      .occ-count b { color: var(--ink); font-weight: 600; }
+      .occ-count span.chans { display: block; margin-top: 3px; color: var(--muted); }
+      .occ-count.quiet { border-color: var(--control-line); background: var(--canvas); }
+      .occ-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .occ-strip { display: flex; align-items: center; gap: 10px; padding: 8px 11px; border: 1px solid var(--line); border-radius: 6px; background: var(--field); font-size: 12.5px; color: var(--ink-2); }
+      .occ-strip .grow { min-width: 0; }
+      .occ-strip .verb { margin-left: auto; flex: none; }
+      .occ-choice { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .occ-choice .chip { height: 30px; padding: 0 12px; }
+      .occ-count-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 4px 0 0; font-size: 11.5px; color: var(--muted); }
+      .occ-check { display: flex; align-items: flex-start; gap: 8px; font-size: 12.5px; line-height: 18px; color: var(--ink-2); }
+      .cbox { display: inline-grid; place-items: center; width: 16px; height: 16px; border: 1px solid var(--control-line); border-radius: 4px; background: var(--surface); color: transparent; flex: none; }
+      .cbox.on { border-color: var(--brand); background: var(--brand); color: #fff; }
+      .occ-check .cbox { margin-top: 2px; }
+      .occ-check small { display: block; margin-top: 2px; color: var(--muted); font-size: 11.5px; line-height: 16px; }
+      .occ-reason { display: block; margin-top: 2px; font-size: 11.5px; color: var(--muted); }
+      .occ-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; }
+      .dlg-field { display: flex; flex-direction: column; gap: 4px; }
+      .dlg-field label { font-size: 12.5px; font-weight: 600; color: var(--ink); }
+      .dlg-field label .req { color: var(--bad); }
+      .dlg-input, .dlg-textarea { width: 100%; border: 1px solid var(--control-line); border-radius: 4px; background: var(--field); color: var(--ink); font: inherit; font-size: 12.5px; }
+      .dlg-input { height: 32px; padding: 0 10px; }
+      .dlg-textarea { min-height: 58px; padding: 8px 10px; resize: vertical; line-height: 18px; }
+      .dlg-input::placeholder, .dlg-textarea::placeholder { color: var(--muted); }
+      .dlg-hint { margin: 0; font-size: 11.5px; line-height: 16px; color: var(--muted); }
+      .dlg-hint b { color: var(--ink-2); font-weight: 600; }
+      .dlg-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; }
+      .dropzone { display: flex; align-items: center; gap: 12px; padding: 10px 13px; border: 1px dashed var(--control-line); border-radius: 8px; background: var(--field); }
+      .dropzone .dz-icon { color: var(--muted); flex: none; }
+      .dropzone .dz-title { display: block; font-size: 12.5px; color: var(--ink); }
+      .dropzone .dz-sub { display: block; margin-top: 2px; font-size: 11.5px; line-height: 15px; color: var(--muted); }
+      .dropzone .dz-browse { color: var(--brand); text-decoration: underline; }
+
     </style>
   </head>
-  <body data-state="events">
+  <body data-state="event-detail">
     <header class="top">
       <div class="brand">
         <div class="mark" aria-hidden="true">
@@ -497,6 +598,7 @@
       <nav class="nav">
         <a href="#">Members</a>
         <a href="#" class="active">Events</a>
+        <a href="#">Notifications</a>
         <a href="#">Imports</a>
         <a href="#">Shepherding</a>
         <a href="#">USSD</a>
@@ -507,7 +609,7 @@
 
     <div class="body">
       <aside class="side">
-                <div class="side-head">
+        <div class="side-head">
           <div class="side-title"><span>Section</span><b>Events</b></div>
           <button class="side-toggle" aria-label="Collapse sidebar">
             <svg
@@ -539,13 +641,6 @@
                 <path d="M2.2 11.4V5.6a1.2 1.2 0 0 1 1.2-1.2h3l1.4 1.8h4.8a1.2 1.2 0 0 1 1.2 1.2v4a1.2 1.2 0 0 1-1.2 1.2H3.4a1.2 1.2 0 0 1-1.2-1.2Z" />
               </svg>
               Offerings
-            </a>
-            <a href="#">
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M8 2.2a3.9 3.9 0 0 1 3.9 3.9c0 3.1 1.1 4.1 1.1 4.1H3c0 0 1.1-1 1.1-4.1A3.9 3.9 0 0 1 8 2.2Z" />
-                <path d="M6.6 12.6a1.5 1.5 0 0 0 2.8 0" />
-              </svg>
-              Notifications
             </a>
           </nav>
         <div class="side-foot">
@@ -596,19 +691,19 @@
             <div class="foot-row">
               <span class="select-mini">Fluent
                 <svg
-                  class="chev"
-                  viewBox="0 0 12 12"
-                  width="12"
-                  height="12"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.1"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="m2.6 4.3 3.4 3.5 3.4-3.5" />
-                </svg>
+                class="chev"
+                viewBox="0 0 12 12"
+                width="12"
+                height="12"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.1"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m2.6 4.3 3.4 3.5 3.4-3.5" />
+              </svg>
               </span>
               <span class="switch"></span>
               <span class="switch-label">Dark</span>
@@ -616,13 +711,13 @@
           </div>
         </div>
       </aside>
-
-              <main class="mock-page" data-state="event-detail">
+<main class="mock-page" data-state="event-detail">
         <div class="mock-head">
-          <div>
+          <div class="mock-head-main">
             <div class="crumb">Events / Sunday Main English Service</div>
             <h1 class="mock-title">Sunday Main English Service</h1>
-            <p class="mock-meta">Occurrences, attendance and offerings for one event, as the API derives them for the chosen window.</p>
+            
+            <p class="mock-desc">Our main Sunday gathering: worship and the word, with communion on the first Sunday of the month.</p>
           </div>
           <div class="head-controls">
             <button class="icon-btn" aria-label="Refresh">
@@ -633,314 +728,254 @@
               Back to events
             </button>
             <div class="actions-wrap">
-              <button class="btn menu-trigger" aria-haspopup="menu" aria-expanded="true">
-                Actions
-                <svg class="chev" viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.6 4.3 3.4 3.5 3.4-3.5" /></svg>
-              </button>
-              <div class="menu" role="menu" aria-label="Actions">
-                <button class="menu-item" role="menuitem"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.9 2.6a1.5 1.5 0 0 1 2.1 2.1L5.4 12.3l-2.9.7.7-2.9 7.7-7.5Z" /></svg>Edit</button>
+              <button class="btn menu-trigger" aria-haspopup="menu" aria-expanded="false">Actions <svg class="chev" viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.6 4.3 3.4 3.5 3.4-3.5" /></svg></button>
+              <div class="menu" role="menu" aria-label="Actions" hidden>
+                <button class="menu-item" role="menuitem">Edit</button>
                 <div class="menu-sep" role="separator"></div>
-                <button class="menu-item" role="menuitem"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="3" rx="0.7" /><path d="M3.3 6v6.1c0 .7.6 1.3 1.3 1.3h6.8c.7 0 1.3-.6 1.3-1.3V6" /><path d="M6.5 8.8h3" /></svg>Archive</button>
+                <button class="menu-item" role="menuitem">Archive</button>
               </div>
             </div>
           </div>
         </div>
 
-        <div class="detail-toolbar" role="group" aria-label="Event window">
-          <div class="field"><span>From</span><span class="read-field">8 Nov 2026</span></div>
-          <div class="field"><span>To</span><span class="read-field">29 Nov 2026</span></div>
-          <span class="toolbar-hint">UTC dates · the API owns today and the 90-day next occurrence.</span>
-        </div>
-
         <section class="meta-card" aria-label="Event details">
           <div class="meta-rows">
-              <div class="meta-row"><span class="meta-label">Event number</span><span class="meta-value">EVT-2026-002</span></div>
-              <div class="meta-row"><span class="meta-label">Audience</span><span class="meta-value">Everyone · Active members of the register</span></div>
-              <div class="meta-row"><span class="meta-label">Ministry</span><span class="meta-value">—</span></div>
-              <div class="meta-row"><span class="meta-label">Timezone</span><span class="meta-value">Africa/Accra</span></div>
-              <div class="meta-row"><span class="meta-label">Venue</span><span class="meta-value"><span class="grid-badge">Auditorium</span> Main Auditorium</span></div>
-              <div class="meta-row"><span class="meta-label">Status</span><span class="meta-value"><span class="grid-status">Active</span></span></div>
-              <div class="meta-row"><span class="meta-label">Dates</span><span class="meta-value">8 Nov 2026 – 29 Nov 2026</span></div>
-              <div class="meta-row"><span class="meta-label">Times</span><span class="meta-value">08:00–11:30 · Africa/Accra</span></div>
-              <div class="meta-row"><span class="meta-label">Offerings</span><span class="meta-value">2 offerings</span></div>
-          </div>
-          <div class="meta-desc">
-            <span class="meta-label">Description</span>
-            <p>Our main Sunday gathering: worship and the word, with communion on the first Sunday of the month.</p>
+            <div class="meta-row"><span class="meta-label">Event number</span><span class="meta-value">EVT-2026-002</span></div>
+            <div class="meta-row"><span class="meta-label">Audience</span><span class="meta-value">Everyone · Active members of the register</span></div>
+            <div class="meta-row"><span class="meta-label">Ministry</span><span class="meta-value">—</span></div>
+            <div class="meta-row"><span class="meta-label">Timezone</span><span class="meta-value">Africa/Accra</span></div>
+            <div class="meta-row"><span class="meta-label">Venue</span><span class="meta-value"><span class="grid-badge">Auditorium</span> Main Auditorium</span></div>
+            <div class="meta-row"><span class="meta-label">Status</span><span class="meta-value"><span class="grid-status">Active</span></span></div>
+            <div class="meta-row"><span class="meta-label">Dates</span><span class="meta-value">8 Nov 2026 – 29 Nov 2026</span></div>
+            <div class="meta-row"><span class="meta-label">Times</span><span class="meta-value">08:00–11:30 · Africa/Accra</span></div>
+            <div class="meta-row"><span class="meta-label">Offerings</span><span class="meta-value">2 offerings</span></div>
           </div>
         </section>
 
-        <section class="kpis" aria-label="Event summary">
-          <div class="kpi"><div class="kpi-label">Next occurrence</div><div class="kpi-value">29 Nov 2026</div><div class="kpi-caption">From today, up to 90 days</div></div>
-          <div class="kpi"><div class="kpi-label">Occurrences</div><div class="kpi-value">4</div><div class="kpi-caption">in this window</div></div>
-          <div class="kpi"><div class="kpi-label">Attendance</div><div class="kpi-value">83%</div><div class="kpi-caption">3 present · Roster 4 on 22 Nov 2026</div></div>
-          <div class="kpi"><div class="kpi-label">Offerings</div><div class="kpi-value">2</div><div class="kpi-caption">GHS 5,600.00 paid this window</div></div>
-        </section>
-
-        <section class="panel" aria-label="Notifications">
-          <div class="panel-head">
-            <h2>Notifications</h2>
-            <span class="meta">active � plan r4</span>
+        <div class="panels wide-left ed-grid">
+          <div class="detail-main">
+            <section class="panel" aria-label="Event detail">
+          <div class="panel-tabs" role="tablist" aria-label="Event detail">
+            <button class="panel-tab on" role="tab" id="tab-occurrences" aria-controls="pane-occurrences" aria-selected="true">Occurrences<span class="n">4</span></button>
+            <button class="panel-tab" role="tab" id="tab-sub" aria-controls="pane-sub" aria-selected="false">Sub-activities<span class="n">0</span></button>
+            <button class="panel-tab" role="tab" id="tab-media" aria-controls="pane-media" aria-selected="false">Media<span class="n">0</span></button>
+            <button class="panel-tab" role="tab" id="tab-offerings" aria-controls="pane-offerings" aria-selected="false">Offerings<span class="n">2</span></button>
+            <button class="panel-tab" role="tab" id="tab-recurrence" aria-controls="pane-recurrence" aria-selected="false">Recurrence<span class="n">5</span></button>
           </div>
-          <div class="notif-body">
-            <div class="notif-line"><span class="grid-badge">In force</span><span>since <b>18 Nov 2026</b> � next send <b>5 Dec 2026, 09:00</b></span></div>
-            <div class="notif-line"><span>Sunday announcement � <b>r7 frozen</b></span><span class="grid-badge plain">SMS off</span></div>
-            <p class="import-note">The event owns the plan; the template owns the words. Changing the plan makes a new revision, and this card names the one in force.</p>
-          </div>
-          <div class="panel-foot"><button class="link-btn">Open plan</button></div>
-        </section>
-
-        <section class="panel" aria-label="Recurrence">
-          <div class="panel-head">
-            <h2>Recurrence</h2>
-            <span class="meta">2 schedule versions · 3 exceptions</span>
-          </div>
-          <div class="sub-head">
-            <h3>Schedule versions</h3>
-            <button class="btn panel-verb"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3.2v9.6M3.2 8h9.6" /></svg>Add schedule version</button>
-          </div>
-          <table class="grid-table" aria-label="Schedule versions">
-            <colgroup><col style="width: 26%" /><col style="width: 44%" /><col style="width: 30%" /></colgroup>
-            <thead><tr><th>Effective from</th><th>Schedule</th><th>Ends on</th></tr></thead>
-            <tbody>
-              <tr>
-                <td>7 Jun 2026</td>
-                <td>Weekly on Sunday</td>
-                <td>No end date</td>
-              </tr>
-              <tr>
-                <td>7 Jan 2024</td>
-                <td>Weekly on Sunday</td>
-                <td>No end date</td>
-              </tr>
-            </tbody>
-          </table>
-          <div class="sub-head">
-            <h3>Exceptions</h3>
-            <button class="btn panel-verb"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3.2v9.6M3.2 8h9.6" /></svg>Add exception</button>
-          </div>
-          <table class="grid-table" aria-label="Exceptions">
-            <colgroup><col style="width: 24%" /><col style="width: 16%" /><col style="width: 44%" /><col style="width: 16%" /></colgroup>
-            <thead><tr><th>Date</th><th>Kind</th><th>Note</th><th><span class="sr-only">Action</span></th></tr></thead>
-            <tbody>
-              <tr>
-                <td>24 Dec 2026</td>
-                <td><span class="grid-status held">Extra</span></td>
-                <td>Christmas Eve service</td>
-                <td>                  <button class="link-btn"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.6h10" /><path d="M6.2 4.6V3.4c0-.5.4-.9.9-.9h1.8c.5 0 .9.4.9.9v1.2" /><path d="M4.3 4.6l.6 8c0 .6.6 1.1 1.2 1.1h3.8c.6 0 1.2-.5 1.2-1.1l.6-8" /></svg>Remove</button></td>
-              </tr>
-              <tr>
-                <td>31 Oct 2026</td>
-                <td><span class="grid-status cancelled">Cancelled</span></td>
-                <td>All Saints Vigil</td>
-                <td>                  <button class="link-btn"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.6h10" /><path d="M6.2 4.6V3.4c0-.5.4-.9.9-.9h1.8c.5 0 .9.4.9.9v1.2" /><path d="M4.3 4.6l.6 8c0 .6.6 1.1 1.2 1.1h3.8c.6 0 1.2-.5 1.2-1.1l.6-8" /></svg>Remove</button></td>
-              </tr>
-              <tr>
-                <td>6 Sep 2026</td>
-                <td><span class="grid-status cancelled">Cancelled</span></td>
-                <td>Founders’ Day</td>
-                <td>                  <button class="link-btn"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.6h10" /><path d="M6.2 4.6V3.4c0-.5.4-.9.9-.9h1.8c.5 0 .9.4.9.9v1.2" /><path d="M4.3 4.6l.6 8c0 .6.6 1.1 1.2 1.1h3.8c.6 0 1.2-.5 1.2-1.1l.6-8" /></svg>Remove</button></td>
-              </tr>
-            </tbody>
-          </table>
-        </section>
-
-        <section class="panel" aria-label="Event occurrences">
-          <div class="panel-head">
-            <h2>Event occurrences</h2>
-            <span class="meta">4 occurrences in this window</span>
-          </div>
-          <div class="table-scroll">
+          <div class="panel-pane" id="pane-occurrences" role="tabpanel" aria-labelledby="tab-occurrences">
+            <div class="grid-filter" role="group" aria-label="Occurrence window">
+              <div class="gf-seg" role="group" aria-label="Preset window">
+                <button class="chip" aria-pressed="false">Next 30</button>
+                <button class="chip" aria-pressed="false">Next 60</button>
+                <button class="chip active" aria-pressed="true">Next 90</button>
+              </div>
+              <span class="gf-field"><span class="gf-label">From</span><span class="read-field">8 Nov 2026</span></span>
+              <span class="gf-field"><span class="gf-label">To</span><span class="read-field">29 Nov 2026</span></span>
+              <span class="gf-hint">UTC dates · today owns the window · 90 days</span>
+            </div>
+            <div class="table-scroll">
             <table class="grid-table" aria-label="Event occurrences">
               <colgroup>
-                <col style="width: 9%" /><col style="width: 9%" /><col style="width: 13%" />
-                <col style="width: 26%" /><col style="width: 10%" /><col style="width: 8%" />
-                <col style="width: 6%" /><col style="width: 19%" />
+                <col style="width: 13%" /><col style="width: 14%" /><col style="width: 9%" />
+                <col style="width: 30%" /><col style="width: 11%" /><col style="width: 8%" />
+                <col style="width: 7%" /><col style="width: 8%" />
               </colgroup>
               <thead>
                 <tr>
                   <th>Date</th><th>Status</th><th>Capture</th><th>Headcount</th>
-                  <th>Present / Roster</th><th>Imported rows</th><th>Source</th>
+                  <th>Present / Roster</th><th>Imported</th><th>Source</th>
                   <th><span class="sr-only">Action</span></th>
                 </tr>
               </thead>
               <tbody>
               <tr>
-                <td>8 Nov 2026</td>
-                <td><span class="grid-status ">Held</span></td>
+                <td><a class="occ-date" href="#/events/evt-2026-002/occurrences/2026-11-08" aria-label="View attendance rows for 8 Nov 2026">8 Nov 2026</a></td>
+                <td><div class="counts-cell"><span class="grid-status ">Held</span><span class="when-sub">Opened · 08:04</span></div></td>
                 <td><span class="muted-12">End of session · 8 Nov 11:05</span></td>
-                <td>
-                <div class="lanes">
-                <div class="lane">
-                  <span class="lane-name">Adult service</span>
-                  <span class="lane-buckets">Adult men 66 · Adult women 68</span>
-                  <button class="link-btn lane-correct" disabled>Correct</button>
-                </div>
-                <div class="lane">
-                  <span class="lane-name">Visitors</span>
-                  <span class="lane-buckets">Visitor men 12 · Visitor women 8 · Visitor children 2</span>
-                  <button class="link-btn lane-correct" disabled>Correct</button>
-                </div>
-                </div>
-                <div class="lane-actions">
-                  <button class="link-btn" disabled>Record headcount</button>
-                  <button class="link-btn" disabled>Import</button>
-                  <button class="link-btn" disabled>End of session</button>
-                </div>
-                </td>
+                <td><div class="occ-hc-block">
+                  <div class="occ-hc-line"><b>Adult service</b><span class="dash">—</span><span class="split">Men 66 · Women 68</span><span class="occ-i" role="img" aria-label="Adult men 66 · Adult women 68" title="Adult men 66 · Adult women 68">i</span></div>
+                  <div class="occ-hc-line"><b>Visitors</b><span class="dash">—</span><span class="split">Men 12 · Women 8 · Children 2</span><span class="occ-i" role="img" aria-label="Visitor men 12 · Visitor women 8 · Visitor children 2" title="Visitor men 12 · Visitor women 8 · Visitor children 2">i</span></div>
+                  <div class="occ-hc-line"><button class="occ-link">Correct</button></div>
+                </div></td>
                 <td><div class="counts-cell"><span>3 present</span><span>Roster 4</span></div></td>
                 <td>3</td>
                 <td>Import</td>
-                <td>
-                  <div class="row-actions">
-                  <button class="link-btn">View rows</button>
-                  <button class="link-btn">Cancel</button>
-                  </div>
-                </td>
+                <td><div class="occ-actions">
+                <button class="occ-kebab" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for 8 Nov 2026"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="3.4" cy="8" r="1.15" /><circle cx="8" cy="8" r="1.15" /><circle cx="12.6" cy="8" r="1.15" /></svg></button>
+                <div class="occ-menu" role="menu" aria-label="More actions for 8 Nov 2026" hidden>
+              <button role="menuitem">Void opening</button>
+              <button role="menuitem">Sub-activities</button>
+              <button role="menuitem">Media</button>
+              <div class="sep" role="separator"></div>
+              <button role="menuitem">Cancel</button>
+                </div>
+              </div></td>
               </tr>
               <tr>
-                <td>15 Nov 2026</td>
-                <td><span class="grid-status ">Held</span></td>
+                <td><a class="occ-date" href="#/events/evt-2026-002/occurrences/2026-11-15" aria-label="View attendance rows for 15 Nov 2026">15 Nov 2026</a></td>
+                <td><div class="counts-cell"><span class="grid-status ">Held</span><span class="when-sub">Opened · 08:11</span></div></td>
                 <td><span class="muted-12">End of session · 15 Nov 11:05</span></td>
-                <td>
-                <div class="lanes">
-                <div class="lane">
-                  <span class="lane-name">Adult service</span>
-                  <span class="lane-buckets">Adult men 58 · Adult women 60</span>
-                  <button class="link-btn lane-correct" disabled>Correct</button>
-                </div>
-                <div class="lane">
-                  <span class="lane-name">Visitors</span>
-                  <span class="lane-buckets">Visitor men 12 · Visitor women 8 · Visitor children 2</span>
-                  <button class="link-btn lane-correct" disabled>Correct</button>
-                </div>
-                </div>
-                <div class="lane-actions">
-                  <button class="link-btn" disabled>Record headcount</button>
-                  <button class="link-btn" disabled>Import</button>
-                  <button class="link-btn" disabled>End of session</button>
-                </div>
-                </td>
+                <td><div class="occ-hc-block">
+                  <div class="occ-hc-line"><b>Adult service</b><span class="dash">—</span><span class="split">Men 58 · Women 60</span><span class="occ-i" role="img" aria-label="Adult men 58 · Adult women 60" title="Adult men 58 · Adult women 60">i</span></div>
+                  <div class="occ-hc-line"><b>Visitors</b><span class="dash">—</span><span class="split">Men 12 · Women 8 · Children 2</span><span class="occ-i" role="img" aria-label="Visitor men 12 · Visitor women 8 · Visitor children 2" title="Visitor men 12 · Visitor women 8 · Visitor children 2">i</span></div>
+                  <div class="occ-hc-line"><button class="occ-link">Correct</button></div>
+                </div></td>
                 <td><div class="counts-cell"><span>4 present</span><span>Roster 4</span></div></td>
                 <td>4</td>
                 <td>Import</td>
-                <td>
-                  <div class="row-actions">
-                  <button class="link-btn">View rows</button>
-                  <button class="link-btn">Cancel</button>
-                  </div>
-                </td>
+                <td><div class="occ-actions">
+                <button class="occ-kebab" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for 15 Nov 2026"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="3.4" cy="8" r="1.15" /><circle cx="8" cy="8" r="1.15" /><circle cx="12.6" cy="8" r="1.15" /></svg></button>
+                <div class="occ-menu" role="menu" aria-label="More actions for 15 Nov 2026" hidden>
+              <button role="menuitem">Void opening</button>
+              <button role="menuitem">Sub-activities</button>
+              <button role="menuitem">Media</button>
+              <div class="sep" role="separator"></div>
+              <button role="menuitem">Cancel</button>
+                </div>
+              </div></td>
               </tr>
               <tr>
-                <td>22 Nov 2026</td>
-                <td><span class="grid-status ">Held</span></td>
+                <td><a class="occ-date" href="#/events/evt-2026-002/occurrences/2026-11-22" aria-label="View attendance rows for 22 Nov 2026">22 Nov 2026</a></td>
+                <td><div class="counts-cell"><span class="grid-status ">Held</span><span class="when-sub">Opened · 08:06</span></div></td>
                 <td><span class="muted-12">End of session · 22 Nov 11:12</span></td>
-                <td>
-                <div class="lanes">
-                <div class="lane">
-                  <span class="lane-name">Adult service</span>
-                  <span class="lane-buckets">Adult men 58 · Adult women 62</span>
-                  <button class="link-btn lane-correct" disabled>Correct</button>
-                </div>
-                <div class="lane">
-                  <span class="lane-name">Visitors</span>
-                  <span class="lane-buckets">Visitor men 10 · Visitor women 6 · Visitor children 2</span>
-                  <button class="link-btn lane-correct" disabled>Correct</button>
-                </div>
-                <div class="lane">
-                  <span class="lane-name">Presbyters</span>
-                  <span class="lane-buckets">Elders 4 · Deaconess 2 · Deacons 2</span>
-                  <button class="link-btn lane-correct" disabled>Correct</button>
-                </div>
-                </div>
-                <div class="lane-actions">
-                  <button class="link-btn" disabled>Record headcount</button>
-                  <button class="link-btn" disabled>Import</button>
-                  <button class="link-btn" disabled>End of session</button>
-                </div>
-                </td>
+                <td><div class="occ-hc-block">
+                  <div class="occ-hc-line"><b>Adult service</b><span class="dash">—</span><span class="split">Men 58 · Women 62</span><span class="occ-i" role="img" aria-label="Adult men 58 · Adult women 62" title="Adult men 58 · Adult women 62">i</span></div>
+                  <div class="occ-hc-line"><b>Visitors</b><span class="dash">—</span><span class="split">Men 10 · Women 6 · Children 2</span><span class="occ-i" role="img" aria-label="Visitor men 10 · Visitor women 6 · Visitor children 2" title="Visitor men 10 · Visitor women 6 · Visitor children 2">i</span></div>
+                  <div class="occ-hc-line"><b>Presbyters</b><span class="dash">—</span><span class="split">Elders 4 · Deaconess 2 · Deacons 2</span><span class="occ-i" role="img" aria-label="Elders 4 · Deaconess 2 · Deacons 2" title="Elders 4 · Deaconess 2 · Deacons 2">i</span></div>
+                  <div class="occ-hc-line"><button class="occ-link">Correct</button></div>
+                </div></td>
                 <td><div class="counts-cell"><span>3 present</span><span>Roster 4</span></div></td>
                 <td>3</td>
                 <td>Import</td>
-                <td>
-                  <div class="row-actions">
-                  <button class="link-btn">View rows</button>
-                  <button class="link-btn">Cancel</button>
-                  </div>
-                </td>
+                <td><div class="occ-actions">
+                <button class="occ-kebab" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for 22 Nov 2026"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="3.4" cy="8" r="1.15" /><circle cx="8" cy="8" r="1.15" /><circle cx="12.6" cy="8" r="1.15" /></svg></button>
+                <div class="occ-menu" role="menu" aria-label="More actions for 22 Nov 2026" hidden>
+              <button role="menuitem">Void opening</button>
+              <button role="menuitem">Sub-activities</button>
+              <button role="menuitem">Media</button>
+              <div class="sep" role="separator"></div>
+              <button role="menuitem">Cancel</button>
+                </div>
+              </div></td>
               </tr>
               <tr>
-                <td>29 Nov 2026</td>
-                <td><span class="grid-status held">Scheduled</span></td>
+                <td><a class="occ-date" href="#/events/evt-2026-002/occurrences/2026-11-29" aria-label="View attendance rows for 29 Nov 2026">29 Nov 2026</a></td>
+                <td><div class="counts-cell"><span class="grid-status held">Scheduled</span></div></td>
                 <td><span class="muted-12">No capture yet</span></td>
-                <td>
-                <span class="muted-12">Not counted</span>
-                <div class="lane-actions">
-                  <button class="link-btn">Record headcount</button>
-                  <button class="link-btn">Import</button>
-                </div>
-                </td>
+                <td><div class="occ-uncounted">Not counted</div>
+                  <div class="lane-actions"><button class="link-btn">Record headcount</button><button class="link-btn">Import</button></div></td>
                 <td><div class="counts-cell"><span>0 present</span><span>Roster 4</span></div></td>
                 <td>0</td>
                 <td>None</td>
-                <td>
-                  <div class="row-actions">
-                  <button class="link-btn">View rows</button>
-                  <button class="link-btn">Cancel</button>
-                  </div>
-                </td>
+                <td><div class="occ-actions">
+                <button class="occ-kebab" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for 29 Nov 2026"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="3.4" cy="8" r="1.15" /><circle cx="8" cy="8" r="1.15" /><circle cx="12.6" cy="8" r="1.15" /></svg></button>
+                <div class="occ-menu" role="menu" aria-label="More actions for 29 Nov 2026" hidden>
+              <button role="menuitem">Scheduled open</button>
+              <button role="menuitem">Sub-activities</button>
+              <button role="menuitem">Media</button>
+              <div class="sep" role="separator"></div>
+              <button role="menuitem">Cancel</button>
+                </div>
+              </div></td>
               </tr>
               </tbody>
             </table>
+            </div>
+            <p class="occ-note"><b>Mark opened</b> is offered on today’s occurrence only, and every ended date carries the officer’s <b>Opened</b> marker beside its state. Every row’s verbs are in its trailing menu; the date opens the attendance rows.</p>
           </div>
-        </section>
+          <div class="panel-pane" id="pane-sub" role="tabpanel" aria-labelledby="tab-sub" hidden>
+            <div class="pane-empty"><p><b>No sub-activity yet</b></p><p>Sub-activities belong to one occurrence. Open a row’s menu on a date to add one.</p></div>
+          </div>
+          <div class="panel-pane" id="pane-media" role="tabpanel" aria-labelledby="tab-media" hidden>
+            <div class="pane-empty"><p><b>No occurrence media yet</b></p><p>Media belongs to one occurrence. Open a row’s menu on a date to add a link or a PDF.</p></div>
+          </div>
+          <div class="panel-pane" id="pane-offerings" role="tabpanel" aria-labelledby="tab-offerings" hidden>
+            <div class="occ-scope">
+              <span><b>Attached offerings</b> · counted on the date they are given</span>
+              <span class="who">2 attached</span>
+              <button class="btn panel-verb">Attach offering</button>
+            </div>
+            <div class="table-scroll">
+              <table class="grid-table" aria-label="Offerings attached to this event">
+                <colgroup><col style="width: 28%" /><col style="width: 12%" /><col style="width: 12%" /><col style="width: 16%" /><col style="width: 14%" /><col style="width: 18%" /></colgroup>
+                <thead><tr><th>Offering</th><th>Kind</th><th>Terms</th><th>Available until</th><th>State</th><th><span class="sr-only">Action</span></th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td><span class="grid-name">Sunday offering</span></td>
+                    <td>Tithe</td>
+                    <td>v3</td>
+                    <td>31 Dec 2026</td>
+                    <td><span class="grid-status">Active</span></td>
+                    <td><div class="row-actions"><button class="link-btn">View terms</button></div></td>
+                  </tr>
+                  <tr>
+                    <td><span class="grid-name">Building fund</span></td>
+                    <td>Building</td>
+                    <td>v1</td>
+                    <td>31 Dec 2026</td>
+                    <td><span class="grid-status">Active</span></td>
+                    <td><div class="row-actions"><button class="link-btn">View terms</button></div></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel-pane" id="pane-recurrence" role="tabpanel" aria-labelledby="tab-recurrence" hidden>
+            <div class="sub-head" style="border-top:0"><h3>Schedule versions</h3><button class="btn panel-verb">Add schedule version</button></div>
+            <div class="table-scroll">
+              <table class="grid-table" aria-label="Schedule versions">
+                <colgroup><col style="width: 26%" /><col style="width: 44%" /><col style="width: 30%" /></colgroup>
+                <thead><tr><th>Effective from</th><th>Schedule</th><th>Ends on</th></tr></thead>
+                <tbody>
+                  <tr><td>7 Jun 2026</td><td>Weekly on Sunday</td><td>No end date</td></tr>
+                  <tr><td>7 Jan 2024</td><td>Weekly on Sunday</td><td>No end date</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="sub-head"><h3>Exceptions</h3><button class="btn panel-verb">Add exception</button></div>
+            <div class="table-scroll">
+              <table class="grid-table" aria-label="Exceptions">
+                <colgroup><col style="width: 24%" /><col style="width: 16%" /><col style="width: 44%" /><col style="width: 16%" /></colgroup>
+                <thead><tr><th>Date</th><th>Kind</th><th>Note</th><th><span class="sr-only">Action</span></th></tr></thead>
+                <tbody>
+                  <tr><td>24 Dec 2026</td><td><span class="grid-status held">Extra</span></td><td>Christmas Eve service</td><td><button class="link-btn">Remove</button></td></tr>
+                  <tr><td>31 Oct 2026</td><td><span class="grid-status cancelled">Cancelled</span></td><td>All Saints Vigil</td><td><button class="link-btn">Remove</button></td></tr>
+                  <tr><td>6 Sep 2026</td><td><span class="grid-status cancelled">Cancelled</span></td><td>Founders’ Day</td><td><button class="link-btn">Remove</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="occ-note">Two schedule versions and three exceptions. A cancelled date is not generated, so it leaves the occurrences list and stays here.</p>
+          </div>
+            </section>
+          </div>
+          <aside class="detail-rail" aria-label="Event facts">
+          <section class="ed-rail-dash" aria-label="Event summary">
+            <div class="ed-dash">
+              <div class="kpi"><div class="kpi-label">Next occurrence</div><div class="kpi-value">29 Nov 2026</div><div class="kpi-caption">From today, up to 90 days</div></div>
+              <div class="kpi"><div class="kpi-label">Occurrences</div><div class="kpi-value">4</div><div class="kpi-caption">in this window</div></div>
+              <div class="kpi"><div class="kpi-label">Attendance</div><div class="kpi-value">83%</div><div class="kpi-caption">3 present · Roster 4 on 22 Nov 2026</div></div>
+              <div class="kpi"><div class="kpi-label">Offerings</div><div class="kpi-value">2</div><div class="kpi-caption">GHS 5,600.00 paid this window</div></div>
+            </div>
+          </section>
 
-        <section class="panel" aria-label="Active offerings">
+        <section class="panel" aria-label="Notifications">
           <div class="panel-head">
-            <h2>Active offerings</h2>
-            <span class="meta">Every offering attached · current terms</span>
+            <h2>Notifications</h2>
+            <span class="meta">active · plan r4</span>
           </div>
-          <div class="table-scroll">
-            <table class="grid-table" aria-label="Active offerings">
-              <colgroup>
-                <col style="width: 30%" /><col style="width: 12%" /><col style="width: 10%" />
-                <col style="width: 16%" /><col style="width: 11%" /><col style="width: 9%" />
-                <col style="width: 12%" />
-              </colgroup>
-              <thead>
-                <tr>
-                  <th>Offering</th><th>Kind</th><th>Currency</th><th>Available until</th>
-                  <th>Status</th><th>Terms</th><th><span class="sr-only">Action</span></th>
-                </tr>
-              </thead>
-              <tbody>
-              <tr>
-                <td><span class="grid-name">Sunday offering</span></td>
-                <td>Freewill</td>
-                <td>GHS</td>
-                <td>31 Dec 2026</td>
-                <td><span class="grid-status">Active</span></td>
-                <td>v3</td>
-                <td><button class="link-btn">View terms</button></td>
-              </tr>
-              <tr>
-                <td><span class="grid-name">Building fund</span></td>
-                <td>Building</td>
-                <td>GHS</td>
-                <td>31 Dec 2026</td>
-                <td><span class="grid-status">Active</span></td>
-                <td>v1</td>
-                <td><button class="link-btn">View terms</button></td>
-              </tr>
-              </tbody>
-            </table>
+          <div class="notif-body">
+            <div class="notif-line"><span class="grid-badge">In force</span><span>since <b>18 Nov 2026</b> · next send <b>5 Dec 2026, 09:00</b></span></div>
+            <div class="notif-line"><span>Sunday announcement · <b>r7 frozen</b></span><span class="grid-badge plain">SMS off</span></div>
+            <p class="import-note">The event owns the plan; the template owns the words. Changing the plan makes a new revision, and this card names the one in force.</p>
           </div>
-          <div class="panel-foot">Read-only summary · the full offering detail is post-MVP.</div>
+          <div class="panel-foot"><button class="link-btn">Open plan</button></div>
         </section>
-      </main>
-    </div>
 
-    <div class="dialog-scrim" aria-hidden="true"></div>
+          </aside>
+        </div>
+        </main>
+
+<div class="dialog-scrim" aria-hidden="true"></div>
     <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="cancel-title" aria-describedby="cancel-desc">
       <h2 id="cancel-title">Cancel Sun 13 Dec 2026?</h2>
       <p class="sub" id="cancel-desc">09:00-11:30, Auditorium. The date stays in the register as cancelled; it is never deleted.</p>
@@ -953,5 +988,29 @@
         <button class="btn primary">Cancel date</button>
       </div>
     </section>
+    </div>
+    </div>
+    </div>
+    </div>
+    </div>
+    </div>
+    </div>
+    </div>
+    </div>
+    </div>
+    </div>
+    </div>
+    </div>
+    </div>
+    </div>
+    </div>
+    </div>
+    </div>
+    </div>
+    </div>
+    </div>
+    </div>
+    </div>
+    </div>
   </body>
 </html>

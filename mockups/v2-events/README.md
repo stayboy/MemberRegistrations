@@ -598,6 +598,103 @@ column left and the seven data columns re-spread — max channel delta 248. The 
 Kind column rightward, because the Activity cell's left edge and its name never moved. Nothing above
 the header row differs in either comparison — the page head, filter row and panel top are pixel-identical.
 
+## The occurrence surfaces of the event detail (round `occurrence-media-portal`, 2026-12-23; row re-cut 2026-12-24)
+
+Sixteen states of one screen, `#/events/:id`, cut against
+`documents/specs/member-registrations-event-occurrence-media.md` (Q4-Q8, Q14-Q18, Q21-Q22, Q26) and its
+user stories 3, 4, 7-9, 22-28, 30 and 31. They are generated from `build-occurrence-media.mjs`, which
+lifts `02-event-detail`'s two style blocks and the set's `mock-shell.mjs`, and captured by
+`capture-occurrence-media.mjs` at 1440 wide: page states as the whole `body` (as `02`, `13`, `14` and
+`27` are), dialog states at the 1440 x 900 frame so the dialog over its occurrence is the drawing.
+
+The fixture is **Sunday Evening Service** (EVT-2026-032, Sun 6 - Sun 20 Dec 2026, 17:30-19:30, Main
+Auditorium, Everyone, Africa/Accra) - the event `13-event-detail-draft` draws as a draft and `28`-`32`
+published. Its audience is the one those states published to: 150 active members, email 97, WhatsApp 54,
+SMS 128, inbox 128, against a church `sms_confirm_threshold` of 100 - which is why the 128-SMS reach
+asks for the typed acknowledgement. **Today is Sun 13 Dec 2026**, the middle occurrence, the one date
+manual Mark opened is allowed on.
+
+### The row carries no inline run; its menu does the work (owner, 2026-12-24)
+
+One ruling shapes every detail state in the set, and it is the built `RowActionsMenu`
+(`ui/src/components/RowActionsMenu.tsx`, P-1): **the occurrence date cell is the row's navigation** to
+the attendance rows - so there is no `View rows` button and no inline verb run, and the row keeps its
+compact height - and **every generic verb sits in the row's trailing menu**, an icon-only kebab named
+`More actions for <date>`, with the destructive `Cancel` after a separator and last. A row whose menu
+would hold nothing draws no kebab at all. The menu's items are drawn text-only: `RowAction.icon` is
+optional in the build, and five new glyphs would be five new drawings.
+
+The headcount cell keeps its own controls (`Record headcount`, `Import`, `End of session`): those are the
+attendance feature's inline row verbs under FR-4b/AC-3 and are not menu items.
+
+| State matrix (owner, 2026-12-24, Q2) | The row's menu |
+| --- | --- |
+| Draft event | `Sub-activities`, `Media` (preparation), separator, `Cancel` **disabled** - and because a closed menu cannot say why, the panel states that a draft has nothing cancellable yet (AC-62) |
+| Active, past unopened occurrence | no opening verb; `Sub-activities`, `Media`, separator, `Cancel` |
+| Active, today's unopened occurrence | `Mark opened` first, then the two panels and `Cancel` |
+| Active, future unopened occurrence | `Scheduled open` first - offered whether or not an `Opening set · time` already exists - then the panels and `Cancel` |
+| Active, unvoided opened occurrence | `Void opening` first (past or today), then the panels and `Cancel` |
+| Archived event, cancelled occurrence | the two panels as **read-only** entries only; no opening verb, no `Cancel` |
+| `member_date` event | no occurrence menu and no panels at all (Q12) |
+
+`53-occurrence-row-menu` is the one state that draws a menu **open** - on today's row, flipped upward the
+way Fluent flips a popover at the frame's edge - so the owner can read the card's contents: `Mark opened`,
+`Sub-activities`, `Media`, the separator, `Cancel`. Every other state draws its menus closed.
+
+| File | State |
+| ---- | ----- |
+| `38-occurrence-surfaces` | The active detail with the settled rows: the date as navigation, a trailing menu on each row (`Void opening` on the opened 6 Dec row, `Mark opened` on today's, `Scheduled open` on 20 Dec), and the separate **Opened · 17:31** / **Opening set · 17:30** markers beside the pills |
+| `39-mark-opened` | The Mark opened confirmation: occurrence/date/venue, the server-computed reach (**128 of 150**, Email 97 · WhatsApp 54 · SMS 128 · Inbox 128, counts only and no member list), the frozen template that sends it, and the append-only fact the marker records |
+| `40-mark-opened-acknowledgement` | The same dialog above the threshold: **Type 128 to confirm**, its hint, and Mark opened unavailable until a count is typed |
+| `41-mark-opened-no-notice` | The **"no trigger notice will send"** state: no plan in force, every channel 0, the footer verb **Record the opening**, and the copy that a later plan never sends it retroactively |
+| `42-scheduled-open` | Date and time **empty by rule** (there is no default and no automatic schedule) in the event's timezone, the tick copy, the officer in charge, and the existing 20 Dec 17:30 schedule with its **Clear schedule** verb |
+| `43-void-opening` | Voiding the 6 Dec opening: the opened fact's actor and instant, the **required reason**, and the effect copy - a pending trigger is suppressed, a sent notice cannot be unsent, both facts remain, no second automatic notice |
+| `44-sub-activities` | One occurrence's sub-activities: Bible study 18:00-19:00 `Scheduled`, Sermon 19:00 `Cancelled` with its reason, the venue shown as **inherited**, the **Add sub-activity** verb, and the note that no automatic notice tells members of a move or cancellation |
+| `45-sub-activity-dialog` | The add/edit dialog: short required name, required start, optional end, the inherited venue read-only, and the tick copy (nothing after the start; a retime or cancel before it moves or stops the pending notice) |
+| `46-sub-activity-cancel` | The cancel confirmation: cancelled and never deleted, the optional reason kept on the history, its pending `activity_start` stopped if it has not fired |
+| `47-occurrence-media` | Four items across **draft / published / withdrawn** with title, link or PDF type, the sub-activity scope, posted and visible-until instants, the revision, and the row verbs Post / Edit / Replace / Withdraw |
+| `48-media-add` | The add-item dialog: **HTTPS link or PDF upload**, the link and title fields, the description with its **280-character** count, the sub-activity scope, optional visible-until, **Copy to future occurrences**, and the shareable-by-link / no-member-personal-data warning |
+| `49-media-post` | Post: occurrence and date, the per-channel reach, the copy that WhatsApp carries the title alone and **no file is attached on any channel**, and the typed acknowledgement 128 SMS requires |
+| `50-media-post-no-notice` | Post with the frozen revision carrying no `media_posted` content: the fact is recorded, every channel 0, the item is still visible at its link, Post stays available |
+| `51-media-withdraw` | The optional reason, the optional visible-until (a date keeps it live until then), and the effect: the link answers **404**, the item leaves USSD and the member's list, the row and its revision are kept |
+| `52-occurrence-readonly` | A **cancelled occurrence** (20 Dec, opening cleared) with the reason banner and both panels drawn without a write verb and with a `Read-only` chip - nothing surfaced, nothing deleted |
+| `53-occurrence-row-menu` | The row menu drawn **open** on today's occurrence: `Mark opened`, `Sub-activities`, `Media`, the separator and `Cancel`, with the panel's clip lifted so the card is whole |
+
+The **opened marker is a fact, not a state** (FR-4b, Q4): it sits under the status pill and never reads
+as a close. `Live` stays clock-derived and **End of session** is still the only close.
+
+### The six details re-cut to it (owner, 2026-12-24, Q4-Q6)
+
+`02-event-detail`, `13-event-detail-draft`, `14-event-detail-archived`, `22-event-detail-period` and the
+five publish states `28`-`32` all draw the same row now. `02` and `38`-`53` come from
+`build-occurrence-media.mjs`; `13`, `14` and `22` are patched in place by
+`build-legacy-occurrence-rows.mjs` (idempotent: a file already carrying `class="occ-menu"` is left
+alone); the row markup itself lives once, in `occ-row.mjs`, and `build-publish-states.mjs` swaps `13`'s
+draft matrix for the active one in the two active states.
+
+- **`02`** - the active detail: the date becomes a link, the four rows lose their inline run for the
+  menu (`Void opening` on the three opened dates, `Scheduled open` on 29 Nov), and the panel caption
+  says where the verbs went. Its shell is the set's, and three mangled `·` separators are repaired.
+- **`13`** - the draft: preparation rows, `Cancel` disabled, and the sentence under the panel that
+  explains it. Its shell is the set's too, and with it `28`-`32` inherit both.
+- **`28`-`32`** - the five publish states, regenerated from the re-cut `13`; `30` and `31` carry the
+  **active** matrix on their rows.
+- **`14`** - the archived detail: read-only entries only, and the frame moves from the legacy
+  1480 x 1483 to the set's 1440 x 900.
+- **`22`** - the period detail: the same affordance on its three date rows, its period provenance, rule
+  panel and 12-expected counts unchanged.
+
+`08` and `09` are **not** re-cut: they predate the 1440 x 900 frame and draw their own older table, and
+`09` is a retire candidate in the backlog. `34-event-detail-member-date` keeps no occurrence controls
+(Q12).
+
+To regenerate: `node mockups/v2-events/build-occurrence-media.mjs` (all, plus `02`; one prefix, e.g.
+`... 44-`, rewrites one state, and `... 02-event-detail` rebuilds the detail alone), then
+`node mockups/v2-events/capture-occurrence-media.mjs 44-` for that state's image. `02`'s note can be
+passed as a second argument. The legacy three: `build-legacy-occurrence-rows.mjs [13-|14-|22-]`; `14`'s
+own recorder is `capture-archived-detail.mjs`, `13`'s is `capture-event-detail-draft.mjs`, `22`'s is
+`capture-event-detail-period.mjs`, and `28`-`32` rebuild through `build-publish-states.mjs` from `13`.
+
 ## Run it
 
 The prototype lives at `%TEMP%\opencode\v2-shell-mock`:

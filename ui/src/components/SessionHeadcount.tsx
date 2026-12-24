@@ -15,6 +15,7 @@ import { useSession } from '../auth/SessionProvider';
 import { useDateTimeFormat } from '../shell/DateTimeProvider';
 import { HeadcountDialog } from './HeadcountDialog';
 import { EndOfSessionConfirm } from './EndOfSessionConfirm';
+import { InfoTooltip } from './InfoTooltip';
 import {
   HEADCOUNT_MODE_OPTIONS,
   emptyHeadcountForm,
@@ -46,6 +47,19 @@ const useStyles = makeStyles({
   },
   muted: {
     fontSize: tokens.fontSizeBase200,
+    color: tokens.colorNeutralForeground3,
+  },
+  compactLine: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '5px',
+    flexWrap: 'nowrap',
+    whiteSpace: 'nowrap',
+    fontSize: '11.5px',
+    lineHeight: '16px',
+    color: tokens.colorNeutralForeground2,
+  },
+  compactDash: {
     color: tokens.colorNeutralForeground3,
   },
 });
@@ -90,10 +104,13 @@ export function SessionHeadcount({
   eventId,
   sessionDate,
   disabled = false,
+  compact = false,
 }: {
   eventId: string;
   sessionDate: string;
   disabled?: boolean;
+  /** The event detail's per-line headcount cell: one line per group, one Correct link. */
+  compact?: boolean;
   /**
    * The End of session control's state (FR-6f/AC-7a): offered only while live, shown disabled once
    * closed, and absent for a session that has not started or whose window has passed.
@@ -239,6 +256,46 @@ export function SessionHeadcount({
         <Text size={200} className={styles.muted}>
           Not counted
         </Text>
+      ) : compact ? (
+        <>
+          {rows.map((lane) => {
+            const words =
+              lane.row.lines.length === 0
+                ? `${lane.label} ${lane.row.total}`
+                : `${lane.label} ${lane.row.lines
+                    .map((line) => `${line.label.toLowerCase()} ${line.count}`)
+                    .join(' · ')}`;
+            return (
+              <div key={lane.mode} className={styles.compactLine}>
+                <Text weight="semibold" size={200}>
+                  {lane.label}
+                </Text>
+                <span className={styles.compactDash} aria-hidden="true">
+                  —
+                </span>
+                <Text size={200} className={styles.muted}>
+                  {bucketLine(lane.row)}
+                </Text>
+                <InfoTooltip name={words} explanation={words} />
+              </div>
+            );
+          })}
+          {rows.some((lane) => lane.correctable) ? (
+            <div>
+              <Button
+                size="small"
+                appearance="transparent"
+                disabled={disabled}
+                onClick={() => {
+                  const first = rows.find((lane) => lane.correctable);
+                  if (first) openFor(first.row);
+                }}
+              >
+                Correct
+              </Button>
+            </div>
+          ) : null}
+        </>
       ) : (
         rows.map((lane) => (
           <div key={lane.mode} className={styles.lane}>

@@ -128,6 +128,20 @@ const STORED: SlotWizardStoredPreview = {
 /** The page dialog's own read of the same slot: Email and SMS, no WhatsApp. */
 const PAGE_READ: NotificationTemplatePreview = STORED.preview;
 
+vi.mock('../../api/gateway', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../api/gateway')>();
+  return {
+    ...actual,
+    fetchMe: vi.fn(async () => ({
+      id: 'officer-1',
+      name: 'Efua Boateng',
+      email: 'efua@example.test',
+      actorId: 'efua',
+    })),
+    probeGateway: vi.fn(async () => true),
+  };
+});
+
 vi.mock('../../api/notification-templates', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../api/notification-templates')>();
   return {

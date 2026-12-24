@@ -146,6 +146,7 @@ export function PageFrame({
   title,
   submenu,
   description,
+  provenance,
   actions,
   stepper,
   controls,
@@ -157,6 +158,8 @@ export function PageFrame({
   title: string;
   submenu?: string;
   description?: string;
+  /** A provenance line between the title and the description, where the surface carries one. */
+  provenance?: ReactNode;
   /**
    * The id applied to the page `<h1>`, which also becomes programmatically focusable. The
    * step form renames its title on every step and points this at the step heading so the
@@ -271,6 +274,7 @@ export function PageFrame({
           </h1>
           {titleAddon?.trailing}
         </div>
+        {provenance ? <div className={styles.description}>{provenance}</div> : null}
         {description ? <p className={styles.description}>{description}</p> : null}
       </div>
 

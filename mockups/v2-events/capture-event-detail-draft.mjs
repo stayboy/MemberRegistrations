@@ -31,7 +31,7 @@ const set = 'v2-events';
 
 const state = '13-event-detail-draft';
 const note =
-  'the exception row carries its reason (Venue flooded) in place of "this date is skipped", which the Cancelled pill already says, and gains the build\'s trailing Remove in the grid\'s fifth cell under a Date header (the rule is no longer headed From); Active offerings gains the build\'s two attached rows - Sunday offering (Tithe, GHS, 31 Dec 2026, terms 2) and Building fund (Building, GHS, 31 Oct 2026, terms 1) badged Expired - so the identity count reads 2 (Sunday offering - Building fund) and the rail 2 attached to this event; the shell and the rest of the page are unchanged';
+  're-cut 2026-12-24 (owner row-affordance ruling, Q4): the occurrence rows drop the inline run and take the trailing row menu - the date cell is now the row’s navigation to the attendance rows, and the closed kebab holds the draft matrix, Sub-activities and Media for preparation plus Cancel disabled; because a closed menu cannot show why, the panel states that a draft has nothing cancellable yet (AC-62). The rows keep their 45 px height and nothing above the grid moves';
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
