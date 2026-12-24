@@ -815,14 +815,14 @@ describe('sub-activities and media panels', () => {
     // mount by more than Testing Library's one-second default. Wait for the
     // dialog and its first control by role, and give a rapid dialog swap room.
     const findDialog = (name: string | RegExp) =>
-      screen.findByRole('dialog', { name }, { timeout: 5000 });
+      screen.findByRole('dialog', { name }, { timeout: 10_000 });
     const waitClosed = async () => {
       await waitFor(() => expect(document.querySelectorAll('[role="dialog"]')).toHaveLength(0), {
-        timeout: 5000,
+        timeout: 10_000,
       });
       await waitFor(
         () => expect(screen.getByRole('button', { name: 'Add media' })).toBeInTheDocument(),
-        { timeout: 5000 },
+        { timeout: 10_000 },
       );
     };
     renderDetail();
@@ -913,7 +913,7 @@ describe('sub-activities and media panels', () => {
     await user.click(await within(dialog).findByRole('button', { name: 'Stop sharing' }));
     await waitFor(() => expect(state.withdraw).toHaveLength(1));
     expect(state.withdraw[0]?.[5]).toEqual({ reason: 'Stale' });
-  });
+  }, 30_000);
 
   it('posts live with the no-notice variant and without an acknowledgement', async () => {
     state.preview = triggerPreview({

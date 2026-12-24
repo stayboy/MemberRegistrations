@@ -186,13 +186,14 @@ Seat: consistent - this is a grill round, not an implementation: its Implementer
 
 ## Mock sign-off
 
-This round writes no drawing itself; the signed mock the frontier rests on is named here so R6 resolves
-when the build's diff touches the surface. `mockups/v2-events/02-event-detail.png` is a re-cut target
-pending re-signature and is not relied on as signed here.
+This round writes no drawing itself; the signed mocks the frontier rests on are named here so R6 resolves
+when the build's diff touches the surface. The detail drawing (`02-event-detail`) was a re-cut target when
+this grill ran and was owner-signed 2026-12-24 with the rest of the round-2 set.
 
-| Mock                                   | State       | Coverage          | Basis                                                                                               |
-| -------------------------------------- | ----------- | ----------------- | --------------------------------------------------------------------------------------------------- |
-| `mockups/v2-events/01-events-list.png` | events list | signed 2026-12-22 | untouched signed drawing the frontier rests on; its row-menu grammar is the P-1 precedent Q1 weighs |
+| Mock                                    | State        | Coverage          | Basis                                                                                               |
+| --------------------------------------- | ------------ | ----------------- | --------------------------------------------------------------------------------------------------- |
+| `mockups/v2-events/01-events-list.png`  | events list  | signed 2026-12-22 | untouched signed drawing the frontier rests on; its row-menu grammar is the P-1 precedent Q1 weighs |
+| `mockups/v2-events/02-event-detail.png` | event detail | signed 2026-12-24 | re-cut to the settled arrangement and owner-signed 2026-12-24 with the round-2 set                  |
 
 Mock coverage: claimed 37 · e2e-only 2 · deferred 2 · prose 2
 
