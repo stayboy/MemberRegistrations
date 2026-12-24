@@ -482,6 +482,10 @@
         border: 1px solid currentColor;
         font-weight: 600;
       }
+      /* Inside a grid every status pill takes one width - the cap, or the cell when it is narrower - so
+         Held, Scheduled and Cancelled are exactly equal (owner, 2026-12-24). A lone header badge keeps
+         fit-to-text. */
+      .grid-table .grid-status { width: 8.5rem; max-width: 100%; white-space: nowrap; }
       /* The event's own state, on the same pill. */
       .grid-status.draft { background: var(--brand-soft); color: var(--brand); }
       .grid-status.archived { background: var(--field); color: var(--ink-2); border-color: var(--control-line); }
@@ -759,7 +763,7 @@
             <div class="table-scroll">
             <table class="grid-table" aria-label="Event occurrences">
               <colgroup>
-                <col style="width: 14%" /><col style="width: 13%" /><col style="width: 13%" />
+                <col style="width: 14%" /><col style="width: 15%" /><col style="width: 11%" />
                 <col style="width: 27%" /><col style="width: 12%" /><col style="width: 7%" />
                 <col style="width: 7%" /><col style="width: 7%" />
               </colgroup>

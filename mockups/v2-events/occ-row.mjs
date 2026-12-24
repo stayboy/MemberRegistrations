@@ -202,7 +202,7 @@ export const occurrenceRow = ({
 /** The occurrences table: the set's eight columns, the trailing action holding the kebab alone. */
 export const occurrencesTable = (rows, { label = 'Event occurrences' } = {}) => `            <table class="grid-table" aria-label="${label}">
               <colgroup>
-                <col style="width: 14%" /><col style="width: 13%" /><col style="width: 13%" />
+                <col style="width: 14%" /><col style="width: 15%" /><col style="width: 11%" />
                 <col style="width: 27%" /><col style="width: 12%" /><col style="width: 7%" />
                 <col style="width: 7%" /><col style="width: 7%" />
               </colgroup>
