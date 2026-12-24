@@ -74,9 +74,37 @@ test('the event detail shows schedule versions, exceptions, occurrences and the 
   }
 
   // FR-6 (owner, 2026-12-08): one grid carries the schedule versions and the
-  // exceptions, ordered by date.
-  await expect(page.getByRole('table', { name: 'Recurrence' })).toBeVisible();
+  // exceptions, ordered by date, in the Recurrence tab.
   await expect(page.getByRole('table', { name: 'Event occurrences' })).toBeVisible();
+  await page.getByRole('tab', { name: /^Recurrence/ }).click();
+  await expect(page.getByRole('table', { name: 'Recurrence' })).toBeVisible();
+});
+
+test('marks today’s occurrence opened from the row kebab with the typed acknowledgement', async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date('2026-01-04T12:00:00.000Z'));
+  await open(page, '/events/event-1');
+  await expect(page.getByRole('heading', { level: 1, name: 'Sunday Service' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'More actions for Jan 4, 2026' }).click();
+  await page.getByRole('menuitem', { name: 'Mark opened' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByText(/members of this event's audience at this date/)).toBeVisible();
+  await expect(dialog.getByText(/Email 97 · WhatsApp 54 · SMS 128/)).toBeVisible();
+  const confirm = dialog.getByRole('button', { name: 'Mark opened' });
+  await expect(confirm).toBeDisabled();
+  await dialog.getByRole('textbox', { name: 'Type 128 to confirm' }).fill('128');
+  await expect(confirm).toBeEnabled();
+  await confirm.click();
+
+  await expect(dialog).toHaveCount(0);
+  await expect(
+    page.getByRole('table', { name: 'Event occurrences' }).getByText(/Opened · /),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'More actions for Jan 4, 2026' }).click();
+  await expect(page.getByRole('menuitem', { name: 'Void opening' })).toBeVisible();
 });
 
 test('the event detail opens the occurrence attendance dialog with the API rows', async ({
@@ -91,7 +119,7 @@ test('the event detail opens the occurrence attendance dialog with the API rows'
   const january = occurrences.getByRole('row', { name: /Jan 4, 2026/ });
   await expect(january.getByText('3 present')).toBeVisible();
   await expect(january.getByText('Roster 42')).toBeVisible();
-  await occurrences.getByRole('button', { name: 'View rows for Jan 4, 2026' }).click();
+  await occurrences.getByRole('link', { name: 'View attendance rows for Jan 4, 2026' }).click();
 
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
@@ -167,7 +195,7 @@ test('a standalone event offers the attendance import on each member-tracking oc
   await expect(occurrences.getByRole('button', { name: 'Import' })).toHaveCount(2);
   // The row's Import stays a row control; the page's own verbs live in the single
   // Actions menu with Refresh as the bare utility (FR-9a, FR-42e).
-  await expect(page.getByRole('button', { name: 'Actions' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Actions', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Refresh' })).toBeVisible();
 });
 
@@ -185,9 +213,9 @@ test('the event detail summarises its offerings in the identity card, with no gr
   await expect(identity.getByText('Tithe')).toHaveJSProperty('tagName', 'A');
   await expect(identity.getByText('Building fund')).toHaveJSProperty('tagName', 'A');
 
-  // The grid and its terms dialog retired; the full offering detail is post-MVP.
-  await expect(page.getByRole('table', { name: 'Active offerings' })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: /^View terms for / })).toHaveCount(0);
+  // The offerings live in their own tab; View terms is offered per row.
+  await page.getByRole('tab', { name: /^Offerings/ }).click();
+  await expect(page.getByRole('button', { name: /^View terms for / })).toHaveCount(3);
   await expect(
     page.getByRole('region', { name: 'Event summary' }).getByText('attached to this event'),
   ).toBeVisible();
@@ -363,8 +391,10 @@ test('Archive makes the event read-only and removes every write verb', async ({
 
   // AC-62: every write verb is absent, no Restore is offered, and the page says it is read-only.
   await expect(page.getByText('This event is archived')).toBeVisible();
-  await expect(page.getByText('Archived', { exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Actions' })).toHaveCount(0);
+  await expect(
+    page.getByTestId('event-identity').getByText('Archived', { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Actions', exact: true })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Refresh' })).toBeVisible();
   await expect(page.getByRole('menuitem', { name: 'Restore' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /^Cancel / })).toHaveCount(0);
@@ -460,7 +490,8 @@ test('Cancel on an occurrence row collects a reason and shows it in the row', as
 }) => {
   await open(page, '/events/event-2');
   const occurrences = page.getByRole('table', { name: 'Event occurrences' });
-  await occurrences.getByRole('button', { name: 'Cancel Jan 10, 2026' }).click();
+  await occurrences.getByRole('button', { name: 'More actions for Jan 10, 2026' }).click();
+  await page.getByRole('menuitem', { name: 'Cancel' }).click();
 
   const dialog = page.getByRole('dialog', { name: 'Cancel this date' });
   await expect(dialog).toBeVisible();
@@ -498,6 +529,7 @@ test('Add schedule version appends a version built from the closed vocabulary', 
   gateway,
 }) => {
   await open(page, '/events/series-1');
+  await page.getByRole('tab', { name: /^Recurrence/ }).click();
   await page.getByRole('button', { name: 'Add schedule version' }).click();
 
   const dialog = page.getByRole('dialog', { name: 'Add schedule version' });
@@ -533,6 +565,7 @@ test('Add exception offers extra dates only and shows the added date', async ({
   gateway,
 }) => {
   await open(page, '/events/series-1');
+  await page.getByRole('tab', { name: /^Recurrence/ }).click();
   await page.getByRole('button', { name: 'Add exception' }).click();
 
   const dialog = page.getByRole('dialog', { name: 'Add exception' });
@@ -554,8 +587,9 @@ test('Add exception offers extra dates only and shows the added date', async ({
   });
 });
 
-test('Remove deletes one date’s exception directive', async ({ page, gateway }) => {
+test("Remove deletes one date's exception directive", async ({ page, gateway }) => {
   await open(page, '/events/series-1');
+  await page.getByRole('tab', { name: /^Recurrence/ }).click();
   const recurrence = page.getByRole('table', { name: 'Recurrence' });
   await recurrence.getByRole('button', { name: 'Remove exception on Jan 11, 2026' }).click();
 

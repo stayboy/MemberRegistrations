@@ -104,6 +104,20 @@ const state = vi.hoisted(() => ({
   smsMaxSegments: 3,
 }));
 
+vi.mock('../../api/gateway', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../api/gateway')>();
+  return {
+    ...actual,
+    fetchMe: vi.fn(async () => ({
+      id: 'officer-1',
+      name: 'Efua Boateng',
+      email: 'efua@example.test',
+      actorId: 'efua',
+    })),
+    probeGateway: vi.fn(async () => true),
+  };
+});
+
 vi.mock('../../api/notification-defaults', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../api/notification-defaults')>();
   return {

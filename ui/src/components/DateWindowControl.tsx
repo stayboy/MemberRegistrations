@@ -31,6 +31,15 @@ const useStyles = makeStyles({
     minWidth: '120px',
     width: 'auto',
   },
+  barField: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalXS,
+  },
+  barLabel: {
+    color: tokens.colorNeutralForeground3,
+    fontSize: tokens.fontSizeBase200,
+  },
 });
 
 /**
@@ -49,6 +58,7 @@ export function DateWindowControl({
   variant = 'labelled',
   fromAriaLabel = 'From date',
   toAriaLabel = 'To date',
+  showLabels = false,
 }: {
   value: DateWindow;
   onChange: (next: DateWindow) => void;
@@ -63,6 +73,8 @@ export function DateWindowControl({
   variant?: 'labelled' | 'bar';
   fromAriaLabel?: string;
   toAriaLabel?: string;
+  /** `bar` only: draw compact visible From/To labels beside the two inputs. */
+  showLabels?: boolean;
 }) {
   const styles = useStyles();
   const reversed = value.from > value.to;
@@ -70,28 +82,34 @@ export function DateWindowControl({
   if (variant === 'bar') {
     return (
       <div className={styles.barGroup} role="group" aria-label={label}>
-        <Input
-          className={styles.barInput}
-          type="date"
-          value={value.from}
-          max={value.to}
-          aria-label={fromAriaLabel}
-          aria-invalid={reversed}
-          onChange={(_, data) => {
-            if (data.value) onChange({ ...value, from: data.value });
-          }}
-        />
-        <Input
-          className={styles.barInput}
-          type="date"
-          value={value.to}
-          min={value.from}
-          aria-label={toAriaLabel}
-          aria-invalid={reversed}
-          onChange={(_, data) => {
-            if (data.value) onChange({ ...value, to: data.value });
-          }}
-        />
+        <span className={styles.barField}>
+          {showLabels ? <span className={styles.barLabel}>From</span> : null}
+          <Input
+            className={styles.barInput}
+            type="date"
+            value={value.from}
+            max={value.to}
+            aria-label={fromAriaLabel}
+            aria-invalid={reversed}
+            onChange={(_, data) => {
+              if (data.value) onChange({ ...value, from: data.value });
+            }}
+          />
+        </span>
+        <span className={styles.barField}>
+          {showLabels ? <span className={styles.barLabel}>To</span> : null}
+          <Input
+            className={styles.barInput}
+            type="date"
+            value={value.to}
+            min={value.from}
+            aria-label={toAriaLabel}
+            aria-invalid={reversed}
+            onChange={(_, data) => {
+              if (data.value) onChange({ ...value, to: data.value });
+            }}
+          />
+        </span>
       </div>
     );
   }

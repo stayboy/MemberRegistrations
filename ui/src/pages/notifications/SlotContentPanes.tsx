@@ -79,6 +79,11 @@ export interface WhatsappContentPaneProps {
   readonly allowlist: readonly string[];
   readonly readOnly: boolean;
   readonly onChange: (body: WhatsappBody | null) => void;
+  /** Trigger content may name the closed trigger atoms beside the sixteen; default is the sixteen. */
+  readonly parameterNames?: readonly string[];
+  /** A trigger parameter that is allowed to exist in the draft but refused at save. */
+  readonly refusedParameters?: readonly string[];
+  readonly hint?: string;
 }
 
 export function WhatsappContentPane({
@@ -87,6 +92,9 @@ export function WhatsappContentPane({
   allowlist,
   readOnly,
   onChange,
+  parameterNames = WHATSAPP_PARAMETER_NAMES,
+  refusedParameters = [],
+  hint,
 }: WhatsappContentPaneProps) {
   const styles = useTemplateStyles();
   const templateName = body?.templateName ?? '';
@@ -100,7 +108,7 @@ export function WhatsappContentPane({
   }
 
   function addParameter(): void {
-    const unused = WHATSAPP_PARAMETER_NAMES.find((name) => !names.includes(name));
+    const unused = parameterNames.find((name) => !names.includes(name));
     if (!unused) return;
     update({ names: [...names, unused] });
   }
@@ -143,7 +151,7 @@ export function WhatsappContentPane({
       <div className={styles.editorBlock}>
         <Text className={styles.paneLabel}>Ordered parameters</Text>
         <Text size={200} className={styles.muted}>
-          {`${names.length} parameter${names.length === 1 ? '' : 's'} · ${whatsappParameterHint(kind)}`}
+          {`${names.length} parameter${names.length === 1 ? '' : 's'} · ${hint ?? whatsappParameterHint(kind)}`}
         </Text>
         {names.length === 0 ? (
           <Text size={200} className={styles.muted}>
@@ -164,14 +172,19 @@ export function WhatsappContentPane({
                     changeParameter(index, data.optionValue);
                   }}
                 >
-                  {WHATSAPP_PARAMETER_NAMES.filter(
-                    (candidate) => candidate === name || !names.includes(candidate),
-                  ).map((candidate) => (
-                    <Option key={candidate} value={candidate} text={candidate}>
-                      {candidate}
-                    </Option>
-                  ))}
+                  {parameterNames
+                    .filter((candidate) => candidate === name || !names.includes(candidate))
+                    .map((candidate) => (
+                      <Option key={candidate} value={candidate} text={candidate}>
+                        {candidate}
+                      </Option>
+                    ))}
                 </Dropdown>
+                {refusedParameters.includes(name) ? (
+                  <Text size={200} className={styles.muted}>
+                    refused — WhatsApp has no URL parameter
+                  </Text>
+                ) : null}
                 <Button
                   size="small"
                   appearance="subtle"
@@ -187,7 +200,7 @@ export function WhatsappContentPane({
         <Button
           size="small"
           icon={<AddRegular />}
-          disabled={readOnly || names.length >= WHATSAPP_PARAMETER_NAMES.length}
+          disabled={readOnly || names.length >= parameterNames.length}
           onClick={addParameter}
         >
           Add a parameter

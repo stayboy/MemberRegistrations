@@ -43,7 +43,7 @@ export interface GatewayResult<T> {
 
 /** A binary request: the photo body and its response are not JSON (MR-16, MR-18). */
 export interface RawRequestOptions {
-  readonly method?: 'GET' | 'PUT' | 'DELETE';
+  readonly method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
   readonly body?: Blob;
   readonly contentType?: string;
   readonly accept?: string;
