@@ -440,8 +440,8 @@ const notCounted = () => headcountCell({ uncounted: 'Not counted', actions: [lin
 const eveningHeadcount = () =>
   headcountCell({
     groups: [
-      { name: 'Evening service', split: '41/50', words: 'Evening service men 41 · women 50' },
-      { name: 'Visitors', split: '3/2', words: 'Visitor men 3 · Visitor women 2' },
+      { name: 'Evening service', detail: 'Men 41 · Women 50', words: 'Evening service men 41 · women 50' },
+      { name: 'Visitors', detail: 'Men 3 · Women 2', words: 'Visitor men 3 · Visitor women 2' },
     ],
   });
 
@@ -697,9 +697,9 @@ const archived = () =>
         occPane({
           label: 'Event occurrences',
           rows: [
-            occurrenceRow({ date: '15 Sep 2026', href: occHref('evt-2026-009', '2026-09-15'), pill: 'Held', capture: 'End of session · 15 Sep 20:22', headcount: headcountCell({ groups: [{ name: 'Presbyters', split: '4/2/2', words: 'Elders 4 · Deaconess 2 · Deacons 2' }] }), present: 5, roster: 8, imported: 5, source: 'Import', menu: readOnlyMenu() }),
-            occurrenceRow({ date: '15 Oct 2026', href: occHref('evt-2026-009', '2026-10-15'), pill: 'Held', capture: 'End of session · 15 Oct 20:31', headcount: headcountCell({ groups: [{ name: 'Presbyters', split: '4/2/2', words: 'Elders 4 · Deaconess 2 · Deacons 2' }] }), present: 6, roster: 8, imported: 6, source: 'Import', menu: readOnlyMenu() }),
-            occurrenceRow({ date: '15 Nov 2026', href: occHref('evt-2026-009', '2026-11-15'), pill: 'Held', capture: 'End of session · 15 Nov 20:26', headcount: headcountCell({ groups: [{ name: 'Presbyters', split: '4/2/2', words: 'Elders 4 · Deaconess 2 · Deacons 2' }] }), present: 4, roster: 8, imported: 4, source: 'Import', menu: readOnlyMenu() }),
+            occurrenceRow({ date: '15 Sep 2026', href: occHref('evt-2026-009', '2026-09-15'), pill: 'Held', capture: 'End of session · 15 Sep 20:22', headcount: headcountCell({ groups: [{ name: 'Presbyters', detail: 'Elders 4 · Deaconess 2 · Deacons 2', words: 'Elders 4 · Deaconess 2 · Deacons 2' }] }), present: 5, roster: 8, imported: 5, source: 'Import', menu: readOnlyMenu() }),
+            occurrenceRow({ date: '15 Oct 2026', href: occHref('evt-2026-009', '2026-10-15'), pill: 'Held', capture: 'End of session · 15 Oct 20:31', headcount: headcountCell({ groups: [{ name: 'Presbyters', detail: 'Elders 4 · Deaconess 2 · Deacons 2', words: 'Elders 4 · Deaconess 2 · Deacons 2' }] }), present: 6, roster: 8, imported: 6, source: 'Import', menu: readOnlyMenu() }),
+            occurrenceRow({ date: '15 Nov 2026', href: occHref('evt-2026-009', '2026-11-15'), pill: 'Held', capture: 'End of session · 15 Nov 20:26', headcount: headcountCell({ groups: [{ name: 'Presbyters', detail: 'Elders 4 · Deaconess 2 · Deacons 2', words: 'Elders 4 · Deaconess 2 · Deacons 2' }] }), present: 4, roster: 8, imported: 4, source: 'Import', menu: readOnlyMenu() }),
           ],
           note: 'An archived event is read-only: the date opens the attendance rows and the menu carries the two panels as read-only entries.',
         }),
@@ -741,9 +741,9 @@ const MAIN_META = [
 
 const mainService = ({ overlay = '' } = {}) => {
   const rows = [
-    occurrenceRow({ date: '8 Nov 2026', href: occHref('evt-2026-002', '2026-11-08'), pill: 'Held', marker: 'Opened · 08:04', capture: 'End of session · 8 Nov 11:05', headcount: headcountCell({ groups: [{ name: 'Adult service', split: '66/68', words: 'Adult men 66 · Adult women 68' }, { name: 'Visitors', split: '12/8/2', words: 'Visitor men 12 · Visitor women 8 · Visitor children 2' }] }), present: 3, roster: 4, imported: 3, source: 'Import', menu: activeMenu({ opened: true }) }),
-    occurrenceRow({ date: '15 Nov 2026', href: occHref('evt-2026-002', '2026-11-15'), pill: 'Held', marker: 'Opened · 08:11', capture: 'End of session · 15 Nov 11:05', headcount: headcountCell({ groups: [{ name: 'Adult service', split: '58/60', words: 'Adult men 58 · Adult women 60' }, { name: 'Visitors', split: '12/8/2', words: 'Visitor men 12 · Visitor women 8 · Visitor children 2' }] }), present: 4, roster: 4, imported: 4, source: 'Import', menu: activeMenu({ opened: true }) }),
-    occurrenceRow({ date: '22 Nov 2026', href: occHref('evt-2026-002', '2026-11-22'), pill: 'Held', marker: 'Opened · 08:06', capture: 'End of session · 22 Nov 11:12', headcount: headcountCell({ groups: [{ name: 'Adult service', split: '58/62', words: 'Adult men 58 · Adult women 62' }, { name: 'Visitors', split: '10/6/2', words: 'Visitor men 10 · Visitor women 6 · Visitor children 2' }, { name: 'Presbyters', split: '4/2/2', words: 'Elders 4 · Deaconess 2 · Deacons 2' }] }), present: 3, roster: 4, imported: 3, source: 'Import', menu: activeMenu({ opened: true }) }),
+    occurrenceRow({ date: '8 Nov 2026', href: occHref('evt-2026-002', '2026-11-08'), pill: 'Held', marker: 'Opened · 08:04', capture: 'End of session · 8 Nov 11:05', headcount: headcountCell({ groups: [{ name: 'Adult service', detail: 'Men 66 · Women 68', words: 'Adult men 66 · Adult women 68' }, { name: 'Visitors', detail: 'Men 12 · Women 8 · Children 2', words: 'Visitor men 12 · Visitor women 8 · Visitor children 2' }] }), present: 3, roster: 4, imported: 3, source: 'Import', menu: activeMenu({ opened: true }) }),
+    occurrenceRow({ date: '15 Nov 2026', href: occHref('evt-2026-002', '2026-11-15'), pill: 'Held', marker: 'Opened · 08:11', capture: 'End of session · 15 Nov 11:05', headcount: headcountCell({ groups: [{ name: 'Adult service', detail: 'Men 58 · Women 60', words: 'Adult men 58 · Adult women 60' }, { name: 'Visitors', detail: 'Men 12 · Women 8 · Children 2', words: 'Visitor men 12 · Visitor women 8 · Visitor children 2' }] }), present: 4, roster: 4, imported: 4, source: 'Import', menu: activeMenu({ opened: true }) }),
+    occurrenceRow({ date: '22 Nov 2026', href: occHref('evt-2026-002', '2026-11-22'), pill: 'Held', marker: 'Opened · 08:06', capture: 'End of session · 22 Nov 11:12', headcount: headcountCell({ groups: [{ name: 'Adult service', detail: 'Men 58 · Women 62', words: 'Adult men 58 · Adult women 62' }, { name: 'Visitors', detail: 'Men 10 · Women 6 · Children 2', words: 'Visitor men 10 · Visitor women 6 · Visitor children 2' }, { name: 'Presbyters', detail: 'Elders 4 · Deaconess 2 · Deacons 2', words: 'Elders 4 · Deaconess 2 · Deacons 2' }] }), present: 3, roster: 4, imported: 3, source: 'Import', menu: activeMenu({ opened: true }) }),
     occurrenceRow({ date: '29 Nov 2026', href: occHref('evt-2026-002', '2026-11-29'), pill: 'Scheduled', tone: 'held', capture: 'No capture yet', headcount: notCounted(), present: 0, roster: 4, imported: 0, source: 'None', menu: activeMenu({ future: true }) }),
   ];
   return page({

@@ -83,14 +83,19 @@ export const DETAIL_CSS = `
       .panel-tab.on::after { content: ''; position: absolute; left: 8px; right: 8px; bottom: -1px; height: 2px; background: var(--brand); }
       .panel-pane[hidden] { display: none; }
       /* ---- the compact headcount cell (owner item 53) ---- */
-      .occ-hc-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; color: var(--ink-2); }
+      /* No header may spill into its neighbour at this width. */
+      /* A header breaks at its words rather than spilling or ellipsising. */
+      .grid-table th { white-space: normal; line-height: 15px; }
+      .occ-hc-block { display: block; }
+      .occ-hc-line { display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; white-space: nowrap; font-size: 11.5px; line-height: 16px; color: var(--ink-2); }
+      .occ-hc-line .dash { color: var(--muted); }
       .occ-hc { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
       .occ-hc b { font-weight: 600; color: var(--ink); }
       .occ-hc .split { color: var(--muted); font-variant-numeric: tabular-nums; }
       .occ-hc .dot { color: var(--muted); }
       .occ-i { width: 14px; height: 14px; display: inline-grid; place-items: center; border: 1px solid var(--control-line); border-radius: 50%; background: var(--surface); color: var(--muted); font-size: 9px; line-height: 1; cursor: help; }
       .occ-link { background: none; border: 0; padding: 0; font: inherit; font-size: 12px; color: var(--brand); cursor: pointer; }
-      .occ-hc-line .occ-link { margin-left: auto; }
+      .occ-hc-line .occ-link { padding: 0; }
       .occ-uncounted { font-size: 12px; color: var(--muted); }
       /* An empty pane says what would be there rather than drawing an empty table. */
       .pane-empty { padding: 18px 14px; text-align: center; }
@@ -137,7 +142,6 @@ export const pageHead = ({ crumb, title, badges = '', provenance = '', descripti
  * the return, not settled here.
  */
 export const gridFilter = ({ from, to, hint, preset = 90 }) => `            <div class="grid-filter" role="group" aria-label="Occurrence window">
-              <span class="gf-label">Window</span>
               <div class="gf-seg" role="group" aria-label="Preset window">
 ${[30, 60, 90]
   .map(
@@ -182,7 +186,6 @@ ${body}
 /* The rail's dashboard: the four summary stats as the set's own KPI tiles, two a row, under one
    heading (owner, 2026-12-24 #3 - the plain-row and the main-column treatments are both cancelled). */
 export const summaryRail = (cards) => `          <section class="ed-rail-dash" aria-label="Event summary">
-            <h2 class="ed-rail-head">This window</h2>
             <div class="ed-dash">
 ${cards
   .map(

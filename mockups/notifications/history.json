@@ -3989,6 +3989,13 @@
           "version": 4,
           "at": "2026-12-24",
           "sha256": "5d7e7b4397ef976852ee519fae90a999f9fbce675b87b62e4031b2f5261aa444",
+          "change": "new 2026-12-23 (round occurrence-media-portal; spec Q9, Q14): the template editor gains the three trigger kinds under the slot matrix - Occurrence opened, Sub-activity start and Media posted, each with the condition that fires it and one labelled line per channel - so a revision defines trigger content beside its four scheduled slots and never as a fifth slot; the panel meta reads 4 slots and 3 triggers, and every channel line opens that channel editor",
+          "archived": "mockups/_archive/notifications/80-template-trigger-kinds-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-12-24",
+          "sha256": "715f3c83a178b9f3a52982585c702ac262951bba14d8904acc8f49b0fcc4b20d",
           "change": "new 2026-12-23 (round occurrence-media-portal; spec Q9, Q14): the template editor gains the three trigger kinds under the slot matrix - Occurrence opened, Sub-activity start and Media posted, each with the condition that fires it and one labelled line per channel - so a revision defines trigger content beside its four scheduled slots and never as a fifth slot; the panel meta reads 4 slots and 3 triggers, and every channel line opens that channel editor"
         }
       ],

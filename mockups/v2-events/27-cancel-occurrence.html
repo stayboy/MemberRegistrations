@@ -518,14 +518,19 @@
       .panel-tab.on::after { content: ''; position: absolute; left: 8px; right: 8px; bottom: -1px; height: 2px; background: var(--brand); }
       .panel-pane[hidden] { display: none; }
       /* ---- the compact headcount cell (owner item 53) ---- */
-      .occ-hc-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; color: var(--ink-2); }
+      /* No header may spill into its neighbour at this width. */
+      /* A header breaks at its words rather than spilling or ellipsising. */
+      .grid-table th { white-space: normal; line-height: 15px; }
+      .occ-hc-block { display: block; }
+      .occ-hc-line { display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; white-space: nowrap; font-size: 11.5px; line-height: 16px; color: var(--ink-2); }
+      .occ-hc-line .dash { color: var(--muted); }
       .occ-hc { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
       .occ-hc b { font-weight: 600; color: var(--ink); }
       .occ-hc .split { color: var(--muted); font-variant-numeric: tabular-nums; }
       .occ-hc .dot { color: var(--muted); }
       .occ-i { width: 14px; height: 14px; display: inline-grid; place-items: center; border: 1px solid var(--control-line); border-radius: 50%; background: var(--surface); color: var(--muted); font-size: 9px; line-height: 1; cursor: help; }
       .occ-link { background: none; border: 0; padding: 0; font: inherit; font-size: 12px; color: var(--brand); cursor: pointer; }
-      .occ-hc-line .occ-link { margin-left: auto; }
+      .occ-hc-line .occ-link { padding: 0; }
       .occ-uncounted { font-size: 12px; color: var(--muted); }
       /* An empty pane says what would be there rather than drawing an empty table. */
       .pane-empty { padding: 18px 14px; text-align: center; }
@@ -759,7 +764,6 @@
           </div>
           <div class="panel-pane" id="pane-occurrences" role="tabpanel" aria-labelledby="tab-occurrences">
             <div class="grid-filter" role="group" aria-label="Occurrence window">
-              <span class="gf-label">Window</span>
               <div class="gf-seg" role="group" aria-label="Preset window">
                 <button class="chip" aria-pressed="false">Next 30</button>
                 <button class="chip" aria-pressed="false">Next 60</button>
@@ -772,9 +776,9 @@
             <div class="table-scroll">
             <table class="grid-table" aria-label="Event occurrences">
               <colgroup>
-                <col style="width: 14%" /><col style="width: 15%" /><col style="width: 11%" />
-                <col style="width: 27%" /><col style="width: 12%" /><col style="width: 7%" />
-                <col style="width: 7%" /><col style="width: 7%" />
+                <col style="width: 13%" /><col style="width: 14%" /><col style="width: 9%" />
+                <col style="width: 30%" /><col style="width: 11%" /><col style="width: 8%" />
+                <col style="width: 7%" /><col style="width: 8%" />
               </colgroup>
               <thead>
                 <tr>
@@ -788,7 +792,11 @@
                 <td><a class="occ-date" href="#/events/evt-2026-002/occurrences/2026-11-08" aria-label="View attendance rows for 8 Nov 2026">8 Nov 2026</a></td>
                 <td><div class="counts-cell"><span class="grid-status ">Held</span><span class="when-sub">Opened · 08:04</span></div></td>
                 <td><span class="muted-12">End of session · 8 Nov 11:05</span></td>
-                <td><div class="occ-hc-line"><span class="occ-hc"><b>Adult service</b> <span class="split">66/68</span><span class="occ-i" role="img" aria-label="Adult men 66 · Adult women 68" title="Adult men 66 · Adult women 68">i</span></span><span class="dot">·</span><span class="occ-hc"><b>Visitors</b> <span class="split">12/8/2</span><span class="occ-i" role="img" aria-label="Visitor men 12 · Visitor women 8 · Visitor children 2" title="Visitor men 12 · Visitor women 8 · Visitor children 2">i</span></span><button class="occ-link">Correct</button></div></td>
+                <td><div class="occ-hc-block">
+                  <div class="occ-hc-line"><b>Adult service</b><span class="dash">—</span><span class="split">Men 66 · Women 68</span><span class="occ-i" role="img" aria-label="Adult men 66 · Adult women 68" title="Adult men 66 · Adult women 68">i</span></div>
+                  <div class="occ-hc-line"><b>Visitors</b><span class="dash">—</span><span class="split">Men 12 · Women 8 · Children 2</span><span class="occ-i" role="img" aria-label="Visitor men 12 · Visitor women 8 · Visitor children 2" title="Visitor men 12 · Visitor women 8 · Visitor children 2">i</span></div>
+                  <div class="occ-hc-line"><button class="occ-link">Correct</button></div>
+                </div></td>
                 <td><div class="counts-cell"><span>3 present</span><span>Roster 4</span></div></td>
                 <td>3</td>
                 <td>Import</td>
@@ -807,7 +815,11 @@
                 <td><a class="occ-date" href="#/events/evt-2026-002/occurrences/2026-11-15" aria-label="View attendance rows for 15 Nov 2026">15 Nov 2026</a></td>
                 <td><div class="counts-cell"><span class="grid-status ">Held</span><span class="when-sub">Opened · 08:11</span></div></td>
                 <td><span class="muted-12">End of session · 15 Nov 11:05</span></td>
-                <td><div class="occ-hc-line"><span class="occ-hc"><b>Adult service</b> <span class="split">58/60</span><span class="occ-i" role="img" aria-label="Adult men 58 · Adult women 60" title="Adult men 58 · Adult women 60">i</span></span><span class="dot">·</span><span class="occ-hc"><b>Visitors</b> <span class="split">12/8/2</span><span class="occ-i" role="img" aria-label="Visitor men 12 · Visitor women 8 · Visitor children 2" title="Visitor men 12 · Visitor women 8 · Visitor children 2">i</span></span><button class="occ-link">Correct</button></div></td>
+                <td><div class="occ-hc-block">
+                  <div class="occ-hc-line"><b>Adult service</b><span class="dash">—</span><span class="split">Men 58 · Women 60</span><span class="occ-i" role="img" aria-label="Adult men 58 · Adult women 60" title="Adult men 58 · Adult women 60">i</span></div>
+                  <div class="occ-hc-line"><b>Visitors</b><span class="dash">—</span><span class="split">Men 12 · Women 8 · Children 2</span><span class="occ-i" role="img" aria-label="Visitor men 12 · Visitor women 8 · Visitor children 2" title="Visitor men 12 · Visitor women 8 · Visitor children 2">i</span></div>
+                  <div class="occ-hc-line"><button class="occ-link">Correct</button></div>
+                </div></td>
                 <td><div class="counts-cell"><span>4 present</span><span>Roster 4</span></div></td>
                 <td>4</td>
                 <td>Import</td>
@@ -826,7 +838,12 @@
                 <td><a class="occ-date" href="#/events/evt-2026-002/occurrences/2026-11-22" aria-label="View attendance rows for 22 Nov 2026">22 Nov 2026</a></td>
                 <td><div class="counts-cell"><span class="grid-status ">Held</span><span class="when-sub">Opened · 08:06</span></div></td>
                 <td><span class="muted-12">End of session · 22 Nov 11:12</span></td>
-                <td><div class="occ-hc-line"><span class="occ-hc"><b>Adult service</b> <span class="split">58/62</span><span class="occ-i" role="img" aria-label="Adult men 58 · Adult women 62" title="Adult men 58 · Adult women 62">i</span></span><span class="dot">·</span><span class="occ-hc"><b>Visitors</b> <span class="split">10/6/2</span><span class="occ-i" role="img" aria-label="Visitor men 10 · Visitor women 6 · Visitor children 2" title="Visitor men 10 · Visitor women 6 · Visitor children 2">i</span></span><span class="dot">·</span><span class="occ-hc"><b>Presbyters</b> <span class="split">4/2/2</span><span class="occ-i" role="img" aria-label="Elders 4 · Deaconess 2 · Deacons 2" title="Elders 4 · Deaconess 2 · Deacons 2">i</span></span><button class="occ-link">Correct</button></div></td>
+                <td><div class="occ-hc-block">
+                  <div class="occ-hc-line"><b>Adult service</b><span class="dash">—</span><span class="split">Men 58 · Women 62</span><span class="occ-i" role="img" aria-label="Adult men 58 · Adult women 62" title="Adult men 58 · Adult women 62">i</span></div>
+                  <div class="occ-hc-line"><b>Visitors</b><span class="dash">—</span><span class="split">Men 10 · Women 6 · Children 2</span><span class="occ-i" role="img" aria-label="Visitor men 10 · Visitor women 6 · Visitor children 2" title="Visitor men 10 · Visitor women 6 · Visitor children 2">i</span></div>
+                  <div class="occ-hc-line"><b>Presbyters</b><span class="dash">—</span><span class="split">Elders 4 · Deaconess 2 · Deacons 2</span><span class="occ-i" role="img" aria-label="Elders 4 · Deaconess 2 · Deacons 2" title="Elders 4 · Deaconess 2 · Deacons 2">i</span></div>
+                  <div class="occ-hc-line"><button class="occ-link">Correct</button></div>
+                </div></td>
                 <td><div class="counts-cell"><span>3 present</span><span>Roster 4</span></div></td>
                 <td>3</td>
                 <td>Import</td>
@@ -933,7 +950,6 @@
           </div>
           <aside class="detail-rail" aria-label="Event facts">
           <section class="ed-rail-dash" aria-label="Event summary">
-            <h2 class="ed-rail-head">This window</h2>
             <div class="ed-dash">
               <div class="kpi"><div class="kpi-label">Next occurrence</div><div class="kpi-value">29 Nov 2026</div><div class="kpi-caption">From today, up to 90 days</div></div>
               <div class="kpi"><div class="kpi-label">Occurrences</div><div class="kpi-value">4</div><div class="kpi-caption">in this window</div></div>
@@ -972,6 +988,11 @@
         <button class="btn primary">Cancel date</button>
       </div>
     </section>
+    </div>
+    </div>
+    </div>
+    </div>
+    </div>
     </div>
     </div>
     </div>

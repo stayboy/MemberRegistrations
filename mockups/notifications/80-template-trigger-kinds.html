@@ -945,7 +945,12 @@
       </section>
       </div>
       <div class="panel-pane" id="pane-triggers" role="tabpanel" aria-labelledby="tab-triggers">
-                      <div class="change-sep">Trigger content · 3 kinds, no schedule</div>
+      <section class="panel">
+        <div class="panel-head">
+<span class="meta">3 trigger kinds · no schedule</span>
+        </div>
+        <div class="panel-body">
+              <div class="change-sep">Trigger content · 3 kinds, no schedule</div>
               <div class="slot-grid triggers" aria-label="Trigger content, one row per trigger kind, with the condition it fires on and every channel it carries">
                 <div class="slot-head"><span>Kind</span><span>Fires when</span><span>Content</span></div>
                 <div class="slot-row">
@@ -995,6 +1000,8 @@
                 </div>
               </div>
               <p class="note" style="margin-top:10px">A trigger kind is <b>not a slot</b>: it carries no offset, no anchor and no row in the schedule, and its condition is the whole of when it fires. The three kinds are closed - <span class="mono">occurrence_opened</span>, <span class="mono">activity_start</span> and <span class="mono">media_posted</span> - and a revision defines their content beside its slots, never instead of them: a template still needs at least one scheduled slot (FR-70). <b>WhatsApp</b> carries the title and the sub-activity name only, so <span class="mono">{{mediaUrl}}</span> is refused there and allowed in email, SMS, inbox and the USSD body (Q14). <b>Sub-activity start</b> fires from the tick within 15 minutes of the start, and nothing fires for a start already past.</p>
+        </div>
+      </section>
       </div>
       <div class="panel-pane" id="pane-revs" role="tabpanel" aria-labelledby="tab-revs" hidden>
       <section class="panel">

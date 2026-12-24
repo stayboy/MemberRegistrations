@@ -159,15 +159,20 @@ export const headcountCell = ({ groups = [], uncounted = '', actions = [] }) => 
       actions.length === 0 ? '' : `\n                  <div class="lane-actions">${actions.join('')}</div>`
     }`;
   }
-  const line = groups
+  /* One group per line (owner, 2026-12-24): the name, the em dash, its words, and the tooltip that
+     carries the same sentence; then ONE Correct link on its own line. */
+  const lines = groups
     .map(
       (group) =>
-        `<span class="occ-hc"><b>${group.name}</b> <span class="split">${group.split}</span>${infoGlyph(group.words)}</span>`,
+        `<div class="occ-hc-line"><b>${group.name}</b><span class="dash">—</span><span class="split">${group.detail}</span>${infoGlyph(group.words)}</div>`,
     )
-    .join('<span class="dot">·</span>');
-  return `<div class="occ-hc-line">${line}<button class="occ-link">Correct</button></div>${
-    actions.length === 0 ? '' : `\n                  <div class="lane-actions">${actions.join('')}</div>`
-  }`;
+    .join('\n                  ');
+  return `<div class="occ-hc-block">
+                  ${lines}
+                  <div class="occ-hc-line"><button class="occ-link">Correct</button></div>
+                </div>${
+                  actions.length === 0 ? '' : `\n                  <div class="lane-actions">${actions.join('')}</div>`
+                }`;
 };
 
 const linkBtn = (label, disabled = false) =>
@@ -202,9 +207,9 @@ export const occurrenceRow = ({
 /** The occurrences table: the set's eight columns, the trailing action holding the kebab alone. */
 export const occurrencesTable = (rows, { label = 'Event occurrences' } = {}) => `            <table class="grid-table" aria-label="${label}">
               <colgroup>
-                <col style="width: 14%" /><col style="width: 15%" /><col style="width: 11%" />
-                <col style="width: 27%" /><col style="width: 12%" /><col style="width: 7%" />
-                <col style="width: 7%" /><col style="width: 7%" />
+                <col style="width: 13%" /><col style="width: 14%" /><col style="width: 9%" />
+                <col style="width: 30%" /><col style="width: 11%" /><col style="width: 8%" />
+                <col style="width: 7%" /><col style="width: 8%" />
               </colgroup>
               <thead>
                 <tr>

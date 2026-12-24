@@ -3270,7 +3270,13 @@ ${saveFootnote}`,
 )}
       </div>
 ${triggerContent ? `      <div class="panel-pane" id="pane-triggers" role="tabpanel" aria-labelledby="tab-triggers"${triggersTab ? '' : ' hidden'}>
-        ${triggerBlock()}
+${panel(
+  '',
+  '',
+  triggerBlock(),
+  '',
+  '<span class="meta">3 trigger kinds · no schedule</span>',
+)}
       </div>` : ''}
       <div class="panel-pane" id="pane-revs" role="tabpanel" aria-labelledby="tab-revs"${revsTab ? '' : ' hidden'}>
 ${panel(

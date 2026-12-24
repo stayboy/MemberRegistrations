@@ -54,7 +54,7 @@ const HEAD_PRIMARY = `            <button class="btn primary">
 `;
 
 const ARCHIVE_DISABLED = '<button class="menu-item" role="menuitem" disabled>';
-const STATUS_DRAFT = '<span class="meta-value"><span class="grid-badge">Draft</span></span>';
+const STATUS_DRAFT = '<span class="meta-value"><span class="grid-status draft">Draft</span></span>';
 const STATUS_ACTIVE = '<span class="meta-value"><span class="grid-status">Active</span></span>';
 
 const CARD_DRAFT = `              <div class="notif-body">
