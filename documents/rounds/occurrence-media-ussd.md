@@ -2,7 +2,7 @@
 
 |                        |                                                                                                                                       |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN — round opened 2026-12-24; round-3 mocks to cut and sign before worker dispatch                                                  |
+| Status                 | OPEN — amended specs owner-approved + wire gate named 2026-12-25; mocks re-cut/signature then worker dispatch                         |
 | Tier                   | 2 — multi-file USSD behaviour + mocks/baselines + independent review                                                                  |
 | Mode                   | `attended` (mocks signed by owner; verbs wait for explicit words)                                                                     |
 | Base                   | `322972c` (merged `main` after PR #394)                                                                                               |
@@ -46,9 +46,34 @@ screen key is a string). If a contract/schema gap appears, stop and bring the ga
 
 ## Gates §17 must name
 
-**No migration or wire-contract change is expected.** The owner's mock signature is required before
-the worker builds against the new/re-cut USSD states. If the USSD response schema or OpenAPI snapshot
-must change, stop and ask the owner to name the wire gate.
+**Owner named gate 2026-12-25: wire-contract** (member-scoped API `shortUrl` + OpenAPI `/m` and
+member-read descriptions; USSD response shape unchanged). No migration gate (deterministic 16-hex
+prefix, no alias table) and no external data-processor gate (first-party short host; literal
+`tinyurl.com`/`bit.ly` not adopted). The amended occurrence-media + USSD specs passed §2 review
+ACCEPT (`mistral-large-4` off-peak, after one REWORK pass closed) and the owner **approved** the
+amended specs 2026-12-25. The owner's mock signature is still required before the worker builds
+against the re-cut USSD/portal states.
+
+## Grill
+
+Grill seat: grill-flash ollama-cloud/deepseek-v4.1-flash:1214 (off-peak) - skill: grill-me (wrapper resolved; grilling loaded)
+
+Frontier `documents/rounds/occurrence-media-tinyurl-grill.md` (8 questions, recommendation and cost each).
+**Owner answers 2026-12-25:**
+
+- **Q1 agreed** — first-party short host adopted (tinyurl-style; literal `tinyurl.com` not adopted;
+  owner notes `bit.ly` is much shorter as an example than tinyurl on USSD, so the mock placeholder is
+  `bit.ly/<16-hex>` for the configured first-party short host).
+- **Q2–Q8 accepted as recommended** — canonical shortened link across USSD/inbox/SMS/email (USSD host/path
+  without scheme; SMS/email/API absolute https; WhatsApp title only; API `url` full `/m/{token}`,
+  `shortUrl` shortened); 16-hex prefix (64 bits) on the short host, no alias table/migration;
+  `activities.media` own pageSize (1 at Nalo 120, ≥2 at 182, `0 More`) with "link sent by SMS" edge
+  fallback; same live resolver and headers/statuses on both routes; deterministic derivation from the
+  token prefix, both routes permanent; `MEDIA_SHORT_BASE_URL` config (default `PUBLIC_BASE_URL` in
+  dev/tests, required in production when distinct), DNS/TLS to same deployment; spec + USSD glossary
+  amended first, §2 review and owner re-approval, then mock re-cuts (USSD + Nalo-120 `10c` + portal
+  preview/Post mocks showing the short link), protected catalogue/§10a, wire gate named by the owner
+  (no migration; no external data processor).
 
 ## Seats
 

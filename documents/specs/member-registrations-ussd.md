@@ -6,6 +6,9 @@ provider-adapter layer) was recorded on 2026-11-24 by `mimo-v2.6-pro` against `a
 notification-surfaces amendment is applied 2026-12-09 and awaits the reviewer seat and the owner's re-approval.
 The GSM 7-bit amendment is applied 2026-12-09 and awaits the reviewer seat; the owner's re-approval is
 auto-accepted under section 17.
+The occurrence-media USSD amendment (Media action on the occurrence detail and `activities.media` with
+the shortened first-party link, pageSize and glossary keys) is applied 2026-12-25 and awaits the
+reviewer seat and the owner's explicit re-approval.
 Ticket 24 expands into
 24a-24d. Supersedes the narrow USSD bullets in `member-registrations-events-offerings.md` (FR-31,
 FR-41); the offering, contribution and pledge contracts there still govern the money paths.
@@ -157,7 +160,8 @@ code. No raw phone number is stored or logged.
 - The menu tree: `main` → `offerings` (give → events → amount → choices → split → confirm → pay |
   pledge → amount → expected date → confirm | my pledges → redeem | my payments → week / quarter / year
   and the top three events) → `activities` (opens **today's** event list; `0 More` → this week,
-  `8 A date`; an event links to attendance and giving) → `attendance` (opens **today's** status; a day /
+  `8 A date`; an event links to attendance, giving and, when the occurrence has at least one published
+  non-expired media item, Media (`activities.media`, shortened link) → `attendance` (opens **today's** status; a day /
   period / code; presbyters also `clocking` → clock in | headcount | delegate) → `welfare & services`
   (opens the **top three eligible services**; `0 More` → all; `8 My services` → status and claimed
   total) → `notifications` (the latest three messages at the 182 budget and two at 120, pending-first with the
@@ -262,6 +266,10 @@ fits.
 | `activities.a_date`              | A date                                                       | Date            |
 | `activities.summary`             | Attendance summary                                           | Attendance      |
 | `activities.give`                | Give to an offering                                          | Give            |
+| `activities.media`               | Media                                                        | Media           |
+| `activities.media_pdf`           | PDF                                                          | PDF             |
+| `activities.media_link`          | Link                                                         | Link            |
+| `activities.media_link_sms`      | Link sent by SMS                                             | Link by SMS     |
 | `attendance.day`                 | A specific day                                               | Day             |
 | `attendance.period`              | Period summary                                               | Period          |
 | `attendance.present`             | I was present                                                | Present         |
@@ -495,7 +503,9 @@ event today it shows `0 events today`, the next applicable day's count within a 
 (`2 events in 2 days`, or `1 event tomorrow`), and `1 View` those events, plus `2 This week`; beyond two
 weeks it says `No upcoming events`. An empty week says `0 events this week` with `1 A date` and `9 Back`.
 The week list is always reachable. A selected
-event offers `1 Give` (the 24a giving flow with that event) and `2 Attendance`. Attendance opens today's
+event offers `1 Attendance summary` and `2 Give to an offering` (the 24a giving flow with that event);
+when the occurrence has at least one published non-expired media item it also offers `3 Media` (see
+Occurrence media below). Attendance opens today's
 status; `1` a day, `2` a period (`1 Month`, `2 Quarter`,
 `3 Year`), `3` I was present (six-digit code) and, for presbyters, `4` Clocking. Clocking offers `1`
 Clock in (member number), `2` Headcount and `3` Delegate (member number then
@@ -505,7 +515,18 @@ time, then offers `1 New count` and `2 Correct`, and one labelled three-number p
 appends with `asOf` now and supersedes that lane's current; a correction keeps the corrected observation's
 `asOf` and supersedes it. The two ordinary modes remember the session's last mode and preselect it; a
 specialised entry neither reads nor writes that memory, because it is counted at a different moment.
-`Mixed service` is retired: no new count is recorded in it, and an existing one stays readable. My Profile renders the
+`Mixed service` is retired: no new count is recorded in it, and an existing one stays readable.
+**Occurrence media (2026-12-25).** An occurrence detail whose occurrence has at least one published,
+non-expired media item for the caller adds `3 Media` after `2 Give to an offering`; with none the
+detail carries no Media action. The context lines are minimal (event, date/time, venue only — no
+offerings count or expected headcount). `activities.media` shows the occurrence context then each item
+as its title, its type (`PDF`/`Link`) and the shortened first-party link `<short-host>/<16-hex>`
+(drawn as `bit.ly/<16-hex>` in the mock placeholder; no scheme on the handset) within the screen
+budget; the list pages with the adapter's `media` pageSize key (two items at 182, one item at Nalo
+120, `0 More` when more remain); `activities.media_link_sms` ("Link sent by SMS" / "Link by SMS") is the edge
+fallback where a URL genuinely cannot be shown; read-only, no authoring keys, `9 Back` to the detail.
+Visibility follows the member-scoped audience at the occurrence date and A-4 direct guardian for a
+minor; anonymous callers get no Media action. My Profile renders the
 shared identity label, member number, up to three ministries, the
 attendance line and the shepherd. The anonymous Register entry prompts code, first name, last name and
 returns the request reference. Registration approval and code issuance are portal actions (24d), not
@@ -664,9 +685,9 @@ provider C repeats is the adapter, the registry line and the wiring priced above
 - `maxMsgChars` — the provider's published per-message character cap, overridable in configuration.
   It is also the **budget** the machine renders that provider's screens to (see "Message limits and
   truncation").
-- `pageSize` — how many paged rows the channel renders, per list: `{ events, offerings, notifications }` is
-  `{ 3, 5, 3 }` for the 182 reference and `{ 2, 3, 2 }` for Nalo's 120. The machine renders exactly the
-  supplied size; it never inspects a message cap.
+- `pageSize` — how many paged rows the channel renders, per list: `{ events, offerings, notifications, media }`
+  is `{ 3, 5, 3, 2 }` for the 182 reference and `{ 2, 3, 2, 1 }` for Nalo's 120. The machine renders
+  exactly the supplied size; it never inspects a message cap.
 
 **The two adapters.** Two adapters ship: the **Nalo** adapter (below) and the existing **HMAC reference
 adapter** — the current `POST /ussd/session` entry, which authenticates with the HMAC-SHA-256 signature
@@ -679,11 +700,11 @@ route and config names are the ones adoption would use, and nothing by those nam
 specified so the next provider is one adapter and one registry line — plus the config and documentation
 wiring the declaration contract prices — rather than a redesign.
 
-| id       | route                             | auth                                                                 | `maxMsgChars`                                    | `pageSize`    | status |
-| -------- | --------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------ | ------------- | ------ |
-| `hmac`   | `POST /ussd/session`              | HMAC-SHA-256 over `timestamp + nonce + body` (`USSD_GATEWAY_SECRET`) | 182 — the 7-bit payload cap (see the note below) | `{ 3, 5, 3 }` | ships  |
-| `nalo`   | `POST /ussd/nalo`                 | configured `USERID`, no signature                                    | 120, `USSD_NALO_MAX_MSG_CHARS` (1–182)           | `{ 2, 3, 2 }` | ships  |
-| `hubtel` | when adopted: `POST /ussd/hubtel` | **not settled** — see the option below                               | 182; planned `USSD_HUBTEL_MAX_MSG_CHARS` (1–182) | `{ 3, 5, 3 }` | option |
+| id       | route                             | auth                                                                 | `maxMsgChars`                                    | `pageSize`       | status |
+| -------- | --------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------ | ---------------- | ------ |
+| `hmac`   | `POST /ussd/session`              | HMAC-SHA-256 over `timestamp + nonce + body` (`USSD_GATEWAY_SECRET`) | 182 — the 7-bit payload cap (see the note below) | `{ 3, 5, 3, 2 }` | ships  |
+| `nalo`   | `POST /ussd/nalo`                 | configured `USERID`, no signature                                    | 120, `USSD_NALO_MAX_MSG_CHARS` (1–182)           | `{ 2, 3, 2, 1 }` | ships  |
+| `hubtel` | when adopted: `POST /ussd/hubtel` | **not settled** — see the option below                               | 182; planned `USSD_HUBTEL_MAX_MSG_CHARS` (1–182) | `{ 3, 5, 3, 2 }` | option |
 
 **Hubtel (option, not adopted).** Hubtel is a candidate aggregator, specified here so the choice is a
 row rather than a rediscovery. This row adds **no route, no migration and no config of its own** to what
@@ -778,7 +799,7 @@ provider it is answering, within the internal ceiling (menu label ≤ 16, prompt
 `pageSize` on the session info the adapter rebuilds on every call, not on the stored session context,
 so a session that began on one provider cannot carry a stale budget into another. A frame with no
 declared cap renders to 182, which is the HMAC reference's budget. The channel also supplies its
-declared `pageSize` (`{ 3, 5, 3 }` at 182, `{ 2, 3, 2 }` at Nalo's 120): `pageSize` is an adapter field, **not**
+declared `pageSize` (`{ 3, 5, 3, 2 }` at 182, `{ 2, 3, 2, 1 }` at Nalo's 120): `pageSize` is an adapter field, **not**
 derived from `budget`, and the machine renders exactly the supplied size. The machine receives both
 numbers as supplied and reads no cap to derive either. Fitting `maxMsgChars` is not by itself a
 delivered screen: the frame is also **basic** GSM 03.38 (the provider table's 7-bit rule), so 160
@@ -959,6 +980,17 @@ remains a review artifact.
   durable record is this spec and the round docs, never the mock files.
 
 ## Change log
+
+- 2026-12-25: **occurrence-media USSD amendment** (grill `occurrence-media-tinyurl-grill`, owner answers
+  Q1–Q8). The activity detail gains `3 Media` only when the occurrence has a published non-expired media
+  item, with minimal context lines (the offerings/expected count line is removed); the new
+  `activities.media` screen lists titles, types and the shortened first-party link
+  (`<short-host>/<16-hex>`, drawn as `bit.ly/<16-hex>` placeholder; no scheme on the handset), with its
+  own pageSize (one item at Nalo 120, two items at 182, `0 More`), read-only, and the
+  `activities.media_link_sms` edge fallback. The display glossary gains `activities.media`,
+  `activities.media_pdf`, `activities.media_link` and `activities.media_link_sms`. Inbox/SMS/email carry
+  the absolute shortened link; WhatsApp stays title-only. Status: amendment applied — awaits §2 review
+  and owner re-approval.
 
 - 2026-12-10: the USSD alert-settings screen carries **muted items and blocked channels only**; the global cadence
   picker and its four glossary keys (`notifications.cadence`, `cadence_all|essential|minimal`) are removed, because a
