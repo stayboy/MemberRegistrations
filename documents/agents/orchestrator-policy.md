@@ -52,10 +52,11 @@ Model ranking is a repo instruction: use the first available candidate in each c
 the unavailable first choice and the chosen candidate in the round doc (the commit body at Tier 0) when
 a fallback is used. The fallback is standing-approved for these seats (owner, 2026-11-08); it is not a
 renegotiation of the gate. This supersedes the earlier "a fallback needs the owner's recorded approval":
-the approval is now the ranking itself, scoped as below. Between 12:00 and 18:00 local on Monday to
-Friday the reviewer / plan-gate / spec-review / acceptance class moves to the window seat `AGENTS.md`
-section 10a pins (owner, 2026-11-09; the seat itself re-pinned 2026-12-07 and re-ranked 2026-12-21);
-outside that window and all weekend the ranking applies. The **grill-me** class leads with the free
+the approval is now the ranking itself, scoped as below. The reviewer / plan-gate / spec-review /
+acceptance class leads `ollama-cloud/mistral-large-4` in both periods (owner, 2026-12-25, after the
+blind A/B): the window orders the rungs behind it as `AGENTS.md` section 10a pins (owner, 2026-11-09;
+the seat itself re-pinned 2026-12-07 and re-ranked 2026-12-21 and 2026-12-25); outside 12:00-18:00
+local on Monday to Friday and all weekend the off-peak ranking applies. The **grill-me** class leads with the free
 opencode 1214 serving in both periods (owner, 2026-12-15), its paid rungs windowed behind it. From
 2026-11-13 the **worker** class's paid rung follows the window too, on the same provider
 rule (the free opencode 1214 serving leads in both windows since 2026-12-21), and no other class is clocked. An explicit owner override for a named round beats any ranking
@@ -64,7 +65,7 @@ here, and the round doc records it.
 | Seat                                                                                                 | Class (ranked candidates live in `documents/agents/seats.json`)                                                                                                                                                                                                                                                                            |
 | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Worker (implements at every tier; reviews a Tier 0 change)                                           | `worker-flash` — the free opencode 1214 serving first in both periods (owner, 2026-12-21), then the windowed paid 1214 rung (peak: cline-pass first; off-peak: ollama-cloud first), then `ollama-cloud/minimax-m3.1-flash` fallback in both windows; three candidates, the metered rungs last                                              |
-| Reviewer, plan gate, acceptance (every tier with an independent review) and spec review (all tiers)  | `reviewer-pro` — windowed on Monday to Friday, and **its first and window candidates are pinned by name in `AGENTS.md` section 10a**; three candidates, the metered rungs last                                                                                                                                                             |
+| Reviewer, plan gate, acceptance (every tier with an independent review) and spec review (all tiers)  | `reviewer-pro` — leads `ollama-cloud/mistral-large-4` in both periods (owner, 2026-12-25, after the blind A/B); **its first and window candidates are pinned by name in `AGENTS.md` section 10a**; the peak list adds the mimo chain behind the lead, the off-peak list the 1214 rungs                                                     |
 | Grill-me (every round that opens one)                                                                | `grill-flash` — the free opencode 1214 serving first in both periods (owner, 2026-12-15), then windowed paid rungs (peak: cline-pass first; off-peak: ollama-cloud first), a failed rung disabled for the day; three candidates, the metered rungs last                                                                                    |
 | Git executor (all git writes)                                                                        | `git-executor` — a free provider first, then the metered rungs; every metered brief draws on the round's brief cap                                                                                                                                                                                                                         |
 | Publish executor (the post-merge local rebuild; not a git write)                                     | `publish-executor` - unclocked: a free provider first, then the metered rungs; draws nothing from `git-seat-budget:`                                                                                                                                                                                                                       |
@@ -134,7 +135,8 @@ A **narrowing** drift - a stale example, a thinner sentence - is a note fixed th
 The hash tripwire proves the reviewed text landed; it never proves two files agree, so a round that changes any seat rule adds a Verification row saying the seat files and `.github/merge-policy.md` were re-read against the new paragraph, and `tests/meta/seat-rule-agreement.test.ts` asserts the split itself: this file carries the default, the `0`-parks rule and the retry; the seat files carry the refusal literal and no default; `.github/merge-policy.md` carries the pointer and no arithmetic.
 
 The reviewer is the `reviewer-pro` class — its first candidate is the one `AGENTS.md` section 10a pins
-by name, and the window moves it — wherever a tier has an independent review. The gate
+by name (both periods lead `mistral-large-4`, owner, 2026-12-25; the window orders the rungs behind
+it) — wherever a tier has an independent review. The gate
 must not be the author, so the flash worker implements and the pro session reviews; a pro
 session does not both implement and review. A Tier 0 change gets the worker-model pass described above
 instead, because a solo round has no independent gate to fill - except a protected document, which keeps

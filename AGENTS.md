@@ -61,13 +61,14 @@ body).
   an independent code review (Standards + Spec). The code reviewer is
   `opencode/deepseek-v4.1-flash-free` — the free OpenCode serving of DeepSeek V4.1 Flash 1214 —
   whenever the worker did not run on the 1214 model; when it did, or when that rung fails (a probe or
-  dispatch failure disables it for the day), the reviewer falls to the next `reviewer-pro` rung (at
-  peak `ollama-cloud/mimo-v2.6-pro`, restored as peak lead 2026-12-21, then its cline-pass serving;
-  off-peak the leading rung is `mistral-large-4` on ollama-cloud). Non-code reviews — spec reviews and §10a protected-text
-  reviews — follow the same `reviewer-pro` ranking: peak leads `ollama-cloud/mimo-v2.6-pro`, then its
-  cline-pass serving, then `mistral-large-4` (ollama-cloud); off-peak leads `mistral-large-4` (ollama-cloud, owner, 2026-12-22 — retiring build `0813` for the ollama provider) with the 1214 rungs behind it. In an attended round over budget the
-  parent asks the owner whether the review runs on mistral-large-4 or the other leading candidate for that window
-  before dispatch. The
+  dispatch failure disables it for the day), the reviewer falls to the next `reviewer-pro` rung (in
+  both windows the lead is `ollama-cloud/mistral-large-4`, owner, 2026-12-25; at peak
+  `ollama-cloud/mimo-v2.6-pro`, then its cline-pass serving, follow it). Non-code reviews — spec
+  reviews and §10a protected-text reviews — follow the same `reviewer-pro` ranking: both windows lead
+  `mistral-large-4` (ollama-cloud), with peak taking the mimo chain behind it and off-peak the 1214
+  rungs (owner, 2026-12-22 — retiring build `0813` for the ollama provider). In an attended round over
+  budget the parent asks the owner whether the review runs on mistral-large-4 or the other leading
+  candidate for that window before dispatch. The
   worker seat (`worker-flash`) runs on the 1214 build: the free OpenCode serving first in both
   windows (owner, 2026-12-21), then the window's paid 1214 serving, then
   `ollama-cloud/minimax-m3.1-flash` fallback in both windows.
@@ -257,13 +258,14 @@ Durable process rules live in `documents/lessons.md`; `npm run verify` and `veri
 `documents/agents/parallel-ui-api.md` (owner, 2026-11-24), `ui/e2e/baseline/README.md` (owner,
 2026-12-15), and every markdown file in the canonical orchestrator skill
 (`~/.agents/skills/orchestrator/`) are **protected**: a change lands only after the
-reviewer seat has reviewed the exact text — `reviewer-pro` peak ranks `mimo-v2.6-pro` first
-(ollama-cloud, then its cline-pass serving) and `mistral-large-4` (ollama-cloud) second; off-peak ranks `mistral-large-4` (ollama-cloud) first with the 1214 rungs behind it (owner, 2026-12-22, retiring build `0813`). In an
-attended round over budget the parent asks the owner to choose mistral-large-4 or the other leading candidate for
-that window before dispatching, and no answer parks the dispatch. A dispatch of the window's leading
-rung other than `mistral-large-4` that fails after it starts parks the review rather than falling to `mistral-large-4` mid-review. When no provider answers with the first
-seat — credit exhaustion, HTTP 429 and timeouts count as unavailable; a registry listing does not —
-a fallback review states its basis in `fallbackReason`.
+reviewer seat has reviewed the exact text — `reviewer-pro` ranks `mistral-large-4` (ollama-cloud) first
+in both peak and off-peak (owner, 2026-12-25, after the blind A/B): at peak `mimo-v2.6-pro` (ollama-cloud,
+then its cline-pass serving) follows; off-peak the 1214 rungs follow (owner, 2026-12-22, retiring build
+`0813`). In an attended round over budget the parent asks the owner to choose mistral-large-4 or the
+other leading candidate for that window before dispatching, and no answer parks the dispatch. A rung
+that fails after it starts is disabled for that day and the next rung serves. When no provider answers
+with the first seat — credit exhaustion, HTTP 429 and timeouts count as unavailable; a registry listing
+does not — a fallback review states its basis in `fallbackReason`.
 
 The record is `documents/agents/protected-doc-reviews.json` — one entry per file with `path`, `sha256`
 (of the exact reviewed text: line endings normalised to LF, trailing whitespace trimmed, a leading BOM
