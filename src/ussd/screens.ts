@@ -219,6 +219,7 @@ export function screenForState(state: UssdState, context: UssdContext = {}): Uss
     case 'activities.date':
       return 'activities.date';
     case 'activities.event':
+    case 'activities.media':
       if (context.screenOrigin) return context.screenOrigin;
       return context.activitiesBack === 'activities.week' ? 'activities.week' : 'activities.today';
     case 'attendance.day':

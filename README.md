@@ -237,28 +237,29 @@ explicit IANA `timezone` to decide what "today" means for that series. Clients c
 
 ## Configuration
 
-| Variable                        | Default       | Notes                                                                                                             |
-| ------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `NODE_ENV`                      | `development` | `production` requires `API_BEARER_TOKEN`, `DATABASE_URL`, `RESEND_API_KEY` and `MAGIC_LINK_FROM`.                 |
-| `PORT`                          | `3000`        | Local listener only; Vercel manages the port.                                                                     |
-| `DATABASE_URL`                  | —             | Unset → in-process PGlite with automatic migrations (ephemeral).                                                  |
-| `API_BEARER_TOKEN`              | —             | Server-side bearer; required in production. Never sent to a browser.                                              |
-| `AUTH_MAGIC_LINK_TTL_MINUTES`   | `15`          | Single-use link lifetime.                                                                                         |
-| `AUTH_SESSION_IDLE_MINUTES`     | `480`         | Session idle lifetime.                                                                                            |
-| `AUTH_SESSION_ABSOLUTE_MINUTES` | `720`         | Absolute session cap; must be at least the idle lifetime.                                                         |
-| `UI_BASE_URL`                   | local Pages   | Magic-link landing page; set to the deployed `/#/connect` URL.                                                    |
-| `RESEND_API_KEY`                | —             | Production mail delivery.                                                                                         |
-| `MAGIC_LINK_FROM`               | —             | Verified Resend sender address; also the verification email's sender.                                             |
-| `OTP_PEPPER`                    | dev default   | HMAC pepper for verification codes; required in production.                                                       |
-| `DEFAULT_COUNTRY_CODE`          | `233`         | Digits (1-3) prefixed to a bare stored number for delivery and masking.                                           |
-| `WHATSAPP_SEND_URL`             | —             | Provider-neutral WhatsApp adapter; unset in production → `503 delivery_unavailable`.                              |
-| `SMS_SEND_URL`                  | —             | Provider-neutral SMS adapter; unset in production → `503 delivery_unavailable`.                                   |
-| `MESSAGE_SEND_TOKEN`            | —             | Bearer for the WhatsApp/SMS adapters.                                                                             |
-| `REGISTRATION_PHONE_KEY`        | dev default   | AES-256-GCM key for a pending registration's number; required in production.                                      |
-| `VERIFICATION_LINK_BASE`        | local `/v`    | The public member acceptance page; the SMS appends `#t=<token>`; required in production.                          |
-| `PUBLIC_BASE_URL`               | local `:3000` | The public origin absolute flier links are minted from (`/fliers/{token}`, `/f/{token}`); required in production. |
-| `CORS_ALLOWED_ORIGINS`          | Pages + local | Comma-separated allowlist for `/auth/*` and `/gateway/v1/*`.                                                      |
-| `LOG_LEVEL`                     | `info`        | Pino level (`silent` in tests).                                                                                   |
+| Variable                        | Default           | Notes                                                                                                                           |
+| ------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `NODE_ENV`                      | `development`     | `production` requires `API_BEARER_TOKEN`, `DATABASE_URL`, `RESEND_API_KEY` and `MAGIC_LINK_FROM`.                               |
+| `PORT`                          | `3000`            | Local listener only; Vercel manages the port.                                                                                   |
+| `DATABASE_URL`                  | —                 | Unset → in-process PGlite with automatic migrations (ephemeral).                                                                |
+| `API_BEARER_TOKEN`              | —                 | Server-side bearer; required in production. Never sent to a browser.                                                            |
+| `AUTH_MAGIC_LINK_TTL_MINUTES`   | `15`              | Single-use link lifetime.                                                                                                       |
+| `AUTH_SESSION_IDLE_MINUTES`     | `480`             | Session idle lifetime.                                                                                                          |
+| `AUTH_SESSION_ABSOLUTE_MINUTES` | `720`             | Absolute session cap; must be at least the idle lifetime.                                                                       |
+| `UI_BASE_URL`                   | local Pages       | Magic-link landing page; set to the deployed `/#/connect` URL.                                                                  |
+| `RESEND_API_KEY`                | —                 | Production mail delivery.                                                                                                       |
+| `MAGIC_LINK_FROM`               | —                 | Verified Resend sender address; also the verification email's sender.                                                           |
+| `OTP_PEPPER`                    | dev default       | HMAC pepper for verification codes; required in production.                                                                     |
+| `DEFAULT_COUNTRY_CODE`          | `233`             | Digits (1-3) prefixed to a bare stored number for delivery and masking.                                                         |
+| `WHATSAPP_SEND_URL`             | —                 | Provider-neutral WhatsApp adapter; unset in production → `503 delivery_unavailable`.                                            |
+| `SMS_SEND_URL`                  | —                 | Provider-neutral SMS adapter; unset in production → `503 delivery_unavailable`.                                                 |
+| `MESSAGE_SEND_TOKEN`            | —                 | Bearer for the WhatsApp/SMS adapters.                                                                                           |
+| `REGISTRATION_PHONE_KEY`        | dev default       | AES-256-GCM key for a pending registration's number; required in production.                                                    |
+| `VERIFICATION_LINK_BASE`        | local `/v`        | The public member acceptance page; the SMS appends `#t=<token>`; required in production.                                        |
+| `PUBLIC_BASE_URL`               | local `:3000`     | The public origin absolute flier links are minted from (`/fliers/{token}`, `/f/{token}`); required in production.               |
+| `MEDIA_SHORT_BASE_URL`          | `PUBLIC_BASE_URL` | The shortened first-party media-link host (`/<10-char code>`, host ≤ 19 chars); required in production; route its DNS/TLS here. |
+| `CORS_ALLOWED_ORIGINS`          | Pages + local     | Comma-separated allowlist for `/auth/*` and `/gateway/v1/*`.                                                                    |
+| `LOG_LEVEL`                     | `info`            | Pino level (`silent` in tests).                                                                                                 |
 
 ## Scripts
 
@@ -372,8 +373,11 @@ Design rules:
 2. Add **Neon Postgres** through the Vercel Marketplace and connect it to the project, so
    `DATABASE_URL` is injected. Use the **pooled** connection string.
 3. Set `API_BEARER_TOKEN` (`openssl rand -base64 32`).
-4. Set `RESEND_API_KEY` and a verified `MAGIC_LINK_FROM`, plus `UI_BASE_URL` and
-   `CORS_ALLOWED_ORIGINS` for the Pages origin.
+4. Set `RESEND_API_KEY` and a verified `MAGIC_LINK_FROM`, plus `UI_BASE_URL`,
+   `CORS_ALLOWED_ORIGINS` for the Pages origin, `PUBLIC_BASE_URL`, and
+   `MEDIA_SHORT_BASE_URL` for the short media host (it defaults to `PUBLIC_BASE_URL`
+   locally/tests; production names it, caps its host at 19 characters and points its DNS/TLS at
+   the same deployment).
 5. Run `npm run db:migrate` once against the production database, from your machine or CI, with
    `DATABASE_URL` set. Migrations never run on request.
 6. Seed at least one officer with `npm run officers:add -- <email> <name> <actorId>`.

@@ -51,7 +51,7 @@ function triggerPayloads() {
       email: {
         subject: '{{mediaTitle}} is ready',
         body: emailDoc('{{mediaTitle}} is ready · {{mediaUrl}}'),
-        bodyText: 'Order of service is ready · /m/9c1e',
+        bodyText: 'Order of service is ready · bit.ly/9c1e4a7b2d',
         bodyTextGenerated: true,
       },
       sms: { bodyText: '{{mediaTitle}}: {{mediaUrl}}' },
@@ -184,7 +184,7 @@ function previewWithTriggers(): NotificationTemplatePreview {
       {
         kind: 'media_posted',
         channel: 'sms',
-        body: 'Order of service: /m/9c1e',
+        body: 'Order of service: bit.ly/9c1e4a7b2d',
         subject: null,
         screens: [],
         html: null,
@@ -423,7 +423,7 @@ describe('template editor triggers', () => {
     expect(
       await within(dialog).findByText(/media_post_v1 · Order of service · Bible study/),
     ).toBeVisible();
-    expect(within(dialog).getByText('Order of service: /m/9c1e')).toBeVisible();
+    expect(within(dialog).getByText('Order of service: bit.ly/9c1e4a7b2d')).toBeVisible();
     expect(within(dialog).getByText(/No file is attached on any channel/)).toBeVisible();
     await user.click(within(dialog).getByRole('button', { name: 'Close' }));
   });
@@ -526,7 +526,7 @@ describe('single-kind trigger preview', () => {
 
     await user.click(within(picker).getByRole('tab', { name: 'Media live' }));
     expect(await screen.findByText('media_post_v1 · Order of service · Bible study')).toBeVisible();
-    expect(screen.getByText('Order of service: /m/9c1e')).toBeVisible();
+    expect(screen.getByText('Order of service: bit.ly/9c1e4a7b2d')).toBeVisible();
     expect(screen.queryByText('Sunday Service is open')).toBeNull();
   });
 });

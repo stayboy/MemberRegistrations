@@ -87,7 +87,7 @@ import { memberRemindersRouter } from './routes/member-reminders.js';
 import { notificationTemplatesRouter } from './routes/notification-templates.js';
 import { occurrenceMediaRouter } from './routes/occurrence-media.js';
 import { memberOccurrenceMediaRouter } from './routes/member-occurrence-media.js';
-import { publicMediaRouter } from './routes/public-media.js';
+import { publicMediaRouter, publicShortMediaRouter } from './routes/public-media.js';
 import { OccurrenceOpenRepository } from './repos/occurrence-openings.js';
 import { OccurrenceSubActivityRepository } from './repos/occurrence-sub-activities.js';
 import { OccurrenceMediaRepository } from './repos/occurrence-media.js';
@@ -163,6 +163,11 @@ export interface AppOptions {
    * reads `PUBLIC_BASE_URL`; development and tests default to the local API.
    */
   publicBaseUrl?: string;
+  /**
+   * The shortened first-party media-link origin (Q17/Q20); defaults to
+   * `publicBaseUrl` in development and tests and is required in production.
+   */
+  mediaShortBaseUrl?: string;
 }
 
 /**
@@ -196,6 +201,13 @@ export function createApp(options: AppOptions): Express {
   // poster links from, so no message body carries a relative path.
   const publicBaseUrl = publicOrigin(
     options.publicBaseUrl ?? process.env.PUBLIC_BASE_URL ?? DEFAULT_PUBLIC_BASE_URL,
+  );
+  const mediaShortBaseUrl = publicOrigin(
+    options.mediaShortBaseUrl ??
+      process.env.MEDIA_SHORT_BASE_URL ??
+      options.publicBaseUrl ??
+      process.env.PUBLIC_BASE_URL ??
+      DEFAULT_PUBLIC_BASE_URL,
   );
 
   const ussdPhonePepper =
@@ -282,13 +294,18 @@ export function createApp(options: AppOptions): Express {
     flierStore,
     triggerMinutes,
     publicBaseUrl,
+    mediaShortBaseUrl,
   );
   // The events repository publishes through the plan opening (FR-98), so it is
   // built after the plan repository it delegates the opening to. The series
   // unarchive path takes the same seam.
   const events = new EventRepository(options.db, notificationPlans);
   const series = new SeriesRepository(options.db, notificationPlans);
-  const notificationTemplates = new NotificationTemplateRepository(options.db, publicBaseUrl);
+  const notificationTemplates = new NotificationTemplateRepository(
+    options.db,
+    publicBaseUrl,
+    mediaShortBaseUrl,
+  );
   const notificationInstances = new NotificationInstanceRepository(options.db, {
     queue: options.notificationQueue,
     triggerMinutes,
@@ -297,6 +314,7 @@ export function createApp(options: AppOptions): Express {
     options.db,
     options.notificationQueue,
     publicBaseUrl,
+    mediaShortBaseUrl,
   );
   const notificationSuppressions = new EventNotificationSuppressionRepository(options.db);
   const notificationChange = new NotificationChangeRepository(options.db, {
@@ -316,6 +334,7 @@ export function createApp(options: AppOptions): Express {
     options.db,
     assetStore,
     options.notificationQueue,
+    { mediaShortBaseUrl },
   );
 
   const authConfig: AuthConfig = { ...DEFAULT_AUTH_CONFIG, ...options.authConfig };
@@ -386,6 +405,7 @@ export function createApp(options: AppOptions): Express {
     phoneCipher,
     verification,
     preferences: notificationPreferences,
+    occurrenceMedia,
   });
 
   app.disable('x-powered-by');
@@ -580,8 +600,10 @@ export function createApp(options: AppOptions): Express {
   // N-9's short SMS form: the same public poster, addressed by a 16-hex prefix.
   app.use('/f', publicShortFliersRouter(notificationPlans));
   // The occurrence-media capability route (Q17): outside /v1, token-only, no
-  // member data; PDFs stream with attachment/nosniff/no-store, links 302.
+  // member data; PDFs stream with attachment/nosniff/no-store, links 302. Both
+  // routes share one live resolver and one per-IP fixed-window limiter.
   app.use('/m', publicMediaRouter(occurrenceMedia));
+  app.use(publicShortMediaRouter(occurrenceMedia, mediaShortBaseUrl));
 
   // Browser routes: CORS first, so OPTIONS never reaches a session check.
   app.use('/auth', corsMiddleware(corsOrigins), authRouter(auth, mailer, logger));
@@ -593,5 +615,6 @@ export function createApp(options: AppOptions): Express {
 
   app.locals.logger = logger;
   app.locals.ussd = ussd;
+  app.locals.mediaShortBaseUrl = mediaShortBaseUrl;
   return app;
 }

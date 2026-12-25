@@ -27,6 +27,7 @@ import type { OfferingRepository } from '../repos/offerings.js';
 import type { PaymentGroupRepository } from '../repos/payment-groups.js';
 import type { PledgeRepository } from '../repos/pledges.js';
 import type { NotificationPreferenceRepository } from '../repos/notification-preferences.js';
+import type { OccurrenceMediaRepository } from '../repos/occurrence-media.js';
 import { eventPeriodId } from '../repos/notification-recipients.js';
 import { listUpcomingSends } from '../repos/member-upcoming.js';
 import { listBlockedScreenKeys } from '../repos/ussd-feature-blocks.js';
@@ -50,6 +51,7 @@ import type {
   UssdEvent,
   UssdHeadcount,
   UssdHeadcountMode,
+  UssdOccurrenceMedia,
   UssdMemberContext,
   UssdOffering,
   UssdPledge,
@@ -79,6 +81,8 @@ export interface UssdServiceDeps {
   verification: VerificationService;
   /** N-11: the same preference writes the member routes call (FR-44, FR-50). */
   preferences: NotificationPreferenceRepository;
+  /** Q19/Q20: the member-scoped media read the occurrence detail uses. */
+  occurrenceMedia: OccurrenceMediaRepository;
 }
 
 type CurrentEventRow = {
@@ -160,6 +164,7 @@ async function memberIdOf(db: Db, memberNo: string | null): Promise<string | nul
 
 interface ActivityRow extends Row {
   id: string;
+  occurrence_id: string;
   name: string;
   event_no: string | null;
   session_date: string | Date;
@@ -221,6 +226,7 @@ async function activitiesBetween(
   const memberCodes = new Set((member?.ministryCodes ?? []).map((code) => code.toLowerCase()));
   const rows = await db.query<ActivityRow>(
     `select e.id, e.name, e.event_no,
+            o.id as occurrence_id,
             o.date as session_date,
             coalesce(o.start_time, e.start_time, '') as session_start,
             e.tracks_members, e.event_type, e.occurrence_source, e.member_date_field,
@@ -295,6 +301,7 @@ async function activitiesBetween(
 
   const items: UssdActivity[] = visible.map(({ row }) => ({
     id: row.id,
+    occurrenceId: row.occurrence_id,
     name: row.name,
     sessionDate: dateOf(row.session_date)!,
     tracksMembers: row.tracks_members,
@@ -594,6 +601,21 @@ export function createUssdServices(deps: UssdServiceDeps): UssdServices {
 
     async activitiesWeek(date: string, viewer: UssdActivityViewer): Promise<UssdActivity[]> {
       return activitiesBetween(deps.db, deps.headcounts, viewer, date, addDays(date, 6));
+    },
+
+    async occurrenceMedia(memberNo: string, occurrenceId: string): Promise<UssdOccurrenceMedia[]> {
+      try {
+        const page = await deps.occurrenceMedia.memberMedia(memberNo, occurrenceId);
+        return page.items.map((item) => ({
+          id: item.id,
+          title: item.title,
+          kind: item.kind,
+          shortPath: item.shortUrl.replace(/^https?:\/\//, ''),
+        }));
+      } catch {
+        // Hidden, cancelled, archived or member-date occurrences expose no media.
+        return [];
+      }
     },
 
     async attendance(memberNo: string, from: string, to: string): Promise<UssdAttendance> {

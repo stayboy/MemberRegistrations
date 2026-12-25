@@ -169,9 +169,9 @@ function media(overrides: Partial<OccurrenceMediaItem> = {}): OccurrenceMediaIte
     status: 'published',
     visibleUntil: null,
     token: 'a'.repeat(32),
-    shortToken: 'abcdef0123456789',
+    shortToken: 'abcdef0123',
     url: `/m/${'a'.repeat(32)}`,
-    shortUrl: '/m/abcdef0123456789',
+    shortUrl: 'https://bit.ly/abcdef0123',
     revision: 2,
     content: {
       linkUrl: 'https://live.example/evening',

@@ -102,6 +102,9 @@ services:
       # The public origin absolute flier links are minted from (N-9): an email
       # or SMS a member receives carries a full URL, served by this stack on 8080.
       PUBLIC_BASE_URL: http://localhost:8080
+      # The shortened first-party media-link host (Q17/Q20): USSD shows
+      # host/path without the scheme; the API serves `/<code>` on its root.
+      MEDIA_SHORT_BASE_URL: http://localhost:3000
       # The local stack polls continuously (N-8, FR-42): a containerised Postgres
       # has no hourly meter, so cadence buys nothing here. Hosted sets 15.
       NOTIFICATION_TRIGGER_MINUTES: 0
@@ -133,6 +136,8 @@ services:
       # Continuous locally, with no in-code default; the config schema refuses
       # to boot without it (N-8).
       NOTIFICATION_TRIGGER_MINUTES: 0
+      # Trigger notices render the shortened first-party media link from this host.
+      MEDIA_SHORT_BASE_URL: http://localhost:3000
       FLIER_STORE: s3
       S3_ENDPOINT: http://minio:9000
       S3_BUCKET: fliers

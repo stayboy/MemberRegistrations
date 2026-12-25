@@ -201,10 +201,14 @@ export const occurrenceMediaItemSchema = z
     description: z.string().nullable(),
     status: occurrenceMediaStatusSchema,
     visibleUntil: z.string().nullable(),
-    token: z.string(),
-    shortToken: z.string(),
-    url: z.string(),
-    shortUrl: z.string(),
+    token: z.string().describe('The stable 64-hex capability token.'),
+    shortToken: z
+      .string()
+      .describe('The 10-character Crockford base32 code derived from the token prefix (50 bits).'),
+    url: z.string().describe('The full capability path `/m/{token}`.'),
+    shortUrl: z
+      .string()
+      .describe('The absolute shortened first-party link `https://<short-host>/<shortToken>`.'),
     revision: z.number().int().positive(),
     content: occurrenceMediaContentSchema,
     postedAt: z.string().nullable(),
@@ -355,8 +359,13 @@ export const memberOccurrenceMediaItemSchema = z
     description: z.string().nullable(),
     subActivityId: z.string().nullable(),
     subActivityName: z.string().nullable(),
-    url: z.string(),
-    shortUrl: z.string(),
+    url: z.string().describe('The full capability path `/m/{token}`.'),
+    shortUrl: z
+      .string()
+      .describe('The absolute shortened first-party link `https://<short-host>/<10-char code>`.'),
+    shortToken: z
+      .string()
+      .describe('The 10-character Crockford base32 code for the shortened first-party link.'),
     postedAt: z.string(),
     visibleUntil: z.string().nullable(),
   })

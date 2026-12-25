@@ -10,14 +10,17 @@ import type { Db, DbClient, Row as DbRow } from '../db/sql.js';
 import type { Queue } from '../queue/port.js';
 import type { AssetStore } from '../storage/asset-store.js';
 import {
+  decodeMediaShortCode,
   isValidHttpsLink,
   isPdfBytes,
   MEDIA_PDF_MAX_BYTES,
+  mediaShortAbsoluteUrl,
+  mediaShortCode,
+  mediaTokenPrefix,
   mediaUrlPath,
-  shortMediaToken,
-  shortMediaUrlPath,
   type OccurrenceMediaKind,
 } from '../domain/occurrence-media.js';
+import { DEFAULT_PUBLIC_BASE_URL } from '../config/env.js';
 import type {
   MemberOccurrenceMedia,
   OccurrenceMediaCreateInput,
@@ -117,8 +120,8 @@ function iso(value: Date | string | null | undefined): string | null {
   return value instanceof Date ? value.toISOString() : new Date(value).toISOString();
 }
 
-function toItem(row: ItemRow): OccurrenceMediaItem {
-  const short = shortMediaToken(row.token);
+function toItem(row: ItemRow, mediaShortBaseUrl: string): OccurrenceMediaItem {
+  const short = mediaShortCode(row.token);
   return {
     id: row.id,
     occurrenceId: row.occurrence_id,
@@ -132,7 +135,7 @@ function toItem(row: ItemRow): OccurrenceMediaItem {
     token: row.token,
     shortToken: short,
     url: mediaUrlPath(row.token),
-    shortUrl: shortMediaUrlPath(row.token),
+    shortUrl: mediaShortAbsoluteUrl(mediaShortBaseUrl, short),
     revision: Number(row.revision),
     content: {
       linkUrl: row.link_url,
@@ -176,6 +179,10 @@ async function loadRevision(client: DbClient, revisionId: string): Promise<Revis
 function newToken(): string {
   return randomBytes(32).toString('hex');
 }
+
+/** One per-client-IP fixed window for the public media routes: 60/min/IP. */
+export const PUBLIC_MEDIA_RATE_LIMIT = 60;
+export const PUBLIC_MEDIA_RATE_WINDOW_MINUTES = 1;
 
 function storeTokenForRevision(token: string, revision: number): string {
   return revision === 1 ? token : `${token}-r${revision}`;
@@ -224,11 +231,56 @@ function pdfSupported(contentType: string | undefined, bytes: Uint8Array): void 
 }
 
 export class OccurrenceMediaRepository {
+  private readonly mediaShortBaseUrl: string;
+  private readonly tokenFactory: () => string;
+
   constructor(
     private readonly db: Db,
     private readonly assetStore: AssetStore,
     private readonly queue?: Queue,
-  ) {}
+    options: { mediaShortBaseUrl?: string; tokenFactory?: () => string } = {},
+  ) {
+    this.mediaShortBaseUrl = options.mediaShortBaseUrl ?? DEFAULT_PUBLIC_BASE_URL;
+    this.tokenFactory = options.tokenFactory ?? newToken;
+  }
+
+  /** Mint a token whose 12-hex prefix is not already used (no alias table). */
+  private async mintToken(client: DbClient): Promise<string> {
+    for (let attempt = 0; attempt < 1000; attempt += 1) {
+      const token = this.tokenFactory();
+      if (!/^[a-f0-9]{64}$/.test(token)) {
+        throw new Error('The occurrence-media token factory must return 64 lowercase hex chars');
+      }
+      const [existing] = await client.query<{ id: string }>(
+        `select id from occurrence_media_items where token like $1 limit 1`,
+        [`${mediaTokenPrefix(token)}%`],
+      );
+      if (!existing) return token;
+    }
+    throw new Error('Could not mint a unique occurrence-media token prefix');
+  }
+
+  /** Fixed-window public media limiter; false means the caller is over the limit. */
+  async consumePublicRateLimit(ip: string): Promise<boolean> {
+    const [row] = await this.db.query<{ count: number }>(
+      `insert into auth_rate_limits (key, window_start, count)
+       values ($1, now(), 1)
+       on conflict (key) do update
+          set count = case
+                when auth_rate_limits.window_start < now() - make_interval(mins => $2::int)
+                  then 1
+                else auth_rate_limits.count + 1
+              end,
+              window_start = case
+                when auth_rate_limits.window_start < now() - make_interval(mins => $2::int)
+                  then now()
+                else auth_rate_limits.window_start
+              end
+       returning count`,
+      [`m:${ip}`, PUBLIC_MEDIA_RATE_WINDOW_MINUTES],
+    );
+    return (row?.count ?? 0) <= PUBLIC_MEDIA_RATE_LIMIT;
+  }
 
   async list(eventId: string, occurrenceId: string): Promise<OccurrenceMediaItem[]> {
     await loadOccurrenceContext(this.db, eventId, occurrenceId);
@@ -238,7 +290,7 @@ export class OccurrenceMediaRepository {
         order by i.created_at, i.id`,
       [occurrenceId],
     );
-    return rows.map(toItem);
+    return rows.map((row) => toItem(row, this.mediaShortBaseUrl));
   }
 
   /** Create a draft link or PDF; Copy to future occurrences adds separate drafts. */
@@ -266,7 +318,7 @@ export class OccurrenceMediaRepository {
     }
     const copy = input.copyToFutureOccurrences === true || input.copyToFutureOccurrences === 'true';
 
-    const token = newToken();
+    const token = await this.mintToken(this.db);
     let storage: string | null = null;
     let storageKey: string | null = null;
     let bytes: Uint8Array | null = null;
@@ -334,7 +386,7 @@ export class OccurrenceMediaRepository {
         ? await this.copyToFuture(tx, item!.id, occurrenceId, context, actor, now)
         : [];
       const loaded = await loadItem(tx, occurrenceId, item!.id);
-      return { item: toItem(loaded), copiedToOccurrenceIds: copied };
+      return { item: toItem(loaded, this.mediaShortBaseUrl), copiedToOccurrenceIds: copied };
     });
     return { ...result, notice: null };
   }
@@ -385,7 +437,7 @@ export class OccurrenceMediaRepository {
           ? await this.copyToFuture(tx, itemId, occurrenceId, context, actor, now)
           : [];
       return {
-        item: toItem(await loadItem(tx, occurrenceId, itemId)),
+        item: toItem(await loadItem(tx, occurrenceId, itemId), this.mediaShortBaseUrl),
         copiedToOccurrenceIds: copied,
       };
     });
@@ -479,7 +531,10 @@ export class OccurrenceMediaRepository {
           where id = $1`,
         [itemId, input.kind, title, description, actor, now],
       );
-      return { item: toItem(await loadItem(tx, occurrenceId, itemId)), copiedToOccurrenceIds: [] };
+      return {
+        item: toItem(await loadItem(tx, occurrenceId, itemId), this.mediaShortBaseUrl),
+        copiedToOccurrenceIds: [],
+      };
     });
     return { ...result, notice: null };
   }
@@ -509,7 +564,7 @@ export class OccurrenceMediaRepository {
       const existing = await loadItem(tx, occurrenceId, itemId);
       if (existing.status === 'published') {
         return {
-          item: toItem(existing),
+          item: toItem(existing, this.mediaShortBaseUrl),
           copiedToOccurrenceIds: [] as string[],
           notice: {
             kind: 'media_posted' as const,
@@ -560,7 +615,7 @@ export class OccurrenceMediaRepository {
           ? await this.copyToFuture(tx, itemId, occurrenceId, context, actor, now)
           : [];
       return {
-        item: toItem(await loadItem(tx, occurrenceId, itemId)),
+        item: toItem(await loadItem(tx, occurrenceId, itemId), this.mediaShortBaseUrl),
         copiedToOccurrenceIds: copied,
         notice: fired.notice,
         instanceId: fired.instanceId,
@@ -591,7 +646,10 @@ export class OccurrenceMediaRepository {
       assertAuthorableOccurrence(context);
       const existing = await loadItem(tx, occurrenceId, itemId);
       if (existing.status === 'withdrawn') {
-        return { item: toItem(existing), copiedToOccurrenceIds: [] as string[] };
+        return {
+          item: toItem(existing, this.mediaShortBaseUrl),
+          copiedToOccurrenceIds: [] as string[],
+        };
       }
       if (existing.status === 'draft') {
         throw new ConflictError('Only a posted media item can be withdrawn', 'media_not_published');
@@ -604,7 +662,7 @@ export class OccurrenceMediaRepository {
         [itemId, now, actor, input.reason?.trim() || null],
       );
       return {
-        item: toItem(await loadItem(tx, occurrenceId, itemId)),
+        item: toItem(await loadItem(tx, occurrenceId, itemId), this.mediaShortBaseUrl),
         copiedToOccurrenceIds: [] as string[],
       };
     });
@@ -641,7 +699,7 @@ export class OccurrenceMediaRepository {
         [target.id, sourceItemId],
       );
       if (already) continue;
-      const token = newToken();
+      const token = await this.mintToken(tx);
       let storage: string | null = null;
       let storageKey: string | null = null;
       let bytes: Uint8Array | null = null;
@@ -714,37 +772,15 @@ export class OccurrenceMediaRepository {
 
   // -- public capability resolution --------------------------------------------
 
-  /**
-   * Resolve `/m/{token}` live. A withdrawn or expired item is 410, a cancelled
-   * occurrence/archived event or an unknown/draft token is 404. A PDF returns
-   * its bytes; a link returns the stored HTTPS target for a 302 redirect.
-   */
-  async resolvePublic(
-    tokenOrPrefix: string,
-    now: Date = new Date(),
+  private async resolveRow(
+    row: ItemRow,
+    now: Date,
   ): Promise<
     | { status: 'not_found' }
     | { status: 'gone' }
     | { status: 'pdf'; bytes: Uint8Array; contentType: 'application/pdf' }
     | { status: 'redirect'; target: string }
   > {
-    const rows =
-      tokenOrPrefix.length === 64
-        ? await this.db.query<{ id: string; token: string }>(
-            `select id, token from occurrence_media_items where token = $1`,
-            [tokenOrPrefix],
-          )
-        : await this.db.query<{ id: string; token: string }>(
-            `select id, token from occurrence_media_items
-              where token like $1 || '%'
-              order by token
-              limit 2`,
-            [tokenOrPrefix],
-          );
-    if (rows.length !== 1) return { status: 'not_found' };
-    const [row] = await this.db.query<ItemRow>(`${ITEM_SELECT} where i.id = $1`, [rows[0]!.id]);
-    if (!row) return { status: 'not_found' };
-
     const [occ] = await this.db.query<{
       event_status: string;
       occurrence_status: string;
@@ -788,6 +824,70 @@ export class OccurrenceMediaRepository {
     });
     if (!bytes) return { status: 'not_found' };
     return { status: 'pdf', bytes, contentType: 'application/pdf' };
+  }
+
+  /**
+   * Resolve `/m/{token}` live. A withdrawn or expired item is 410, a cancelled
+   * occurrence/archived event or an unknown/draft token is 404. A PDF returns
+   * its bytes; a link returns the stored HTTPS target for a 302 redirect.
+   */
+  async resolvePublic(
+    tokenOrPrefix: string,
+    now: Date = new Date(),
+  ): Promise<
+    | { status: 'not_found' }
+    | { status: 'gone' }
+    | { status: 'pdf'; bytes: Uint8Array; contentType: 'application/pdf' }
+    | { status: 'redirect'; target: string }
+  > {
+    const rows =
+      tokenOrPrefix.length === 64
+        ? await this.db.query<{ id: string; token: string }>(
+            `select id, token from occurrence_media_items where token = $1`,
+            [tokenOrPrefix],
+          )
+        : await this.db.query<{ id: string; token: string }>(
+            `select id, token from occurrence_media_items
+              where token like $1 || '%'
+              order by token
+              limit 2`,
+            [tokenOrPrefix],
+          );
+    if (rows.length !== 1) return { status: 'not_found' };
+    const [row] = await this.db.query<ItemRow>(`${ITEM_SELECT} where i.id = $1`, [rows[0]!.id]);
+    if (!row) return { status: 'not_found' };
+    return this.resolveRow(row, now);
+  }
+
+  /**
+   * Resolve the shortened first-party link on the configured short host:
+   * decode the 10-character Crockford code to its 50-bit value, look up the
+   * 12-hex token prefix (max two rows), verify the one row's full re-encoded
+   * code matches, then run the same live resolver as `/m/{token}`.
+   */
+  async resolvePublicByCode(
+    codeInput: string,
+    now: Date = new Date(),
+  ): Promise<
+    | { status: 'not_found' }
+    | { status: 'gone' }
+    | { status: 'pdf'; bytes: Uint8Array; contentType: 'application/pdf' }
+    | { status: 'redirect'; target: string }
+  > {
+    const decoded = decodeMediaShortCode(codeInput);
+    if (!decoded) return { status: 'not_found' };
+    const rows = await this.db.query<{ id: string; token: string }>(
+      `select id, token from occurrence_media_items
+        where token like $1
+        order by token
+        limit 2`,
+      [`${decoded.prefix}%`],
+    );
+    if (rows.length !== 1) return { status: 'not_found' };
+    if (mediaShortCode(rows[0]!.token) !== decoded.canonical) return { status: 'not_found' };
+    const [row] = await this.db.query<ItemRow>(`${ITEM_SELECT} where i.id = $1`, [rows[0]!.id]);
+    if (!row) return { status: 'not_found' };
+    return this.resolveRow(row, now);
   }
 
   /** Member-scoped listing: audience at the occurrence date, A-4 direct guardian, hidden 404. */
@@ -864,18 +964,22 @@ export class OccurrenceMediaRepository {
       eventId: occ.event_id,
       eventName: occ.event_name,
       occurrenceDate: occ.occurrence_date,
-      items: rows.map((row) => ({
-        id: row.id,
-        kind: row.kind,
-        title: row.title,
-        description: row.description,
-        subActivityId: row.sub_activity_id,
-        subActivityName: row.sub_activity_name,
-        url: mediaUrlPath(row.token),
-        shortUrl: shortMediaUrlPath(row.token),
-        postedAt: iso(row.posted_at)!,
-        visibleUntil: iso(row.visible_until),
-      })),
+      items: rows.map((row) => {
+        const short = mediaShortCode(row.token);
+        return {
+          id: row.id,
+          kind: row.kind,
+          title: row.title,
+          description: row.description,
+          subActivityId: row.sub_activity_id,
+          subActivityName: row.sub_activity_name,
+          url: mediaUrlPath(row.token),
+          shortUrl: mediaShortAbsoluteUrl(this.mediaShortBaseUrl, short),
+          shortToken: short,
+          postedAt: iso(row.posted_at)!,
+          visibleUntil: iso(row.visible_until),
+        };
+      }),
     };
   }
 }

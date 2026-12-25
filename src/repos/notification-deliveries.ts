@@ -30,7 +30,11 @@ import {
   wholeDaysBetween,
   type NotificationValues,
 } from '../domain/notifications/variables.js';
-import { shortMediaToken } from '../domain/occurrence-media.js';
+import {
+  mediaShortAbsoluteUrl,
+  mediaShortCode,
+  mediaShortDisplayUrl,
+} from '../domain/occurrence-media.js';
 import {
   admitInstanceMetering,
   syncInstanceMetering,
@@ -321,8 +325,10 @@ interface BodyContext {
   triggerKind: SkipKind | null;
   subActivityName: string | null;
   mediaTitle: string | null;
-  mediaUrlFull: string | null;
-  mediaUrlShort: string | null;
+  /** The canonical shortened link, absolute `https://<short-host>/<code>`. */
+  mediaUrlAbsolute: string | null;
+  /** The handset form `<short-host>/<code>` with no scheme (USSD/inbox). */
+  mediaUrlDisplay: string | null;
 }
 
 interface TriggerSourceRow extends Row {
@@ -332,21 +338,21 @@ interface TriggerSourceRow extends Row {
 
 function triggerValues(
   source: TriggerSourceRow | null,
-  publicBaseUrl: string,
+  mediaShortBaseUrl: string,
 ): {
   triggerKind: string | null;
   subActivityName: string | null;
   mediaTitle: string | null;
-  mediaUrlFull: string | null;
-  mediaUrlShort: string | null;
+  mediaUrlAbsolute: string | null;
+  mediaUrlDisplay: string | null;
 } {
   if (!source) {
     return {
       triggerKind: null,
       subActivityName: null,
       mediaTitle: null,
-      mediaUrlFull: null,
-      mediaUrlShort: null,
+      mediaUrlAbsolute: null,
+      mediaUrlDisplay: null,
     };
   }
   const payload =
@@ -357,13 +363,13 @@ function triggerValues(
     typeof payload.subActivityName === 'string' ? payload.subActivityName : null;
   const mediaTitle = typeof payload.mediaTitle === 'string' ? payload.mediaTitle : null;
   const token = typeof payload.mediaToken === 'string' ? payload.mediaToken : null;
-  const base = publicBaseUrl.replace(/\/+$/, '');
+  const code = token ? mediaShortCode(token) : null;
   return {
     triggerKind: source.kind,
     subActivityName,
     mediaTitle,
-    mediaUrlFull: token ? `${base}/m/${token}` : null,
-    mediaUrlShort: token ? `${base}/m/${shortMediaToken(token)}` : null,
+    mediaUrlAbsolute: code ? mediaShortAbsoluteUrl(mediaShortBaseUrl, code) : null,
+    mediaUrlDisplay: code ? mediaShortDisplayUrl(mediaShortBaseUrl, code) : null,
   };
 }
 
@@ -372,6 +378,7 @@ async function bodyContext(
   instance: InstanceRow,
   _now: Date,
   publicBaseUrl: string,
+  mediaShortBaseUrl: string = publicBaseUrl,
 ): Promise<BodyContext> {
   const frozen = await frozenRevision(client, instance.plan_id, instance.revision);
   // FR-22: the instance froze its resolved design row; a marker row has no
@@ -400,7 +407,7 @@ async function bodyContext(
         [instance.trigger_source_id],
       )
     : [];
-  const trigger = triggerValues(triggerSource ?? null, publicBaseUrl);
+  const trigger = triggerValues(triggerSource ?? null, mediaShortBaseUrl);
 
   if (instance.kind === 'change' && instance.change_notice_id) {
     const notice = await loadNotice(client, instance.change_notice_id);
@@ -425,8 +432,8 @@ async function bodyContext(
       triggerKind: null,
       subActivityName: null,
       mediaTitle: null,
-      mediaUrlFull: null,
-      mediaUrlShort: null,
+      mediaUrlAbsolute: null,
+      mediaUrlDisplay: null,
     };
   }
 
@@ -471,8 +478,8 @@ async function bodyContext(
     triggerKind: (trigger.triggerKind as SkipKind | null) ?? null,
     subActivityName: trigger.subActivityName,
     mediaTitle: trigger.mediaTitle,
-    mediaUrlFull: trigger.mediaUrlFull,
-    mediaUrlShort: trigger.mediaUrlShort,
+    mediaUrlAbsolute: trigger.mediaUrlAbsolute,
+    mediaUrlDisplay: trigger.mediaUrlDisplay,
   };
 }
 
@@ -563,12 +570,12 @@ function withLinks(
   values: NotificationValues,
   flier: FlierReference | null,
   context: BodyContext,
-  form: 'long' | 'short',
+  form: 'long' | 'short' | 'display',
 ): NotificationValues {
   return {
     ...values,
     flierUrl: flier ? (form === 'long' ? flier.url : flier.shortUrl) : null,
-    mediaUrl: form === 'long' ? context.mediaUrlFull : context.mediaUrlShort,
+    mediaUrl: form === 'display' ? context.mediaUrlDisplay : context.mediaUrlAbsolute,
   };
 }
 
@@ -586,7 +593,7 @@ function renderBody(
     instanceValues(memberRow, instance, context),
     context.flier,
     context,
-    'short',
+    'display',
   );
   const trigger = isTriggerKind(context.triggerKind);
   if (context.bodyDerived) {
@@ -614,6 +621,8 @@ interface FanOutDependencies {
   batchSize?: number;
   /** The public origin the absolute poster links are minted from (N-9). */
   publicBaseUrl?: string;
+  /** The shortened first-party media-link origin (Q17/Q20). */
+  mediaShortBaseUrl?: string;
 }
 
 /**
@@ -739,12 +748,9 @@ export async function fanOutInstance(
     members.map((entry) => entry.id),
     now,
   );
-  const context = await bodyContext(
-    db,
-    instance,
-    now,
-    dependencies.publicBaseUrl ?? DEFAULT_PUBLIC_BASE_URL,
-  );
+  const publicBaseUrl = dependencies.publicBaseUrl ?? DEFAULT_PUBLIC_BASE_URL;
+  const mediaShortBaseUrl = dependencies.mediaShortBaseUrl ?? publicBaseUrl;
+  const context = await bodyContext(db, instance, now, publicBaseUrl, mediaShortBaseUrl);
   // FR-22: the inbox row copies the instance's frozen design reference verbatim.
   const payload = payloadForChannel(context.content, context.slotId, instance.kind);
 
@@ -975,6 +981,7 @@ export async function deliverNotification(
   deliveryId: string,
   now: Date = new Date(),
   publicBaseUrl: string = DEFAULT_PUBLIC_BASE_URL,
+  mediaShortBaseUrl: string = publicBaseUrl,
 ): Promise<void> {
   const current = await loadDelivery(db, deliveryId);
   if (!current) return;
@@ -1091,7 +1098,7 @@ export async function deliverNotification(
   }
 
   const memberRow = await memberFor(db, current.member_id);
-  const context = await bodyContext(db, instance, now, publicBaseUrl);
+  const context = await bodyContext(db, instance, now, publicBaseUrl, mediaShortBaseUrl);
   const message = current.message_id
     ? (
         await db.query<{ body_text: string }>(
@@ -1942,6 +1949,8 @@ export class NotificationDeliveryRepository {
     private readonly queue?: Queue,
     /** The public origin absolute poster links are minted from (N-9). */
     private readonly publicBaseUrl: string = DEFAULT_PUBLIC_BASE_URL,
+    /** The shortened first-party media-link origin (Q17/Q20). */
+    private readonly mediaShortBaseUrl: string = DEFAULT_PUBLIC_BASE_URL,
   ) {}
 
   retry(id: string, actor: string, now: Date = new Date()): Promise<NotificationDelivery> {
@@ -1952,13 +1961,24 @@ export class NotificationDeliveryRepository {
     return fanOutInstance(
       this.db,
       instanceId,
-      { queue: this.queue, publicBaseUrl: this.publicBaseUrl },
+      {
+        queue: this.queue,
+        publicBaseUrl: this.publicBaseUrl,
+        mediaShortBaseUrl: this.mediaShortBaseUrl,
+      },
       now,
     );
   }
 
   deliver(senders: NotificationSenders, deliveryId: string, now: Date = new Date()): Promise<void> {
-    return deliverNotification(this.db, senders, deliveryId, now, this.publicBaseUrl);
+    return deliverNotification(
+      this.db,
+      senders,
+      deliveryId,
+      now,
+      this.publicBaseUrl,
+      this.mediaShortBaseUrl,
+    );
   }
 
   /** One replay (FR-52); the actor and original are recorded. */

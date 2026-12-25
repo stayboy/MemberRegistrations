@@ -21,6 +21,10 @@ import {
 import { deliverNotification, fanOutInstance } from '../../src/repos/notification-deliveries.js';
 import { failuresForDigest } from '../../src/repos/notification-digest.js';
 import { runNotificationTick } from '../../src/queue/handlers.js';
+import { mediaShortCode } from '../../src/domain/occurrence-media.js';
+
+const MEDIA_SHORT_BASE_URL = 'https://bit.ly';
+const SAMPLE_MEDIA_CODE = mediaShortCode('0123456789abcdef'.repeat(4));
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const today = new Date().toISOString().slice(0, 10);
@@ -119,13 +123,20 @@ async function deliverAll(instanceId: string, now: Date = new Date()) {
   );
   for (const row of rows) {
     if (row.status === 'pending') {
-      await deliverNotification(harness.db, senders, row.id, now, 'https://api.example.test');
+      await deliverNotification(
+        harness.db,
+        senders,
+        row.id,
+        now,
+        'https://api.example.test',
+        MEDIA_SHORT_BASE_URL,
+      );
     }
   }
 }
 
 beforeAll(async () => {
-  harness = await createTestApp();
+  harness = await createTestApp({ mediaShortBaseUrl: MEDIA_SHORT_BASE_URL });
   app = harness.app;
   await harness.db.query(
     `insert into notification_defaults (id, slots, church_name, updated_by, send_mode)
@@ -278,12 +289,16 @@ describe('template trigger content validation and preview', () => {
       (block) => block.kind === 'media_posted' && block.channel === 'sms',
     )!;
     expect(mediaSms.body).toContain('Sample media');
-    expect(mediaSms.body).toContain('/m/0123456789abcdef');
-    expect(mediaSms.body).not.toContain('/m/0123456789abcdef0123456789abcdef');
+    expect(mediaSms.body).toContain(`https://bit.ly/${SAMPLE_MEDIA_CODE}`);
     const mediaEmail = triggers.find(
       (block) => block.kind === 'media_posted' && block.channel === 'email',
     )!;
-    expect(mediaEmail.body).toContain('/m/0123456789abcdef0123456789abcdef');
+    expect(mediaEmail.body).toContain(`https://bit.ly/${SAMPLE_MEDIA_CODE}`);
+    const mediaUssd = triggers.find(
+      (block) => block.kind === 'media_posted' && block.channel === 'ussd',
+    )!;
+    expect(mediaUssd.body).toContain(`bit.ly/${SAMPLE_MEDIA_CODE}`);
+    expect(mediaUssd.body).not.toContain('https://');
   });
 });
 
@@ -343,7 +358,7 @@ describe('occurrence triggers and fan-out', () => {
     await fanOutInstance(
       harness.db,
       openedInstanceId,
-      { publicBaseUrl: 'https://api.example.test' },
+      { publicBaseUrl: 'https://api.example.test', mediaShortBaseUrl: MEDIA_SHORT_BASE_URL },
       new Date(`${today}T12:00:00.000Z`),
     );
     const deliveries = await harness.db.query<{
@@ -398,25 +413,29 @@ describe('occurrence triggers and fan-out', () => {
     await fanOutInstance(
       harness.db,
       instanceId,
-      { publicBaseUrl: 'https://api.example.test' },
+      { publicBaseUrl: 'https://api.example.test', mediaShortBaseUrl: MEDIA_SHORT_BASE_URL },
       new Date(`${today}T12:00:00.000Z`),
     );
     const messages = await harness.db.query<{ member_id: string; body_text: string }>(
       `select member_id, body_text from notification_messages where instance_id = $1`,
       [instanceId],
     );
+    const code = mediaShortCode(item.token);
+    expect(code).toBe(item.shortToken);
     const messageA = messages.find((row) => row.member_id === memberAId);
-    expect(messageA?.body_text).toContain('https://api.example.test/m/' + item.shortToken);
+    expect(messageA?.body_text).toContain(`bit.ly/${code}`);
+    expect(messageA?.body_text).not.toContain('https://');
     expect(messageA?.body_text).toContain('Sunday stream');
 
     await deliverAll(instanceId, new Date(`${today}T12:00:00.000Z`));
     const smsCall = callsFor('sms').find((call) => call.payload.text?.includes('Sunday stream'));
     expect(smsCall).toBeDefined();
-    expect(smsCall!.payload.text).toContain('https://api.example.test/m/' + item.shortToken);
+    expect(smsCall!.payload.text).toContain(`https://bit.ly/${code}`);
     const emailCall = callsFor('email').find((call) =>
       call.payload.text?.includes('Sunday stream'),
     );
-    expect(emailCall?.payload.text).toContain('https://api.example.test/m/' + item.token);
+    expect(emailCall?.payload.text).toContain(`https://bit.ly/${code}`);
+    expect(emailCall?.payload.text).not.toContain(`/m/${item.token}`);
     expect(emailCall?.payload.subject).toContain('Sunday stream');
     expect(emailCall?.payload.html).toContain('Sunday stream');
     const whatsappCall = callsFor('whatsapp').find((call) =>

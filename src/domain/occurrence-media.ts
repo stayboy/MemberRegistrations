@@ -1,12 +1,17 @@
 /**
  * Occurrence media validation and token helpers
- * (member-registrations-event-occurrence-media.md Q16–Q18).
+ * (member-registrations-event-occurrence-media.md Q16–Q18, Q20).
  *
- * Pure rules shared by the write routes and the public capability route:
+ * Pure rules shared by the write routes and the public capability routes:
  * HTTPS links only (never fetched by the server), PDFs sniffed by magic bytes
- * and capped at 10 MiB, and the first-party `/m/<token>` address forms. The
- * short form is the first sixteen hex characters of the full token; the full
- * form is the whole token, and both resolve through the same live token check.
+ * and capped at 10 MiB, and the first-party `/m/<token>` address plus the
+ * shortened first-party link `<short-host>/<10-char Crockford base32>`.
+ *
+ * The short code carries the first 50 bits of the stable 256-bit token: the
+ * top 48 bits are the token's first 12 hex characters, plus the top two bits
+ * of the 13th. Encoding is canonical lowercase Crockford base32 (0-9 and
+ * letters excluding I/L/O/U); input is case-insensitive with I/L -> 1, O -> 0
+ * and hyphens ignored, while B/8, S/5, Z/2 and G/6 stay distinct.
  */
 
 export const OCCURRENCE_MEDIA_KINDS = ['link', 'pdf'] as const;
@@ -23,9 +28,19 @@ export const MEDIA_DESCRIPTION_MAX = 280;
 export const MEDIA_LINK_MAX = 2048;
 export const MEDIA_PDF_MAX_BYTES = 10 * 1024 * 1024;
 
+/** The shortened code is 10 Crockford base32 characters = 50 bits. */
+export const MEDIA_SHORT_CODE_LENGTH = 10;
+/** The short host cap keeps the mock's two-item 10c screen inside 182 characters. */
+export const MEDIA_SHORT_HOST_MAX_LENGTH = 19;
+/** The token prefix looked up for a short code: the top 48 bits, 12 lowercase hex. */
+export const MEDIA_SHORT_PREFIX_LENGTH = 12;
+
+/** Canonical lowercase Crockford base32 alphabet (no I, L, O or U). */
+const CROCKFORD_ALPHABET = '0123456789abcdefghjkmnpqrstvwxyz';
+
 const PDF_MAGIC = [0x25, 0x50, 0x44, 0x46, 0x2d]; // %PDF-
 
-/** The token as `/m/<16-hex>` addresses it. */
+/** The token as the legacy `/m/<16-hex>` prefix addresses it. */
 export function shortMediaToken(token: string): string {
   return token.slice(0, 16);
 }
@@ -35,8 +50,112 @@ export function mediaUrlPath(token: string): string {
   return `/m/${token}`;
 }
 
-export function shortMediaUrlPath(token: string): string {
-  return `/m/${shortMediaToken(token)}`;
+/** The 12-hex prefix used for mint-time uniqueness and short-code lookup. */
+export function mediaTokenPrefix(token: string): string {
+  return token.slice(0, MEDIA_SHORT_PREFIX_LENGTH).toLowerCase();
+}
+
+function tokenBits(token: string): bigint {
+  const prefix = token.slice(0, 13).toLowerCase();
+  if (!/^[0-9a-f]{13}$/.test(prefix)) {
+    throw new Error('An occurrence-media token is at least 13 hex characters');
+  }
+  // 13 hex digits are 52 bits; dropping the lowest two leaves the first 50.
+  return BigInt(`0x${prefix}`) >> 2n;
+}
+
+/** Encode a 50-bit value as its canonical lowercase 10-character code. */
+export function encodeMediaShortBits(bits: bigint): string {
+  if (bits < 0n || bits >= 1n << 50n) {
+    throw new Error('A media short code is a 50-bit value');
+  }
+  let value = bits;
+  let out = '';
+  for (let index = 0; index < MEDIA_SHORT_CODE_LENGTH; index += 1) {
+    out = `${CROCKFORD_ALPHABET[Number(value & 31n)]}${out}`;
+    value >>= 5n;
+  }
+  return out;
+}
+
+/** Normalise user input to the canonical lowercase code, or null if invalid. */
+export function normalizeMediaShortCode(input: string): string | null {
+  const compact = input.replace(/-/g, '').toLowerCase();
+  if (compact.length !== MEDIA_SHORT_CODE_LENGTH) return null;
+  let canonical = '';
+  for (const character of compact) {
+    if (character === 'i' || character === 'l') canonical += '1';
+    else if (character === 'o') canonical += '0';
+    else if (CROCKFORD_ALPHABET.includes(character)) canonical += character;
+    else return null;
+  }
+  return canonical;
+}
+
+/** The stable short code derived from the token's first 50 bits. */
+export function mediaShortCode(token: string): string {
+  return encodeMediaShortBits(tokenBits(token));
+}
+
+export interface DecodedMediaShortCode {
+  /** The canonical lowercase code. */
+  canonical: string;
+  /** The 50-bit value. */
+  bits: bigint;
+  /** The 12-hex token prefix (the top 48 bits). */
+  prefix: string;
+}
+
+/** Decode any accepted short-code spelling to its value and token prefix. */
+export function decodeMediaShortCode(input: string): DecodedMediaShortCode | null {
+  const canonical = normalizeMediaShortCode(input);
+  if (!canonical) return null;
+  let bits = 0n;
+  for (const character of canonical) {
+    bits = (bits << 5n) | BigInt(CROCKFORD_ALPHABET.indexOf(character));
+  }
+  return {
+    canonical,
+    bits,
+    prefix: (bits >> 2n).toString(16).padStart(MEDIA_SHORT_PREFIX_LENGTH, '0'),
+  };
+}
+
+/** The configured short host, including any non-default port, lowercased. */
+export function mediaShortHost(baseUrl: string): string {
+  return new URL(baseUrl).host.toLowerCase();
+}
+
+/** The configured short hostname without a port, for host routing. */
+export function mediaShortHostname(baseUrl: string): string {
+  return new URL(baseUrl).hostname.toLowerCase();
+}
+
+/** The canonical shortened absolute URL: `https://<short-host>/<10-char code>`. */
+export function mediaShortAbsoluteUrl(baseUrl: string, code: string): string {
+  return `https://${mediaShortHost(baseUrl)}/${code}`;
+}
+
+/** The handset form: `<short-host>/<10-char code>` with no scheme. */
+export function mediaShortDisplayUrl(baseUrl: string, code: string): string {
+  return `${mediaShortHost(baseUrl)}/${code}`;
+}
+
+/** Whether a parsed short-link URL names an allowed origin and host length. */
+export function isValidMediaShortBaseUrl(value: string): boolean {
+  let parsed: URL;
+  try {
+    parsed = new URL(value);
+  } catch {
+    return false;
+  }
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
+  if (parsed.hostname.length === 0) return false;
+  if (parsed.username.length > 0 || parsed.password.length > 0) return false;
+  return (
+    parsed.hostname.length <= MEDIA_SHORT_HOST_MAX_LENGTH &&
+    parsed.host.length <= MEDIA_SHORT_HOST_MAX_LENGTH
+  );
 }
 
 /** The PDF magic-byte sniff: a valid PDF begins with `%PDF-`. */

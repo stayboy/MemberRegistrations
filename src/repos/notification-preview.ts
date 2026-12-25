@@ -39,6 +39,11 @@ import {
 import { audienceRegister, type RegisterMember } from './audience-members.js';
 import { audienceRules, eventAudiences } from './event-audiences.js';
 import { resolveRecipients } from './notification-recipients.js';
+import {
+  mediaShortAbsoluteUrl,
+  mediaShortCode,
+  mediaShortDisplayUrl,
+} from '../domain/occurrence-media.js';
 import type { DbClient } from '../db/sql.js';
 
 /**
@@ -335,32 +340,37 @@ export function buildPreviewBlocks(input: {
 
 /**
  * Trigger kinds rendered per channel with sample sub-activity/media values (Q14).
- * The media URL is the absolute first-party capability URL: full form on email,
- * short sixteen-hex form on SMS/USSD; WhatsApp carries the names only.
+ * The media URL follows the channel: absolute `https://<short-host>/<code>` in
+ * email and SMS, host and path without the scheme in the inbox/USSD body;
+ * WhatsApp carries the names only and refuses `mediaUrl`.
  */
 export function buildTriggerPreviewBlocks(input: {
   content: NotificationTemplateContent;
   values: NotificationValues;
   replyTo?: string | null;
   publicBaseUrl: string;
+  mediaShortBaseUrl?: string;
 }): NotificationTemplateTriggerPreviewBlock[] {
-  const base = input.publicBaseUrl.replace(/\/+$/, '');
-  const token = '0123456789abcdef'.repeat(4);
-  const short = token.slice(0, 16);
+  const shortBase = input.mediaShortBaseUrl ?? input.publicBaseUrl;
+  const sampleToken = '0123456789abcdef'.repeat(4);
+  const code = mediaShortCode(sampleToken);
+  const absoluteUrl = mediaShortAbsoluteUrl(shortBase, code);
+  const displayUrl = mediaShortDisplayUrl(shortBase, code);
   const replyTo = input.replyTo ?? null;
   const sample = {
     ...input.values,
     subActivityName: 'Sample sub-activity',
     mediaTitle: 'Sample media',
   };
-  const longValues: NotificationValues = {
+  const absoluteValues: NotificationValues = {
     ...sample,
-    mediaUrl: base ? `${base}/m/${token}` : `/m/${token}`,
+    mediaUrl: absoluteUrl,
   };
-  const shortValues: NotificationValues = {
+  const displayValues: NotificationValues = {
     ...sample,
-    mediaUrl: base ? `${base}/m/${short}` : `/m/${short}`,
+    mediaUrl: displayUrl,
   };
+  const longValues = absoluteValues;
   const blocks: NotificationTemplateTriggerPreviewBlock[] = [];
   for (const kind of NOTIFICATION_TRIGGER_KINDS) {
     const payload = input.content.kinds[kind];
@@ -393,7 +403,7 @@ export function buildTriggerPreviewBlocks(input: {
       });
     }
     if (payload.sms) {
-      const rendered = renderSms(payload.sms.bodyText, shortValues, TRIGGER_SMS_VARIABLES);
+      const rendered = renderSms(payload.sms.bodyText, absoluteValues, TRIGGER_SMS_VARIABLES);
       blocks.push({
         kind,
         channel: 'sms',
@@ -407,8 +417,8 @@ export function buildTriggerPreviewBlocks(input: {
     const inbox = inboxSource(payload);
     if (inbox) {
       const rendered = inbox.derived
-        ? renderDerivedInbox(inbox.text, shortValues, DEFAULT_USSD_BUDGET, TRIGGER_SMS_VARIABLES)
-        : renderUssd(inbox.text, shortValues, DEFAULT_USSD_BUDGET, TRIGGER_USSD_VARIABLES);
+        ? renderDerivedInbox(inbox.text, displayValues, DEFAULT_USSD_BUDGET, TRIGGER_SMS_VARIABLES)
+        : renderUssd(inbox.text, displayValues, DEFAULT_USSD_BUDGET, TRIGGER_USSD_VARIABLES);
       blocks.push({
         kind,
         channel: 'ussd',
@@ -425,7 +435,7 @@ export function buildTriggerPreviewBlocks(input: {
           templateName: payload.whatsapp.templateName,
           parameterMap: payload.whatsapp.parameterMap,
         },
-        longValues,
+        absoluteValues,
         null,
         TRIGGER_WHATSAPP_VARIABLES,
       );

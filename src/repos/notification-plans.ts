@@ -112,6 +112,8 @@ export class NotificationPlanRepository {
     private readonly triggerMinutes: number = 0,
     /** The public origin absolute poster links are minted from (N-9). */
     private readonly publicBaseUrl: string = DEFAULT_PUBLIC_BASE_URL,
+    /** The shortened first-party media-link origin (Q17/Q20). */
+    private readonly mediaShortBaseUrl: string = this.publicBaseUrl,
   ) {}
 
   // -- the read ---------------------------------------------------------------
@@ -1939,6 +1941,7 @@ export class NotificationPlanRepository {
       values: baseValues,
       replyTo: frozenDefaults.emailReplyTo,
       publicBaseUrl: this.publicBaseUrl,
+      mediaShortBaseUrl: this.mediaShortBaseUrl,
     });
 
     return {

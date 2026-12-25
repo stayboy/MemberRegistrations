@@ -65,7 +65,7 @@ export const NOTIFICATION_TRIGGER_VARIABLES: readonly NotificationVariableInfo[]
   {
     name: 'mediaUrl',
     group: 'trigger-content',
-    description: "The item's short first-party link · /m/9c1e.",
+    description: "The item's shortened first-party link · bit.ly/9c1e4a7b2d.",
     scope: 'media_posted · email, SMS, inbox, USSD · refused on WhatsApp',
     requiresKind: null,
   },

@@ -323,8 +323,9 @@ describe('USSD attendance, codes and clocking', () => {
     const event = await frame(sessionId, phone, '1', 3, ip);
     expect(event.body.state).toBe('activities.event');
     expect(event.body.text).toContain('Sunday Celebration');
-    expect(event.body.text).toContain('1 Give');
-    expect(event.body.text).toContain('2 Attendance');
+    expect(event.body.text).toContain('1 Attendance summary');
+    expect(event.body.text).toContain('2 Give to an offering');
+    expect(event.body.text).not.toContain('3 Media');
 
     const back = await frame(sessionId, phone, '9', 4, ip);
     expect(back.body.state).toBe('activities');
@@ -335,7 +336,7 @@ describe('USSD attendance, codes and clocking', () => {
 
     const give = await frame(sessionId, phone, '1', 6, ip);
     expect(give.body.state).toBe('activities.event');
-    const amount = await frame(sessionId, phone, '1', 7, ip);
+    const amount = await frame(sessionId, phone, '2', 7, ip);
     expect(amount.body.state).toBe('offerings.amount');
     const select = await frame(sessionId, phone, '50', 8, ip);
     expect(select.body.state).toBe('offerings.select');
@@ -364,7 +365,7 @@ describe('USSD attendance, codes and clocking', () => {
 
     const event = await frame(sessionId, phone, '1', 5, ip);
     expect(event.body.state).toBe('activities.event');
-    const attendance = await frame(sessionId, phone, '2', 6, ip);
+    const attendance = await frame(sessionId, phone, '1', 6, ip);
     expect(attendance.body.state).toBe('attendance.event');
     expect(attendance.body.text).toContain('Past Gathering');
     expect(attendance.body.text).toContain('Present 0 Roster 1');
@@ -522,7 +523,7 @@ describe('USSD attendance, codes and clocking', () => {
     const list = await frame(sessionId, phone, ddmmyyyy(closedDate), 4, ip);
     expect(list.body.text).toContain('Closed Gathering');
     await frame(sessionId, phone, '1', 5, ip);
-    const attendance = await frame(sessionId, phone, '2', 6, ip);
+    const attendance = await frame(sessionId, phone, '1', 6, ip);
     expect(attendance.body.state).toBe('attendance.event');
     const prompt = await frame(sessionId, phone, '1', 7, ip);
     expect(prompt.body.state).toBe('attendance.code');
@@ -559,7 +560,7 @@ describe('USSD attendance, codes and clocking', () => {
     const list = await frame(sessionId, phone, ddmmyyyy(yesterday), 4, ip);
     expect(list.body.text).toContain('Past Gathering');
     await frame(sessionId, phone, '1', 5, ip);
-    const attendance = await frame(sessionId, phone, '2', 6, ip);
+    const attendance = await frame(sessionId, phone, '1', 6, ip);
     expect(attendance.body.state).toBe('attendance.event');
     const prompt = await frame(sessionId, phone, '1', 7, ip);
     expect(prompt.body.state).toBe('attendance.code');

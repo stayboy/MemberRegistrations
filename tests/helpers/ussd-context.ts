@@ -308,10 +308,18 @@ export function contextFor(state: (typeof STATES)[number]): UssdContext {
     weekPage: 0,
     activity: {
       id: 'e1',
-      name: 'Sunday Celebration Service',
-      sessionDate: '2026-12-12',
+      occurrenceId: 'o1',
+      name: 'Harvest Service',
+      sessionDate: '2026-11-09',
       tracksMembers: true,
+      venue: 'Main Auditorium',
+      startTime: '09:00',
     },
+    activityMedia: [
+      { id: 'm1', title: 'Order of service', kind: 'pdf', shortPath: 'bit.ly/9c1e4a7b2d' },
+      { id: 'm2', title: 'Watch the service live', kind: 'link', shortPath: 'bit.ly/4b7d2e9a0c' },
+    ],
+    mediaPage: 0,
     attendanceSession: {
       id: 'e1',
       name: 'Sunday Celebration Service',
@@ -494,7 +502,7 @@ export function sessionFor(budget: number): UssdSessionInfo {
     budget,
     pageSize:
       budget >= 182
-        ? { events: 3, offerings: 5, notifications: 3 }
-        : { events: 2, offerings: 3, notifications: 2 },
+        ? { events: 3, offerings: 5, notifications: 3, media: 2 }
+        : { events: 2, offerings: 3, notifications: 2, media: 1 },
   };
 }

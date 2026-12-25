@@ -65,6 +65,7 @@ async function main(): Promise<void> {
     senders,
     events,
     publicBaseUrl: env.PUBLIC_BASE_URL,
+    mediaShortBaseUrl: env.MEDIA_SHORT_BASE_URL,
   });
 
   await queue.start();

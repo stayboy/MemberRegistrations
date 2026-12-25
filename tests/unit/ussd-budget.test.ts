@@ -276,8 +276,8 @@ describe('the adapter budget and page size reach the machine', () => {
       maxMsgChars,
       pageSize:
         maxMsgChars >= 182
-          ? { events: 3, offerings: 5, notifications: 3 }
-          : { events: 2, offerings: 3, notifications: 2 },
+          ? { events: 3, offerings: 5, notifications: 3, media: 2 }
+          : { events: 2, offerings: 3, notifications: 2, media: 1 },
     };
   }
 

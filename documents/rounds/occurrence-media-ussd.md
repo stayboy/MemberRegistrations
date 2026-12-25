@@ -2,7 +2,7 @@
 
 |                        |                                                                                                                                       |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN — 13 round-3 mocks owner-signed + §10a ACCEPT; worker dispatching with wire + security/abuse gates named                         |
+| Status                 | OPEN — slice implemented, parent gates green, Tier 2 review pending; owner push/pr/merge words pending                                |
 | Tier                   | 2 — multi-file USSD behaviour + mocks/baselines + independent review                                                                  |
 | Mode                   | `attended` (mocks signed by owner; verbs wait for explicit words)                                                                     |
 | Base                   | `322972c` (merged `main` after PR #394)                                                                                               |
@@ -143,6 +143,15 @@ Mock coverage: claimed 3 · e2e-only 1 · deferred 0 · prose 2 (ussd set; `v2-e
 
 USSD handset states are mock-catalogue signed (no Playwright baseline for the handset mock set). Portal states 49/50/81/83 have signed mocks re-cut for the shortened link; their live-build baselines and UI copy/fixtures update in the worker build phase (round 3), so parity comparison follows that build. `80`/`82` images are byte-identical (hidden variables-pane copy updated only). USSD budgets: `10c` 155/182, `10d` 98/120, `51` 93/182, `51b` 75/120.
 
+Baseline parity (recaptured portal states, capture-verify pass):
+
+| State                         | mock.sha256                                                        | Capture                                                        | Capture hash                                                       | Verdict                           |
+| ----------------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------- | ------------------------------------------------------------------ | --------------------------------- |
+| 49-media-post                 | `c6e3297f49850ba759164466b2f229357083344e3cb051f8abdd433e89f5c698` | `ui/e2e/baseline/event-media-post-live.png`                    | `b3e73cd33fec18240ecddf6ef30db44a8bde67311d1fb6d89227ca1259a1d45b` | recaptured; capture-verify passes |
+| 50-media-post-no-notice       | `17052a29da7f0d7f5b68043231c9427dc17a11480eb2618ede0e4cea4fa23b94` | `ui/e2e/baseline/event-media-post-no-notice.png`               | `c74ca18bc245630b4441aa6eacb0b2d56e23ce062b470ed57a269ece8fc0513a` | recaptured; capture-verify passes |
+| 81-template-trigger-variables | `e2ea95c88151ac89104387bd943a0195d4f3d4748901b87e6baad16bdd484465` | `ui/e2e/baseline/notifications-template-trigger-variables.png` | `24fca0e4cb603b14c7d1d498b6f5dce9752470b7de256851711eddc6aae6e4f5` | recaptured; capture-verify passes |
+| 83-template-trigger-preview   | `db3ca0bf8853bd75c2c370d53d0043b459ac220631cd6898509dd25dab43aab4` | `ui/e2e/baseline/notifications-template-trigger-preview.png`   | `4ddfcf575987c15293e114a6b038f414f7f29ff97a7683791bff1b5c769161c4` | recaptured; capture-verify passes |
+
 ## Plan
 
 1. Cut round-3 USSD mock states in `mockups/ussd/` (new `activities.media` screen, re-cut
@@ -174,23 +183,39 @@ Acceptance criteria:
 
 ## Verification
 
-Base (branch cut from merged `main` `322972c`, 2026-12-24):
+Base (branch cut from merged `main` `322972c`, 2026-12-24; specs approved/amended `b5a4411`, mocks signed `aa0fcd4`).
 
-gate-run 2026-12-24T22:56:26.072Z profile=docs steps=4/4 lines=4 bytes=731
+gate-run 2026-12-25T14:11:02.396Z profile=fast steps=4/4 lines=4 bytes=708
+
+- Parent `verify:fast` 4/4 (format/lint/typecheck/test; 2094 passed / 83 skipped across 176 files; one isolated 15 s PGlite load timeout in `announce-once-migration.test.ts` on the first run passed isolated 4/4, then full rerun green — known flake, within two-rerun rule).
+- Parent `npm run smoke`: **PASS** (compiled server on PGlite; auth/visibility/security gate touched).
+- UI: typecheck, lint, api tests 782 passed, build (`VITE_GATEWAY_URL` set) PASS; targeted DOM suites 115 passed; four recaptured baselines (`49`/`50`/`81`/`83`) capture + capture-verify PASS; full `test:dom` run by worker showed four unrelated pre-existing flakes (`ContactsDialog`, `AdminUssdMenuPage`) that pass isolated.
+- OpenAPI snapshot regenerated; new tests: codec unit (5), short-code repo both-driver block (4 PGlite + 4 pg when TEST_DATABASE_URL), public route/limiter (5), USSD occurrence-media integration (4), USSD media budget (5), plus updated suites.
+- Docs gate before worker: `gate-run 2026-12-25T12:59:12.811Z profile=docs steps=4/4 lines=4 bytes=730`.
 
 ## Acceptance
 
 Pending.
 
+## Acceptance
+
+| #   | Criterion                                                                                                                     | Met | Evidence                                                                                                                                                                                              | Verdict  |
+| --- | ----------------------------------------------------------------------------------------------------------------------------- | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| 1   | USSD activity detail offers Media only with published non-expired visible item; no USSD authoring                             | yes | `src/ussd/machine.ts` minimal detail + conditional `3 Media`; `tests/api/ussd-occurrence-media.test.ts` (absence cases, anonymous, A-4 guardian, read-only)                                           | ACCEPTED |
+| 2   | `activities.media` lists titles/types + shortened host/path within 182/120 budgets, pageSize 2@182/1@120, `0 More`, read-only | yes | `src/ussd/{machine,glossary,screens,services,adapters}.ts`; `tests/api/ussd-occurrence-media.test.ts`, `tests/unit/ussd-media.test.ts` (exact 155/98), glossary/budget suites                         | ACCEPTED |
+| 3   | Glossary keys + USSD spec update with approved amendments                                                                     | yes | `src/ussd/glossary.ts` keys; USSD spec + occurrence spec owner-approved `b5a4411`; docs gates 4/4                                                                                                     | ACCEPTED |
+| 4   | Round-3 USSD mocks owner-signed, catalogued, baselines recorded                                                               | yes | 13 states owner-signed 2026-12-25, §10a ACCEPT `ussd.json` `fc8b28c9…` + `v2-events.json` `d63550d9…`; portal baselines recaptured (4, capture-verify pass); USSD mock set has no Playwright baseline | ACCEPTED |
+| 5   | Tests cover USSD flow/edge cases + short-link config/codec/route/limiter; no new dependency                                   | yes | root 2094 passed; new unit/db/api/USSD suites; no manifest change                                                                                                                                     | ACCEPTED |
+| 6   | No migration/wire change without owner gate; wire + security/abuse gates named                                                | yes | owner named wire-contract + security/abuse review 2026-12-25; no migration, no external data processor; OpenAPI regenerated                                                                           | ACCEPTED |
+
 ## Review
 
-Seat: consistent (placeholder — independent Tier 2 Standards + Spec review pending at round close; worker `ollama-cloud/deepseek-v4.1-flash:1214`, off-peak reviewer `ollama-cloud/mistral-large-4`).
-
-## Review
-
-Seat: consistent (placeholder — independent Tier 2 Standards + Spec review pending at round close; worker `ollama-cloud/deepseek-v4.1-flash:1214`, off-peak reviewer `ollama-cloud/mistral-large-4`).
+Seat: consistent (placeholder — independent Tier 2 Standards + Spec review pending on the worker slice; worker `cline-pass/deepseek-v4.1-flash-1214` after free rung failed, parent `ollama-cloud/deepseek-v4.1-flash:1214`; peak reviewer `ollama-cloud/mimo-v2.6-pro`).
 
 ## Deviations
+
+- Worker deviations: (1) signed mocks 10/10b and the amended USSD detail omit `3 Reminders` on attended events; reminders retained on non-attended detail (`3 Reminders`, Media at `4`), `member-registrations-member-notifications.md` still says event screen `3 Reminders` — reconcile or backlog; (2) `00 Main` line omitted on event detail/media (global `00` still works); (3) `MEDIA_SHORT_BASE_URL` explicitly required in production (may equal `PUBLIC_BASE_URL`; default `PUBLIC_BASE_URL` dev/tests); (4) USSD item body follows existing event-title/compact-date renderer; (5) pre-existing AC-20/N-11 inbox count gap untouched.
+- Round-3 mocks re-cut to the settled 10-char Crockford base32 placeholder `bit.ly/9c1e4a7b2d` after three owner-approved spec amendments; portal baselines `event-media-post-live`, `event-media-post-no-notice`, `notifications-template-trigger-variables`, `notifications-template-trigger-preview` recaptured (hashes recorded below).
 
 - Round opened on the owner's "go to round 3" (2026-12-24) after PR #394 merged; off-peak window
   (22:5x local). Docker `TEST_DATABASE_URL` frontier remains on hold and the testing grill Q1–Q16

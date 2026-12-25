@@ -347,6 +347,8 @@ export class NotificationTemplateRepository {
     private readonly db: Db,
     /** The public origin absolute poster links are minted from (N-9). */
     private readonly publicBaseUrl: string = DEFAULT_PUBLIC_BASE_URL,
+    /** The shortened first-party media-link origin (Q17/Q20). */
+    private readonly mediaShortBaseUrl: string = this.publicBaseUrl,
   ) {}
 
   private async recordRow(client: DbClient, id: string): Promise<TemplateRow | null> {
@@ -1377,6 +1379,7 @@ export class NotificationTemplateRepository {
       values,
       replyTo,
       publicBaseUrl: this.publicBaseUrl,
+      mediaShortBaseUrl: this.mediaShortBaseUrl,
     });
     return {
       revision: revision.revision,
