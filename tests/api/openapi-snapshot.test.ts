@@ -47,9 +47,26 @@ describe('OpenAPI contract snapshot', () => {
       '/v1/events/{eventId}/notification-plan/designs/{key}',
       '/v1/events/{eventId}/notification-plan/designs/{key}/reach',
       '/v1/events/{eventId}/notification-plan/preview',
+      '/v1/events/{eventId}/occurrences/{occurrenceId}/access-codes',
+      '/v1/events/{eventId}/occurrences/{occurrenceId}/access-codes/{codeId}/void',
     ]) {
       expect(paths[path]).toBeDefined();
     }
+
+    const components = document.components as {
+      schemas: Record<
+        string,
+        { anyOf?: unknown[]; required?: string[]; properties?: Record<string, unknown> }
+      >;
+    };
+    expect(components.schemas.OccurrenceMediaItem!.properties).toHaveProperty(
+      'allowVerifiedAnonymous',
+    );
+    expect(components.schemas.OccurrenceMediaPatch!.properties).toHaveProperty(
+      'allowVerifiedAnonymous',
+    );
+    expect(components.schemas.OccurrenceAccessCode).toBeDefined();
+    expect(components.schemas.OccurrenceAccessCodeList).toBeDefined();
 
     const events = paths['/v1/events'] as {
       get: { responses: Record<string, { content?: Record<string, { examples?: unknown }> }> };
@@ -68,10 +85,42 @@ describe('OpenAPI contract snapshot', () => {
     expect(schedule.put.responses['200']!.content!['application/json']!.schema).toEqual({
       $ref: '#/components/schemas/EventScheduleWriteResult',
     });
-    const components = document.components as {
-      schemas: Record<string, { anyOf?: unknown[]; required?: string[] }>;
-    };
     expect(components.schemas.EventScheduleWrite!.anyOf).toHaveLength(3);
     expect(components.schemas.EventParent!.required).toContain('schedule');
+  });
+
+  it('pins the public /m and short-host capability contracts unchanged', () => {
+    const document = buildOpenApiDocument();
+    const paths = document.paths as Record<
+      string,
+      {
+        parameters?: Array<{
+          name?: string;
+          in?: string;
+          schema?: { type?: string; pattern?: string };
+        }>;
+        get?: { description?: string; responses?: Record<string, { description?: string }> };
+      }
+    >;
+    const legacy = paths['/m/{token}'];
+    expect(legacy).toBeDefined();
+    expect(legacy!.parameters?.[0]).toMatchObject({
+      name: 'token',
+      in: 'path',
+      schema: { type: 'string', pattern: '^[a-f0-9]{16,64}$' },
+    });
+    expect(legacy!.get?.description).toContain('the unguessable token');
+    expect(legacy!.get?.description).toContain('60 requests/min/IP');
+    expect(legacy!.get?.description).toContain('key `m:<ip>`');
+    expect(legacy!.get?.responses?.['429']?.description).toContain('rate_limited');
+
+    const short = paths['/{code}'];
+    expect(short).toBeDefined();
+    expect(short!.parameters?.[0]).toMatchObject({ name: 'code', in: 'path' });
+    expect(short!.get?.description).toContain(
+      'Served only at the root of the configured `MEDIA_SHORT_BASE_URL` short host (never under `/m`)',
+    );
+    expect(short!.get?.description).toContain('same per-client-IP limiter');
+    expect(short!.get?.responses?.['429']?.description).toContain('rate_limited');
   });
 });

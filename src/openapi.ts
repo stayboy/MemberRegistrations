@@ -309,6 +309,13 @@ import {
   voidOccurrenceOpenInputSchema,
   voidOccurrenceOpenResultSchema,
 } from './schemas/occurrence-media.js';
+import {
+  accessCodeIssueInputSchema,
+  accessCodeIssueResultSchema,
+  accessCodeListSchema,
+  accessCodeSchema,
+  accessCodeVoidInputSchema,
+} from './schemas/occurrence-access.js';
 
 type JsonSchema = Record<string, unknown>;
 
@@ -1880,6 +1887,11 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         OccurrenceMediaMutationResult: toSchema(occurrenceMediaMutationResultSchema, 'output'),
         TriggerPreview: toSchema(triggerPreviewSchema, 'output'),
         MemberOccurrenceMedia: toSchema(memberOccurrenceMediaSchema, 'output'),
+        OccurrenceAccessCode: toSchema(accessCodeSchema, 'output'),
+        OccurrenceAccessCodeList: toSchema(accessCodeListSchema, 'output'),
+        OccurrenceAccessCodeIssue: toSchema(accessCodeIssueInputSchema, 'input'),
+        OccurrenceAccessCodeIssueResult: toSchema(accessCodeIssueResultSchema, 'output'),
+        OccurrenceAccessCodeVoid: toSchema(accessCodeVoidInputSchema, 'input'),
       },
     },
     paths: {
@@ -7168,7 +7180,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         get: {
           summary: "List an occurrence's media items",
           description:
-            'All media items owned by the occurrence or its sub-activities, including drafts and withdrawn history, with token URLs. `Cache-Control: no-store`.',
+            'All media items owned by the occurrence or its sub-activities, including drafts and withdrawn history, with token URLs and the per-item `allowVerifiedAnonymous` flag (default false). `Cache-Control: no-store`.',
           responses: {
             200: json('The occurrence media list.', 'OccurrenceMediaList'),
             401: unauthorized,
@@ -7211,7 +7223,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         patch: {
           summary: 'Edit occurrence media metadata',
           description:
-            'Edits title, description (max 280 chars), sub-activity ownership or `visibleUntil`. Editing posted metadata never retriggers `media_posted`. A withdrawn item is read-only (`409 media_withdrawn`). `Cache-Control: no-store`.',
+            'Edits title, description (max 280 chars), sub-activity ownership, `visibleUntil` or the per-item `allowVerifiedAnonymous` flag. Every item response carries `allowVerifiedAnonymous`; a flag change records actor/time and appends an audit event. Editing posted metadata never retriggers `media_posted`; a replacement keeps the flag and actor/time, while copy-to-future rows start off. Draft events allow flag preparation; a withdrawn item is read-only (`409 media_withdrawn`); archived events and cancelled occurrences are `409 event_archived`/`409 occurrence_cancelled`; a non-shared (member-scoped) or member-date occurrence is `422 occurrence_not_eligible`. `Cache-Control: no-store`.',
           parameters: [actorHeader],
           requestBody: {
             required: true,
@@ -7219,6 +7231,66 @@ export function buildOpenApiDocument(): Record<string, unknown> {
           },
           responses: {
             200: json('The updated item.', 'OccurrenceMediaMutationResult'),
+            401: unauthorized,
+            404: notFound,
+            409: conflict,
+            422: validation,
+          },
+        },
+      },
+
+      '/v1/events/{eventId}/occurrences/{occurrenceId}/access-codes': {
+        parameters: [idParam('eventId'), idParam('occurrenceId')],
+        get: {
+          summary: "List an occurrence's event access codes",
+          description:
+            'Newest-first access-code metadata (`id`, `occurrenceId`, derived `status` active/expired/voided, issuer, issue/expiry, void actor/time/optional reason, aggregate redemption count and last redeemed timestamp); never the plaintext code or hash. Unknown or mismatched occurrence `404 not_found`; non-shared (member-scoped) or member-date occurrence `422 occurrence_not_eligible`; draft/active/archived/cancelled occurrences return their readable history. `Cache-Control: no-store`.',
+          responses: {
+            200: json('The access-code list.', 'OccurrenceAccessCodeList'),
+            401: unauthorized,
+            404: notFound,
+            422: validation,
+          },
+        },
+        post: {
+          summary: 'Issue an occurrence event access code',
+          description:
+            'Issues one occurrence-scoped six-digit code (`201` `{ code: "NNNNNN", item }`), shown once and stored only as `HMAC-SHA-256(USSD_CODE_PEPPER, "event-access:" || code)` lowercase hex. Default expiry is the occurrence end in the event timezone; `expiresAt` must be a future instant no later than occurrence end + 7 days, and is required when issuing after the occurrence end. Atomically voids any active code on the occurrence with `void_reason = "superseded"` and appends `code_superseded`/`code_issued` audit rows. Shared, non-member-date, non-cancelled occurrence of an active event only: `409 event_archived`, `409 occurrence_cancelled`, `409 event_not_active`, `422 occurrence_not_eligible`, bad expiry `422 validation_error`. `X-Actor-Id` required; no per-officer authorization. `Cache-Control: no-store`.',
+          parameters: [actorHeader],
+          requestBody: {
+            required: false,
+            content: {
+              'application/json': { schema: ref('OccurrenceAccessCodeIssue') },
+            },
+          },
+          responses: {
+            201: json(
+              'The six-digit plaintext code (shown once) and its metadata.',
+              'OccurrenceAccessCodeIssueResult',
+            ),
+            401: unauthorized,
+            404: notFound,
+            409: conflict,
+            422: validation,
+          },
+        },
+      },
+
+      '/v1/events/{eventId}/occurrences/{occurrenceId}/access-codes/{codeId}/void': {
+        parameters: [idParam('eventId'), idParam('occurrenceId'), idParam('codeId')],
+        post: {
+          summary: 'Void an active occurrence event access code',
+          description:
+            'Sets `voidedAt`, `voidedBy` and the optional trimmed `reason` (1–500 chars), appends a `code_voided` audit row and returns the `OccurrenceAccessCode`. Allowed on archived/cancelled occurrence history as safe revocation; an already-voided or expired code answers `409 code_not_active`; unknown or wrong-occurrence code `404 not_found`; non-shared (member-scoped) or member-date occurrence `422 occurrence_not_eligible`. `X-Actor-Id` required; `Cache-Control: no-store`.',
+          parameters: [actorHeader],
+          requestBody: {
+            required: false,
+            content: {
+              'application/json': { schema: ref('OccurrenceAccessCodeVoid') },
+            },
+          },
+          responses: {
+            200: json('The voided access code.', 'OccurrenceAccessCode'),
             401: unauthorized,
             404: notFound,
             409: conflict,

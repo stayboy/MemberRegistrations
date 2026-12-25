@@ -3962,4 +3962,72 @@ alter table notification_mutes add constraint notification_mutes_kinds_check
   );
 `,
   },
+  {
+    version: '0051_verified_anonymous_access',
+    sql: `
+-- Verified anonymous access (member-registrations-verified-anonymous-access.md):
+-- occurrence-scoped access codes (HMAC hash only), the per-item allow flag and
+-- append-only access audit rows. Additive on both drivers.
+
+create table if not exists occurrence_access_codes (
+  id uuid primary key default gen_random_uuid(),
+  occurrence_id uuid not null references event_occurrences(id) on delete restrict,
+  code_hash text not null,
+  issued_by text not null,
+  issued_at timestamptz not null default now(),
+  expires_at timestamptz not null,
+  voided_at timestamptz,
+  voided_by text,
+  void_reason text,
+  redemption_count integer not null default 0,
+  last_redeemed_at timestamptz,
+  constraint occurrence_access_codes_code_hash_key unique (code_hash),
+  constraint occurrence_access_codes_code_hash_check
+    check (code_hash ~ '^[a-f0-9]{64}$'),
+  constraint occurrence_access_codes_expires_after_issued_check
+    check (expires_at > issued_at),
+  constraint occurrence_access_codes_redemption_count_check
+    check (redemption_count >= 0),
+  constraint occurrence_access_codes_void_pair_check
+    check ((voided_at is null) = (voided_by is null)),
+  constraint occurrence_access_codes_void_reason_check
+    check (void_reason is null or voided_at is not null)
+);
+create index if not exists occurrence_access_codes_occurrence
+  on occurrence_access_codes (occurrence_id, issued_at desc, id);
+
+alter table occurrence_media_items
+  add column if not exists allow_verified_anonymous boolean not null default false;
+alter table occurrence_media_items
+  add column if not exists allow_verified_anonymous_by text;
+alter table occurrence_media_items
+  add column if not exists allow_verified_anonymous_at timestamptz;
+alter table occurrence_media_items
+  drop constraint if exists occurrence_media_items_allow_verified_anonymous_shape_check;
+alter table occurrence_media_items
+  add constraint occurrence_media_items_allow_verified_anonymous_shape_check
+  check (
+    (allow_verified_anonymous_by is null) = (allow_verified_anonymous_at is null)
+    and (
+      allow_verified_anonymous = false
+      or (allow_verified_anonymous_by is not null and allow_verified_anonymous_at is not null)
+    )
+  );
+
+create table if not exists occurrence_access_events (
+  id uuid primary key default gen_random_uuid(),
+  occurrence_id uuid not null references event_occurrences(id) on delete restrict,
+  media_item_id uuid references occurrence_media_items(id) on delete restrict,
+  access_code_id uuid references occurrence_access_codes(id) on delete restrict,
+  action text not null,
+  actor text not null,
+  at timestamptz not null default now(),
+  reason text,
+  constraint occurrence_access_events_action_check
+    check (action in ('media_flag_set', 'media_flag_cleared', 'code_issued', 'code_voided', 'code_superseded'))
+);
+create index if not exists occurrence_access_events_occurrence
+  on occurrence_access_events (occurrence_id, at desc, id desc);
+`,
+  },
 ];

@@ -24631,6 +24631,10 @@
           },
           "copyToFutureOccurrences": {
             "type": "boolean"
+          },
+          "allowVerifiedAnonymous": {
+            "description": "Per-item opt-in for verified anonymous access; default off.",
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -24726,6 +24730,10 @@
           "visibleUntil": {
             "type": ["string", "null"]
           },
+          "allowVerifiedAnonymous": {
+            "type": "boolean",
+            "description": "Whether verified anonymous access may list and show this item; default false."
+          },
           "token": {
             "type": "string",
             "description": "The stable 64-hex capability token."
@@ -24816,6 +24824,7 @@
           "description",
           "status",
           "visibleUntil",
+          "allowVerifiedAnonymous",
           "token",
           "shortToken",
           "url",
@@ -24871,6 +24880,10 @@
                 },
                 "visibleUntil": {
                   "type": ["string", "null"]
+                },
+                "allowVerifiedAnonymous": {
+                  "type": "boolean",
+                  "description": "Whether verified anonymous access may list and show this item; default false."
                 },
                 "token": {
                   "type": "string",
@@ -24962,6 +24975,7 @@
                 "description",
                 "status",
                 "visibleUntil",
+                "allowVerifiedAnonymous",
                 "token",
                 "shortToken",
                 "url",
@@ -25020,6 +25034,10 @@
               },
               "visibleUntil": {
                 "type": ["string", "null"]
+              },
+              "allowVerifiedAnonymous": {
+                "type": "boolean",
+                "description": "Whether verified anonymous access may list and show this item; default false."
               },
               "token": {
                 "type": "string",
@@ -25111,6 +25129,7 @@
               "description",
               "status",
               "visibleUntil",
+              "allowVerifiedAnonymous",
               "token",
               "shortToken",
               "url",
@@ -25398,6 +25417,219 @@
           }
         },
         "required": ["memberNo", "occurrenceId", "eventId", "eventName", "occurrenceDate", "items"],
+        "additionalProperties": false
+      },
+      "OccurrenceAccessCode": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "occurrenceId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["active", "expired", "voided"],
+            "description": "Derived status: voided when voided, else expired when expiresAt <= now, else active."
+          },
+          "issuedBy": {
+            "type": "string"
+          },
+          "issuedAt": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string"
+          },
+          "voidedAt": {
+            "type": ["string", "null"]
+          },
+          "voidedBy": {
+            "type": ["string", "null"]
+          },
+          "voidReason": {
+            "type": ["string", "null"]
+          },
+          "redemptionCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "lastRedeemedAt": {
+            "type": ["string", "null"]
+          }
+        },
+        "required": [
+          "id",
+          "occurrenceId",
+          "status",
+          "issuedBy",
+          "issuedAt",
+          "expiresAt",
+          "voidedAt",
+          "voidedBy",
+          "voidReason",
+          "redemptionCount",
+          "lastRedeemedAt"
+        ],
+        "additionalProperties": false
+      },
+      "OccurrenceAccessCodeList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "occurrenceId": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": ["active", "expired", "voided"],
+                  "description": "Derived status: voided when voided, else expired when expiresAt <= now, else active."
+                },
+                "issuedBy": {
+                  "type": "string"
+                },
+                "issuedAt": {
+                  "type": "string"
+                },
+                "expiresAt": {
+                  "type": "string"
+                },
+                "voidedAt": {
+                  "type": ["string", "null"]
+                },
+                "voidedBy": {
+                  "type": ["string", "null"]
+                },
+                "voidReason": {
+                  "type": ["string", "null"]
+                },
+                "redemptionCount": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "lastRedeemedAt": {
+                  "type": ["string", "null"]
+                }
+              },
+              "required": [
+                "id",
+                "occurrenceId",
+                "status",
+                "issuedBy",
+                "issuedAt",
+                "expiresAt",
+                "voidedAt",
+                "voidedBy",
+                "voidReason",
+                "redemptionCount",
+                "lastRedeemedAt"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["items"],
+        "additionalProperties": false
+      },
+      "OccurrenceAccessCodeIssue": {
+        "type": "object",
+        "properties": {
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "description": "An ISO-8601 instant with an offset."
+          }
+        },
+        "additionalProperties": false
+      },
+      "OccurrenceAccessCodeIssueResult": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[0-9]{6}$",
+            "description": "The six-digit plaintext code; shown once and never stored or listed."
+          },
+          "item": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "occurrenceId": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": ["active", "expired", "voided"],
+                "description": "Derived status: voided when voided, else expired when expiresAt <= now, else active."
+              },
+              "issuedBy": {
+                "type": "string"
+              },
+              "issuedAt": {
+                "type": "string"
+              },
+              "expiresAt": {
+                "type": "string"
+              },
+              "voidedAt": {
+                "type": ["string", "null"]
+              },
+              "voidedBy": {
+                "type": ["string", "null"]
+              },
+              "voidReason": {
+                "type": ["string", "null"]
+              },
+              "redemptionCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "lastRedeemedAt": {
+                "type": ["string", "null"]
+              }
+            },
+            "required": [
+              "id",
+              "occurrenceId",
+              "status",
+              "issuedBy",
+              "issuedAt",
+              "expiresAt",
+              "voidedAt",
+              "voidedBy",
+              "voidReason",
+              "redemptionCount",
+              "lastRedeemedAt"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": ["code", "item"],
+        "additionalProperties": false
+      },
+      "OccurrenceAccessCodeVoid": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
         "additionalProperties": false
       }
     }
@@ -46035,7 +46267,7 @@
       ],
       "get": {
         "summary": "List an occurrence's media items",
-        "description": "All media items owned by the occurrence or its sub-activities, including drafts and withdrawn history, with token URLs. `Cache-Control: no-store`.",
+        "description": "All media items owned by the occurrence or its sub-activities, including drafts and withdrawn history, with token URLs and the per-item `allowVerifiedAnonymous` flag (default false). `Cache-Control: no-store`.",
         "responses": {
           "200": {
             "description": "The occurrence media list.",
@@ -46237,7 +46469,7 @@
       ],
       "patch": {
         "summary": "Edit occurrence media metadata",
-        "description": "Edits title, description (max 280 chars), sub-activity ownership or `visibleUntil`. Editing posted metadata never retriggers `media_posted`. A withdrawn item is read-only (`409 media_withdrawn`). `Cache-Control: no-store`.",
+        "description": "Edits title, description (max 280 chars), sub-activity ownership, `visibleUntil` or the per-item `allowVerifiedAnonymous` flag. Every item response carries `allowVerifiedAnonymous`; a flag change records actor/time and appends an audit event. Editing posted metadata never retriggers `media_posted`; a replacement keeps the flag and actor/time, while copy-to-future rows start off. Draft events allow flag preparation; a withdrawn item is read-only (`409 media_withdrawn`); archived events and cancelled occurrences are `409 event_archived`/`409 occurrence_cancelled`; a non-shared (member-scoped) or member-date occurrence is `422 occurrence_not_eligible`. `Cache-Control: no-store`.",
         "parameters": [
           {
             "name": "X-Actor-Id",
@@ -46265,6 +46497,252 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/OccurrenceMediaMutationResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested record was not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request body or query parameters.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/events/{eventId}/occurrences/{occurrenceId}/access-codes": {
+      "parameters": [
+        {
+          "name": "eventId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "occurrenceId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "summary": "List an occurrence's event access codes",
+        "description": "Newest-first access-code metadata (`id`, `occurrenceId`, derived `status` active/expired/voided, issuer, issue/expiry, void actor/time/optional reason, aggregate redemption count and last redeemed timestamp); never the plaintext code or hash. Unknown or mismatched occurrence `404 not_found`; non-shared (member-scoped) or member-date occurrence `422 occurrence_not_eligible`; draft/active/archived/cancelled occurrences return their readable history. `Cache-Control: no-store`.",
+        "responses": {
+          "200": {
+            "description": "The access-code list.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OccurrenceAccessCodeList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested record was not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request body or query parameters.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Issue an occurrence event access code",
+        "description": "Issues one occurrence-scoped six-digit code (`201` `{ code: \"NNNNNN\", item }`), shown once and stored only as `HMAC-SHA-256(USSD_CODE_PEPPER, \"event-access:\" || code)` lowercase hex. Default expiry is the occurrence end in the event timezone; `expiresAt` must be a future instant no later than occurrence end + 7 days, and is required when issuing after the occurrence end. Atomically voids any active code on the occurrence with `void_reason = \"superseded\"` and appends `code_superseded`/`code_issued` audit rows. Shared, non-member-date, non-cancelled occurrence of an active event only: `409 event_archived`, `409 occurrence_cancelled`, `409 event_not_active`, `422 occurrence_not_eligible`, bad expiry `422 validation_error`. `X-Actor-Id` required; no per-officer authorization. `Cache-Control: no-store`.",
+        "parameters": [
+          {
+            "name": "X-Actor-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OccurrenceAccessCodeIssue"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The six-digit plaintext code (shown once) and its metadata.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OccurrenceAccessCodeIssueResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested record was not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request body or query parameters.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/events/{eventId}/occurrences/{occurrenceId}/access-codes/{codeId}/void": {
+      "parameters": [
+        {
+          "name": "eventId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "occurrenceId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "codeId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Void an active occurrence event access code",
+        "description": "Sets `voidedAt`, `voidedBy` and the optional trimmed `reason` (1–500 chars), appends a `code_voided` audit row and returns the `OccurrenceAccessCode`. Allowed on archived/cancelled occurrence history as safe revocation; an already-voided or expired code answers `409 code_not_active`; unknown or wrong-occurrence code `404 not_found`; non-shared (member-scoped) or member-date occurrence `422 occurrence_not_eligible`. `X-Actor-Id` required; `Cache-Control: no-store`.",
+        "parameters": [
+          {
+            "name": "X-Actor-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OccurrenceAccessCodeVoid"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The voided access code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OccurrenceAccessCode"
                 }
               }
             }

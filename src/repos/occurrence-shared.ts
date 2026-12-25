@@ -50,6 +50,26 @@ export async function loadOccurrenceContext(
   return row;
 }
 
+/**
+ * Occurrence eligibility for verified anonymous access (Q3, Q10): shared
+ * (not member-scoped) and non-member-date. Audience-restricted occurrences
+ * remain eligible. These answer `422 occurrence_not_eligible`.
+ */
+export function assertOccurrenceEligible(row: OccurrenceContextRow): void {
+  if (row.occurrence_member_id !== null) {
+    throw new ValidationError(
+      'Occurrence operations apply to shared occurrences only',
+      'occurrence_not_eligible',
+    );
+  }
+  if (row.event_type === 'non_attended' && row.occurrence_source === 'member_date') {
+    throw new ValidationError(
+      'Member-date events have no occurrence access',
+      'occurrence_not_eligible',
+    );
+  }
+}
+
 /** Archived events, cancelled occurrences and member_date scopes are read-only/excluded. */
 export function assertAuthorableOccurrence(row: OccurrenceContextRow): void {
   if (row.event_status === 'archived') {
@@ -58,18 +78,7 @@ export function assertAuthorableOccurrence(row: OccurrenceContextRow): void {
   if (row.occurrence_status === 'cancelled') {
     throw new ConflictError('A cancelled occurrence is read-only', 'occurrence_cancelled');
   }
-  if (row.occurrence_member_id !== null) {
-    throw new ValidationError(
-      'Occurrence media and triggers apply to shared occurrences only',
-      'occurrence_not_eligible',
-    );
-  }
-  if (row.event_type === 'non_attended' && row.occurrence_source === 'member_date') {
-    throw new ValidationError(
-      'Member-date events have no occurrence media or triggers',
-      'occurrence_not_eligible',
-    );
-  }
+  assertOccurrenceEligible(row);
 }
 
 export function eventToday(row: OccurrenceContextRow, now: Date = new Date()): string {
