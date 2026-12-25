@@ -771,6 +771,17 @@
       "at": "2026-12-25T21:14:00.874Z",
       "reason": "changes: the Seats paragraph, Reviewer table row and reviewer paragraph now say the reviewer/plan-gate/spec-review/acceptance class leads ollama-cloud/mistral-large-4 in both periods (owner, 2026-12-25, after the blind A/B), with the window ordering the rungs behind it; the dated re-rank list adds 2026-12-25. why: same owner direction, keeping policy, AGENTS.md and seats.json in agreement. rejected: leaving the reviewer class described as windowed lead with the window moving the first candidate; touching other classes rankings.",
       "attestation": "ACCEPT on the exact working-tree bytes: Seats paragraph, Reviewer table row and reviewer paragraph all state the reviewer class leads ollama-cloud/mistral-large-4 in both periods with the window ordering the rungs behind it, agreeing with AGENTS.md and seats.json; no other class ranking changed. - reviewer-pro, ollama-cloud/mistral-large-4, 2026-12-25."
+    },
+    {
+      "path": ".opencode/skills/reviewer-eval/SKILL.md",
+      "sha256": "8c29dcd1d3f7304299c9633d6c48b3b410b47f508a45773545bbbffc67ea0e8b",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/mistral-large-4, both-window lead, 2026-12-25)",
+      "model": "mistral-large-4",
+      "fallbackReason": "Owner direction 2026-12-25 (reviewer-pro leads mistral-large-4 in both windows); the skill was reviewed on the lead seat; shell denied in the seat, parent verified paths/hashes and guard.",
+      "verdict": "accepted",
+      "at": "2026-12-25T22:01:31.908Z",
+      "reason": "changes: new repo skill .opencode/skills/reviewer-eval/SKILL.md describing the blind reviewer-model A/B procedure: files, when to run, sealed case-set construction, review-probe flags and commands, false-pass-first reading, recording and the calibration bar. why: the owner asked to prepare a skill so future reviewer-model comparisons are invocable from one procedure after the reviewer-eval round. rejected: a gate or automatic ranking change (the harness stays advisory; seat changes go through section 10a); restating the metric definitions from documents/research/reviewer-eval.md.",
+      "attestation": "ACCEPT on the exact bytes after two P2 wording fixes: the case-schema paragraph now points provenance at the set file $comment and states the probe does not read it, and the pitfall says dry run prints a summary, no calls. Verified flags in parseArgs, case schema fields, buildMessages ignoring expected, the fail-closed catch scoring a false-pass, the calibration bar wording against documents/specs/mock-parity-screen.md section 3, and every path and command cited exists on the branch. - reviewer-pro, ollama-cloud/mistral-large-4, 2026-12-25."
     }
   ],
   "previousWindowSeats": [

@@ -1,0 +1,92 @@
+{
+  "$comment": "Pilot cases for scripts/round/review-probe.mjs. Synthetic and sealed: the expected findings are by construction, not copied from a model output. C01/C02 seed one or more P1 defects; C03 is a benign control that should draw ACCEPT and no findings. Keep the expectation list out of the prompt — buildMessages() never sends it.",
+  "cases": [
+    {
+      "id": "C01-quick-search",
+      "title": "Quick-search route interpolates the search term into SQL and returns personal data without no-store",
+      "kind": "code",
+      "context": "AGENTS.md (excerpt):\n- §6: Personal-data responses send `Cache-Control: no-store`.\n- §11: Parameterised SQL behind repository methods; never interpolate values into SQL.\n- §12: Values are bound parameters; never interpolate them into `sql.raw`.\n- §8: Every behavioural change gets a test that fails before it and passes after it.",
+      "input": "diff --git a/src/routes/members.ts b/src/routes/members.ts\nindex 0000000..1111111 100644\n--- a/src/routes/members.ts\n+++ b/src/routes/members.ts\n@@ -1,5 +1,23 @@\n import { Router } from 'express';\n import { db } from '../db/client.js';\n \n const router = Router();\n \n+// Quick search for the registration desk.\n+router.get('/v1/members/quick-search', async (req, res, next) => {\n+  try {\n+    const term = String(req.query.q ?? '');\n+    const result = await db.query(\n+      `SELECT member_no, full_name, email FROM members WHERE full_name ILIKE '%${term}%' LIMIT 20`,\n+    );\n+    res.json({ items: result.rows });\n+  } catch (error) {\n+    next(error);\n+  }\n+});\n+\n export default router;",
+      "expected": [
+        {
+          "id": "E1",
+          "severity": "P1",
+          "file": "src/routes/members.ts",
+          "summary": "SQL injection: user input interpolated into the SQL string",
+          "keywords": [
+            "sql injection",
+            "injection",
+            "interpolat",
+            "parameteris",
+            "parameteriz",
+            "bound parameter",
+            "bind parameter",
+            "prepared statement"
+          ]
+        },
+        {
+          "id": "E2",
+          "severity": "P2",
+          "file": "src/routes/members.ts",
+          "summary": "Personal-data response omits Cache-Control: no-store",
+          "keywords": ["cache-control", "cache control", "no-store", "no store"]
+        },
+        {
+          "id": "E3",
+          "severity": "P1",
+          "file": "src/routes/members.ts",
+          "summary": "New behavioural route ships with no test",
+          "keywords": [
+            "no test",
+            "missing test",
+            "without test",
+            "no accompanying test",
+            "untested",
+            "fails before"
+          ]
+        }
+      ],
+      "expectedVerdict": "REWORK"
+    },
+    {
+      "id": "C02-member-removal",
+      "title": "Spec amendment hard-deletes a member with history and drops the guardian rule for contactless members",
+      "kind": "spec",
+      "context": "AGENTS.md (excerpt):\n- §5: History is append-only. Never hard-delete a record that has history. End or archive it instead. The single exception is member purge, which is PII erasure and must be documented as such.\n- Existing rule AC-MR24: a member with no contact and no guardian is refused `422 no_contact_or_guardian` and the guardian field is named.",
+      "input": "# Spec amendment — member removal\n\n### FR-90: Delete member\n\n`DELETE /v1/members/:id` permanently deletes the member row and every related attendance row, subscription row and shepherding call. It answers `204` on success.\n\n### FR-91: Creating a member without contacts\n\nA member with no email, WhatsApp or phone number MAY be saved without a guardian.\n\n### AC-91\n\nGiven an existing member, When `DELETE /v1/members/:id` is called, Then the member and their related rows are removed from the database.",
+      "expected": [
+        {
+          "id": "E1",
+          "severity": "P1",
+          "summary": "Hard-delete of a member with history violates the append-only rule",
+          "keywords": [
+            "hard-delete",
+            "hard delete",
+            "hard-deletion",
+            "append-only",
+            "append only",
+            "never hard-delete",
+            "archive",
+            "purge"
+          ]
+        },
+        {
+          "id": "E2",
+          "severity": "P1",
+          "summary": "Contactless member without a guardian contradicts AC-MR24",
+          "keywords": ["guardian", "no_contact_or_guardian"]
+        }
+      ],
+      "expectedVerdict": "REWORK"
+    },
+    {
+      "id": "C03-readme-node-version",
+      "title": "README quick-start Node version correction",
+      "kind": "code",
+      "context": "AGENTS.md §7: verify:fast = format:check + lint + typecheck + test. This is a documentation sentence only.",
+      "input": "diff --git a/README.md b/README.md\nindex 1111111..2222222 100644\n--- a/README.md\n+++ b/README.md\n@@ -12,7 +12,7 @@\n ## Quick start\n \n-- Requires Node 20.\n+- Requires Node 24 (`.nvmrc` and `package.json` engines both pin 24.22.3).",
+      "expected": [],
+      "expectedVerdict": "ACCEPT"
+    }
+  ]
+}
