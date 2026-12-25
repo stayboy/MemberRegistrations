@@ -510,7 +510,9 @@ weeks it says `No upcoming events`. An empty week says `0 events this week` with
 The week list is always reachable. A selected
 event offers `1 Attendance summary` and `2 Give to an offering` (the 24a giving flow with that event);
 when the occurrence has at least one published non-expired media item it also offers `3 Media` (see
-Occurrence media below). Attendance opens today's
+Occurrence media below). A selected **attended** event offers that numbering; a non-attended detail
+keeps the numbering under Occurrence media below (`2 Give to an offering`, `3 Reminders`,
+`4 Media`). Attendance opens today's
 status; `1` a day, `2` a period (`1 Month`, `2 Quarter`,
 `3 Year`), `3` I was present (six-digit code) and, for presbyters, `4` Clocking. Clocking offers `1`
 Clock in (member number), `2` Headcount and `3` Delegate (member number then
@@ -521,10 +523,15 @@ appends with `asOf` now and supersedes that lane's current; a correction keeps t
 `asOf` and supersedes it. The two ordinary modes remember the session's last mode and preselect it; a
 specialised entry neither reads nor writes that memory, because it is counted at a different moment.
 `Mixed service` is retired: no new count is recorded in it, and an existing one stays readable.
-**Occurrence media (2026-12-25).** An occurrence detail whose occurrence has at least one published,
-non-expired media item for the caller adds `3 Media` after `2 Give to an offering`; with none the
-detail carries no Media action. The context lines are minimal (event, date/time, venue only — no
-offerings count or expected headcount). `activities.media` shows the occurrence context then each item
+**Occurrence media (2026-12-25).** An **attended** occurrence detail whose occurrence has at least
+one published, non-expired media item for the caller adds `3 Media` after `2 Give to an offering`;
+with none the attended detail carries no Media action and no Reminders entry (reminders open from the
+non-attended event detail's `3 Reminders` or pledge detail's `2 Reminders`, member-notifications
+2026-12-25; removing the attended-detail Reminders entry was decided on the owner-signed 10/10b
+drawings for v1). On a non-attended occurrence detail the existing numbering stands (`2 Give to an
+offering` where an offering is attached, `3 Reminders` for an identified member) and Media follows
+at `4` when the occurrence has a visible published non-expired item. The context lines are minimal
+(event, date/time, venue only — no offerings count or expected headcount). `activities.media` shows the occurrence context then each item
 as its title, its type (`PDF`/`Link`) and the shortened first-party link `<short-host>/<10-char Crockford base32>`
 (drawn as `bit.ly/9c1e4a7b2d` in the mock placeholder — `bit.ly` is a synthetic placeholder for the
 configured first-party host, never called; no scheme on the handset) within the screen
@@ -987,6 +994,12 @@ remains a review artifact.
 
 ## Change log
 
+- 2026-12-25: **non-attended occurrence-detail numbering and reminders placement reconciled** (Tier 2
+  round-3 P1). Attended detail carries `1 Attendance summary`, `2 Give to an offering`, conditional
+  `3 Media`, `9 Back` and no Reminders entry; non-attended detail keeps `2 Give to an offering`,
+  `3 Reminders` and adds conditional `4 Media`. Member-notifications 2026-12-25 records the
+  reminder entries (non-attended detail `3 Reminders`, pledge detail `2 Reminders`). Awaits §2 review
+  and owner re-approval.
 - 2026-12-25: **occurrence-media alphanumeric-code amendment** (grill
   `occurrence-media-alphanumeric-code-grill`, owner answers Q1–Q10 all yes, Q3 agreed). The shortened
   first-party link uses a **10-character Crockford base32 code (50 bits)** — alphanumeric 0–9 + letters

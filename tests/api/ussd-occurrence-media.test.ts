@@ -1,8 +1,9 @@
 import { createHmac } from 'node:crypto';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createTestApp, writeHeaders, type TestApp } from '../helpers/app.js';
+import { createTestApp, readHeaders, writeHeaders, type TestApp } from '../helpers/app.js';
 import { seedEvent } from '../helpers/event-fixtures.js';
+import { replaceEventAudiences } from '../../src/repos/event-audiences.js';
 import { mediaShortCode } from '../../src/domain/occurrence-media.js';
 import { isGsm7 } from '../../src/domain/gsm7.js';
 import { fanOutInstance } from '../../src/repos/notification-deliveries.js';
@@ -536,6 +537,66 @@ describe('USSD occurrence media', () => {
       '10.70.3.3',
     );
     expect(outsiderList.text).not.toContain('Youth Elders Media');
+  });
+
+  it('hides the Media action and refuses activities.media when the occurrence visibility is hidden (member media read 404 mapped to empty)', async () => {
+    const hiddenDate = shiftDate(today, 23);
+    const event = await seedMediaEvent('Hidden Media Service', { date: hiddenDate });
+    const item = await createLink(event.eventId, event.occurrenceId, 'Hidden brochure');
+    await postMedia(event.eventId, event.occurrenceId, item.id);
+
+    const phone = '0815 000 9001';
+    const ip = '10.70.5.1';
+    await createMember('M-UM-HIDDEN', phone);
+    const started = await startFrame(phone, ip, 1);
+    const menu = await frame(started.sessionId, phone, '2', 2, ip);
+    expect(menu.state).toBe('activities');
+    const datePrompt = await frame(started.sessionId, phone, '8', 3, ip);
+    expect(datePrompt.state).toBe('activities.date');
+    const list = await frame(started.sessionId, phone, ddmmyyyy(hiddenDate), 4, ip);
+    expect(list.text).toContain('Hidden Media Service');
+    const key = rowKey(list.text, 'Hidden Media Service');
+
+    // Hide the occurrence by moving its event to a presbyter-only audience
+    // after the list was read; opening the stale row enters the real USSD
+    // service -> member media read path, which answers 404 for the now-hidden
+    // occurrence and maps it to an empty list.
+    const [presbyters] = await harness.db.query<{ id: string }>(
+      `select id from audiences where system_key = 'presbyters'`,
+    );
+    await replaceEventAudiences(harness.db, event.eventId, [presbyters!.id]);
+    const detail = await frame(started.sessionId, phone, key, 5, ip);
+    expect(detail.state).toBe('activities.event');
+    expect(detail.text).toContain('Hidden Media Service');
+    expect(detail.text).not.toContain('3 Media');
+    expect(detail.text).not.toContain('Hidden brochure');
+    expect(detail.text).not.toContain('bit.ly');
+    expect(detail.options.map((option) => option.key)).not.toContain('3');
+
+    const refused = await frame(started.sessionId, phone, '3', 6, ip);
+    expect(refused.state).toBe('activities.event');
+    expect(refused.text).toContain('Invalid');
+    expect(refused.text).not.toContain('Hidden brochure');
+
+    // The same hidden occurrence answers 404 on the member-scoped media read.
+    const read = await request(app)
+      .get(`/v1/members/M-UM-HIDDEN/occurrences/${event.occurrenceId}/media`)
+      .set(readHeaders);
+    expect(read.status).toBe(404);
+
+    // A fresh Activities read no longer lists the hidden event either.
+    const freshStart = await startFrame(phone, '10.70.5.2', 1);
+    const freshMenu = await frame(freshStart.sessionId, phone, '2', 2, '10.70.5.2');
+    await frame(freshStart.sessionId, phone, '8', 3, '10.70.5.2');
+    const freshList = await frame(
+      freshStart.sessionId,
+      phone,
+      ddmmyyyy(hiddenDate),
+      4,
+      '10.70.5.2',
+    );
+    expect(freshMenu.state).toBe('activities');
+    expect(freshList.text).not.toContain('Hidden Media Service');
   });
 
   it('renders the occurrence-media trigger inbox body with the title and short host/path (no scheme) at 182 and Nalo 120', async () => {

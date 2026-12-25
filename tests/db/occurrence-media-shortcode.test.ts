@@ -221,3 +221,18 @@ if (testDatabaseUrl) {
     return { db, close: scratch.drop };
   });
 }
+
+describe('consumePublicRateLimit fail-closed guard', () => {
+  it('refuses when the fixed-window upsert returns no row', async () => {
+    const db = {
+      query: async () => [],
+      exec: async () => {},
+      transaction: async () => {
+        throw new Error('not used');
+      },
+      close: async () => {},
+    } as unknown as Db;
+    const repo = new OccurrenceMediaRepository(db, createDbAssetStore());
+    expect(await repo.consumePublicRateLimit('198.51.100.9')).toBe(false);
+  });
+});

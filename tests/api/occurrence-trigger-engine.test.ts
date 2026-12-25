@@ -395,7 +395,7 @@ describe('occurrence triggers and fan-out', () => {
     expect(callsFor('sms').length).toBeGreaterThan(0);
   });
 
-  it('posts media once, renders title and media URL per channel (short SMS/USSD, full email, none in WhatsApp), and does not retrigger', async () => {
+  it('posts media once, renders title and shortened media URL per channel (SMS/email absolute https, USSD display host/path, WhatsApp title only), and does not retrigger', async () => {
     const created = await request(app)
       .post(`/v1/events/${eventId}/occurrences/${occToday}/media`)
       .set(writeHeaders)

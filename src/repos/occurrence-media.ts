@@ -279,7 +279,8 @@ export class OccurrenceMediaRepository {
        returning count`,
       [`m:${ip}`, PUBLIC_MEDIA_RATE_WINDOW_MINUTES],
     );
-    return (row?.count ?? 0) <= PUBLIC_MEDIA_RATE_LIMIT;
+    if (!row) return false;
+    return row.count <= PUBLIC_MEDIA_RATE_LIMIT;
   }
 
   async list(eventId: string, occurrenceId: string): Promise<OccurrenceMediaItem[]> {

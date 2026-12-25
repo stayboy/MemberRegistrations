@@ -1765,7 +1765,7 @@
     "49-media-post": {
       "mock": {
         "path": "mockups/v2-events/49-media-post.png",
-        "sha256": "c6e3297f49850ba759164466b2f229357083344e3cb051f8abdd433e89f5c698",
+        "sha256": "a70092bc57af7b33d4dbc83b9ed6b02dd6d1e4db4dba0da68197c2e59d26616f",
         "source": "mockups/v2-events/49-media-post.html"
       },
       "baseline": null,
@@ -1773,9 +1773,9 @@
       "signed": {
         "by": "owner",
         "at": "2026-12-25",
-        "sha256": "c6e3297f49850ba759164466b2f229357083344e3cb051f8abdd433e89f5c698"
+        "sha256": "a70092bc57af7b33d4dbc83b9ed6b02dd6d1e4db4dba0da68197c2e59d26616f"
       },
-      "note": "Re-cut 2026-12-24 to the owner's mock review: Post becomes Post live in the row, the dialog title (Post live 'Order of service'?) and its primary verb. The confirmation keeps the projected reach per channel, the copy that the notice carries the title and the short link while WhatsApp carries the title alone and no file is attached on any channel, and the typed acknowledgement 128 SMS requires; the backdrop is the re-cut detail with the inline description, the Occurrences · Sub-activities · Media · Offerings · Recurrence strip and the 320 px rail of four dashboard cards in two rows plus Notifications. Re-cut 2026-12-25 (owner-signed): the shortened first-party link is settled as the 10-char Crockford base32 placeholder `bit.ly/9c1e4a7b2d`, and the dialog's channel rule reads absolute https in email and SMS, host and path in the inbox and the USSD body, WhatsApp title-only. Status pills inside grids now take the uniform allowable width, so Held, Scheduled and Cancelled are equal width with the text centred behind the 1px border (2026-12-24). The page's date window is the occurrences grid's filter bar - the From/To fields plus the Next 30/60/90 toggles with 90 selected - but that bar is not in frame on this capture's tab or dialog (2026-12-24)."
+      "note": "Re-cut 2026-12-24 to the owner's mock review: Post becomes Post live in the row, the dialog title (Post live 'Order of service'?) and its primary verb. The confirmation keeps the projected reach per channel, the copy that the notice carries the title and the short link while WhatsApp carries the title alone and no file is attached on any channel, and the typed acknowledgement 128 SMS requires; the backdrop is the re-cut detail with the inline description, the Occurrences · Sub-activities · Media · Offerings · Recurrence strip and the 320 px rail of four dashboard cards in two rows plus Notifications. Re-cut 2026-12-25 (owner-signed): the shortened first-party link is settled as the 10-char Crockford base32 placeholder `bit.ly/9c1e4a7b2d`, and the dialog's channel rule reads absolute https in email and SMS, host and path in the inbox and the USSD body, WhatsApp title-only. Status pills inside grids now take the uniform allowable width, so Held, Scheduled and Cancelled are equal width with the text centred behind the 1px border (2026-12-24). The page's date window is the occurrences grid's filter bar - the From/To fields plus the Next 30/60/90 toggles with 90 selected - but that bar is not in frame on this capture's tab or dialog (2026-12-24). Parity re-cut 2026-12-25 (Tier 2 review): the typed-acknowledgement hint now includes \"Not a figure to work out.\" matching the build and the baseline; owner-signed 2026-12-25."
     },
     "50-media-post-no-notice": {
       "mock": {

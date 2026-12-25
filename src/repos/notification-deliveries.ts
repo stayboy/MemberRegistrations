@@ -562,9 +562,11 @@ function instanceValues(
 }
 
 /**
- * The same values with the flier and trigger media URL in the form the channel
- * renders (N-9, event-occurrence-media Q14): email names the absolute long
- * URL, SMS and the derived inbox the short first-party one.
+ * The same values with the flier and trigger media URL in the channel's form
+ * (N-9, event-occurrence-media Q14): email and SMS carry the absolute
+ * `https://<short-host>/<code>` shortened link, the derived inbox and USSD
+ * body show `<short-host>/<code>` without the scheme, and WhatsApp carries the
+ * title alone (no `mediaUrl` parameter).
  */
 function withLinks(
   values: NotificationValues,

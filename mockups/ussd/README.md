@@ -28,10 +28,10 @@ handset.
 | `07-my-profile-non-regular.png` | My Profile — Non-Regular attendance |
 | `08-activities-today.png` | Activities — today's events, with More (this week) and A date |
 | `09-activities-week.png` | Activities — this week |
-| `10-activity-detail.png` | Event detail on the minimal context — event, date/time and venue, with no offerings or expected-headcount line — carrying routes to attendance and giving, and `3 Media` only when the occurrence has at least one published, non-expired media item (Q20) |
-| `10b-activity-detail-no-media.png` | The same occurrence with no published media: the Media action is absent, so the conditional is drawn from both sides |
-| `10c-activities-media.png` | `activities.media`, reached by `10`'s `3 Media`: the occurrence's published items, two a page at 182, each as its title, its type (`PDF`/`Link`) and the shortened `bit.ly/<10-char>` link. Read-only, `9 Back` |
-| `10d-activities-media-nalo.png` | The same list at Nalo 120, one item a page (Q4): the event title and date, the first item with its `bit.ly/<10-char>` link, `0 More` while the second remains, `9 Back`. The venue line is dropped so the link stays on the page |
+| `10-activity-detail.png` | Event detail on the minimal context — event, date/time and venue (`9 Nov 2026 - 09:00` is the machine's `shortDate` + ` - ` + start time), with no offerings or expected-headcount line — carrying routes to attendance and giving, and `3 Media` only when the occurrence has at least one published, non-expired media item (Q20). 109/182 |
+| `10b-activity-detail-no-media.png` | The same occurrence with no published media: the Media action is absent, so the conditional is drawn from both sides. 101/182 |
+| `10c-activities-media.png` | `activities.media`, reached by `10`'s `3 Media`: the head `Media - Harvest Service` over `9 Nov 2026 - 09:00` and `Main Auditorium`, then the occurrence's published items, two a page at 182, each as its title, its type and the shortened `bit.ly/<10-char>` link (`PDF - bit.ly/9c1e4a7b2d`, `Link - bit.ly/4b7d2e9a0c`). Read-only, `9 Back`. 155/182 |
+| `10d-activities-media-nalo.png` | The same list at Nalo 120, one item a page (Q4): the event title and date, the first item with its `bit.ly/<10-char>` link, `0 More` while the second remains, `9 Back`. The venue line is dropped so the link stays on the page. 98/120 |
 | `11-welfare-list.png` | Welfare & Services — the top three eligible services, with More |
 | `12-welfare-list-all.png` | Welfare & Services — all eligible services |
 | `13-give-events.png` | Give — valid events |
@@ -66,14 +66,14 @@ handset.
 | `42-verify-profile.png` | My Profile for an identified, unverified member (Ama Mensah): demographics, ministries, attendance and shepherd, with `1 Verify contact` above `9 Back` — the initiation point |
 | `43-verify-sent.png` | After `1 Verify contact`: the notice `A code was sent to` / `Email a***@example.com` / `Open the link we sent.` / `9 Back` |
 | `44-ussd-console.png` | **Operator — the local-only USSD console** at 1440 x 900: the handset, the keypad and the per-frame log on Nalo (120), the console's default provider, showing the member menu with `5 Notifications` before `6 Profile` and `7 Exit` (so the profile is the `6` keypress) and the profile laid out as identity → `1 Verify contact` → data lines, with the attendance and shepherd lines dropped to fit (103/120 characters). Status **`target`**: re-cut over the owner's signature, which only the owner restores |
-| `48-inbox.png` | Notifications — the latest five, pending first (`4 new`), with `0 More` and `8 Alert settings`; row 1 is the posted-media notice's event (`Harvest Service`), because the inbox row is the event-derived title and the media title lives in the body † |
+| `48-inbox.png` | Notifications — the machine's inbox frame: the head `Notifications - 4 new`, **two** rows at 182 (the older messages sit behind `0 More`, which is `inboxPageSize`'s cap at both budgets), then `7 Upcoming`, `8 Profile`, `9 Back`, `00 Main`; row 1 is the posted-media notice's event (`Harvest Service`), because the inbox row is the event-derived title and the media title lives in the body. 118/182 |
 | `49-inbox-empty.png` | Notifications — empty (`You have no notifications`), with `8 Alert settings` † |
-| `50-item-summary.png` | The posted-media notice's summary (`Harvest Service`, `Sun 09 Nov`): `1 Open`, `2 Mute this event`, `3 Mute this period`, `4 Mark read`, `9 Back` † |
-| `51-item-body.png` | The posted-media notice's body at 182, the parent frame for `51b`: event, date and venue, the media title and the shortened `bit.ly/<10-char>` link, `9 Back` † |
-| `51b-item-body-nalo.png` | The same media body at Nalo 120 on the shorter head: the media title and the shortened link stay on the one page, so no `0 More` † |
+| `50-item-summary.png` | The posted-media notice's summary as the machine draws it — head `Harvest Service` over the message's `compactDate` (`9 Nov`), then `1 Open`, `2 Mute event`, `3 Mute period`, `4 Read`, `9 Back`, `00 Main`. 77/182 |
+| `51-item-body.png` | The posted-media notice's body at 182, the parent frame for `51b`: the head `Harvest Service` / `9 Nov`, then the authored body — the media title `Order of service` and the shortened `bit.ly/<10-char>` link — then `9 Back`, `00 Main`. 71/182 |
+| `51b-item-body-nalo.png` | The same media body at Nalo 120. The built body is 71 characters, so this frame is the same text as `51` — one page, no `0 More`, no venue or time line (the built head carries neither). 71/120 |
 | `52-system-summary.png` | A system message's summary (`SMS blocked`, `9 Nov`): `1 Open` and `4 Mark read` only, no mute. The system body itself is not drawn; its missing date and venue are the rule, not an omission † |
 | `53-duration.png` | The shared mute/block duration: `1 30 days`, `2 90 days`, `3 A year` † |
-| `54-mute-confirm.png` | The mute confirmation: `Muted until 9 Dec 2026` / `Harvest Service` † |
+| `54-mute-confirm.png` | The mute confirmation as the machine draws it — `Muted 9 Dec` (`muted_until`'s short `Muted` with the row's `compactDate`), the snapshotted event `Harvest Service`, then `9 Back`, `00 Main`. 42/182 |
 | `55-settings.png` | Alert settings: `1 Muted items`, `2 Blocked channels`, `9 Back`, `00 Main menu` — no cadence row, because the handset has no register-wide alert setting (round `ussd-cadence-retire`) † |
 | `55b-settings-nalo.png` | The same settings at Nalo 120 (the parent frame is `55`), on the short glossary forms: `Settings`, `1 Muted`, `2 Blocked`, `9 Back`, `00 Main menu` † |
 | `56-muted-items.png` | Muted items — each mute with its end date † |
@@ -84,7 +84,9 @@ handset.
 | `62-blocked-item.png` | A blocked row's detail, from `2 Blocked channels`: `SMS blocked` / `Until 9 Dec 2026`, `1 Unblock` † |
 
 † Hand-written: the player has no state for the copy the shipped machine renders, so these frames are
-drawings, not `render()` output. `57` and `61`-`62` were cut from the `ussd-notification-code` round's
+drawings, not `render()` output — except the nine occurrence-media states (`10`, `10b`–`10d`, `48`,
+`50`, `51`, `51b`, `54`), whose drawn text **is** the machine's own and is pinned to it per state in
+`capture.mjs` (parity re-cut 2026-12-25, below). `57` and `61`-`62` were cut from the `ussd-notification-code` round's
 copy table — the two item details and the numbered block list are states the build has no renderer for
 yet — and the earlier notification frames share that basis; the cadence picker `60`, cut there too, is
 retired (below). `44`'s profile frame is
@@ -113,6 +115,39 @@ first item's link stays on the page. The copy is drawn at 182 characters per scr
 at Nalo's 120). The inbox row stays the event's name because the machine derives a message's title
 from its event (`src/ussd/machine.ts`, `messageTitle`); the media title is body copy there, which is
 why `48` changes by one event row and not by a new row shape.
+
+**Parity re-cut (2026-12-25, Tier 2 review).** The nine states above were drawn with the set's display
+conventions - a `·` separator, `Sun 09 Nov`-style dates and the long glossary forms - while the built
+machine renders GSM-03.38-safe wire text. The drawings now **are** the machine's frames, taken from
+`src/ussd/machine.ts`:
+
+| State | Built text, as drawn | Length |
+| ----- | -------------------- | ------ |
+| `10` | head `Harvest Service` / `9 Nov 2026 - 09:00` / `Main Auditorium`, blank, `1 Attendance summary` / `2 Give to an offering` / `3 Media` / `9 Back` | 109/182 |
+| `10b` | the same without `3 Media` | 101/182 |
+| `10c` | `Media - Harvest Service` / `9 Nov 2026 - 09:00` / `Main Auditorium`, blank, `Order of service` / `PDF - bit.ly/9c1e4a7b2d` / `Watch the service live` / `Link - bit.ly/4b7d2e9a0c` / `9 Back` | 155/182 |
+| `10d` | the same head at 120 with the venue dropped, one item, `0 More`, `9 Back` | 98/120 |
+| `48` | `Notifications - 4 new` / `1 Harvest Service - 9 Nov` / `2 Communion Service - 9 Nov` / `0 More` / `7 Upcoming` / `8 Profile` / `9 Back` / `00 Main` | 118/182 |
+| `50` | `Harvest Service` / `9 Nov` / `1 Open` / `2 Mute event` / `3 Mute period` / `4 Read` / `9 Back` / `00 Main` | 77/182 |
+| `51` | `Harvest Service` / `9 Nov` / `Order of service` / `bit.ly/9c1e4a7b2d` / `9 Back` / `00 Main` | 71/182 |
+| `51b` | the same text at 120 - identical by construction, so its PNG is byte-identical to `51` | 71/120 |
+| `54` | `Muted 9 Dec` / `Harvest Service` / `9 Back` / `00 Main` | 42/182 |
+
+What moved, in product terms: the `·` between a label and its value is the frame's ` - ` separator
+(`SEPARATOR`); `9 Nov 2026 - 09:00` is `shortDate` + separator + start time, and the notification dates
+are `compactDate` (`9 Nov`, `Muted 9 Dec`); the handset glossary shorts replace the long forms
+(`2 Mute event`, `3 Mute period`, `4 Read`, `Muted`); the inbox is **two** rows at both budgets with the
+rest behind `0 More` (`inboxPageSize`), and its footer is `7 Upcoming` / `8 Profile` / `9 Back` /
+`00 Main` because the Alert settings home is retired; the item body carries **no** venue or time line,
+which is the build's head, and it is short enough that the 120 cut is the 182 frame; `54` shortens to
+`Muted 9 Dec`. `capture.mjs` now pins each of the nine to its built text (`BUILT_FRAMES`) and fails the
+capture when a drawing drifts, so the guard names the frame's contents, not only its box.
+
+The two things this raises for the owner: `51b` no longer differs from `51` (retire it, or keep it as the
+120-budget record), and `48` now draws the built two rows, so the five-row drawing the round recorded
+against AC-20/N-11 is gone - but the catalogue's "latest three (two at Nalo's 120)" still disagrees with
+the build's two rows at both budgets (`inboxPageSize` caps at two), and that reconciliation is not a
+drawing decision.
 
 **Retired: `60-cadence.png`.** The global cadence picker is gone from the handset (round
 `ussd-cadence-retire`): a register-wide kind filter has no event context, so it pushed members into

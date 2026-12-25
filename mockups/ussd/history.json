@@ -216,7 +216,14 @@
           "version": 3,
           "at": "2026-12-25",
           "sha256": "1c6d08bf362c794d978f2305e7bc551eb1cb2c0fe321fca3d70cbc92f96191a5",
-          "change": "owner review 2026-12-25: the `3 offerings - 312 expected` context line is gone, so the detail is event, date/time, venue and the actions only (`3 Media` still conditional); 109 characters at 182"
+          "change": "owner review 2026-12-25: the `3 offerings - 312 expected` context line is gone, so the detail is event, date/time, venue and the actions only (`3 Media` still conditional); 109 characters at 182",
+          "archived": "mockups/_archive/ussd/10-activity-detail-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-12-25",
+          "sha256": "b9cbafb556b0bb2612da2b2321b4689aa0c10cef0c40c8a5bd4aa72a5f205957",
+          "change": "parity re-cut 2026-12-25 (Tier 2 review): the drawn frame is the machine text - `9 Nov 2026 - 09:00` (shortDate + ` - ` SEPARATOR + start time) instead of `Sun 09 Nov - 09:00`; 109/182"
         }
       ]
     },
@@ -234,7 +241,14 @@
           "version": 2,
           "at": "2026-12-25",
           "sha256": "3cd108024e6ac55d0e6b5a88da9d4f766ef9d5b1cfe8cb96cdfe58615a07964b",
-          "change": "owner review 2026-12-25: the same minimal context with the same line removed and no Media action; 101 characters at 182"
+          "change": "owner review 2026-12-25: the same minimal context with the same line removed and no Media action; 101 characters at 182",
+          "archived": "mockups/_archive/ussd/10b-activity-detail-no-media-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-12-25",
+          "sha256": "0df1938503d429c3c399ee01ff64069d5be9f9c096a7913122f3477e1f4c64e1",
+          "change": "parity re-cut 2026-12-25 (Tier 2 review): the same detail without media, drawn from the machine - `9 Nov 2026 - 09:00`, no `3 Media`; 101/182"
         }
       ]
     },
@@ -273,7 +287,14 @@
           "version": 5,
           "at": "2026-12-25",
           "sha256": "76793a080f2cede85ec50acbdd609bc229b4987d447c938ebf68f6142732c364",
-          "change": "alphanumeric short-code amendment (owner 2026-12-25, spec b5a4411): each item carries the settled 10-character Crockford base32 link `bit.ly/9c1e4a7b2d` and `bit.ly/4b7d2e9a0c` (host and path, no scheme) in place of the 12-hex code; two items at 182, read-only, `9 Back`; 155 characters"
+          "change": "alphanumeric short-code amendment (owner 2026-12-25, spec b5a4411): each item carries the settled 10-character Crockford base32 link `bit.ly/9c1e4a7b2d` and `bit.ly/4b7d2e9a0c` (host and path, no scheme) in place of the 12-hex code; two items at 182, read-only, `9 Back`; 155 characters",
+          "archived": "mockups/_archive/ussd/10c-activities-media-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-12-25",
+          "sha256": "0d221a66760c9badd1f86fc4f8644a0fed764d534b6ae1e0755fc53527cb63dc",
+          "change": "parity re-cut 2026-12-25 (Tier 2 review): the list is the machine text - head `Media - Harvest Service` / `9 Nov 2026 - 09:00`, each item `PDF - <link>` / `Link - <link>`; 155/182 (tests/unit/ussd-media.test.ts)"
         }
       ]
     },
@@ -290,7 +311,14 @@
           "version": 2,
           "at": "2026-12-24",
           "sha256": "b1cb7bcfb4d6e73ae89dfe7837460e6a33fcfd6eea85b8795cea99c9387a0e32",
-          "change": "row 1 becomes the posted-media notice's event row (`Harvest Service`), because the inbox row is the event-derived title; `Midweek` leaves the five-row page and the `4 new` pending count still adds up"
+          "change": "row 1 becomes the posted-media notice's event row (`Harvest Service`), because the inbox row is the event-derived title; `Midweek` leaves the five-row page and the `4 new` pending count still adds up",
+          "archived": "mockups/_archive/ussd/48-inbox-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-12-25",
+          "sha256": "08ea5dd9a3b150202c9cbc44658905e706b584be283ffaf2797f8f3ec9bf2bcc",
+          "change": "parity re-cut 2026-12-25 (Tier 2 review): the inbox is the machine frame - `Notifications - 4 new`, two rows at 182 with the rest behind `0 More` (inboxPageSize caps at two), `7 Upcoming` / `8 Profile` / `9 Back` / `00 Main`; the retired `8 Alert settings` and the ` - ` separator replace the five-row sketch; 118/182"
         }
       ]
     },
@@ -307,7 +335,14 @@
           "version": 2,
           "at": "2026-12-24",
           "sha256": "b2e10d92655375125e31ef4570ddf1dddf72d355439109beb6c08d24ecc86c3f",
-          "change": "the posted-media notice summary names `Harvest Service`, keeping `1 Open`, the two mutes and `4 Mark read`"
+          "change": "the posted-media notice summary names `Harvest Service`, keeping `1 Open`, the two mutes and `4 Mark read`",
+          "archived": "mockups/_archive/ussd/50-item-summary-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-12-25",
+          "sha256": "ad91a59eb9a2c4be8cb336a4313deb5aa761f4534d89e4baad69be2b5736436c",
+          "change": "parity re-cut 2026-12-25 (Tier 2 review): the summary is the machine frame - head `Harvest Service` / `9 Nov` (compactDate), the handset shorts `2 Mute event` / `3 Mute period` / `4 Read`, then `9 Back` / `00 Main`; 77/182"
         }
       ]
     },
@@ -352,7 +387,14 @@
           "version": 6,
           "at": "2026-12-25",
           "sha256": "a9b08c77adcff66d7b9c7982546367a0884a7beba4db849a28eb99c241dc27cd",
-          "change": "alphanumeric short-code amendment: the body carries the 10-character `bit.ly/9c1e4a7b2d` (host and path, no scheme); 93 characters at 182"
+          "change": "alphanumeric short-code amendment: the body carries the 10-character `bit.ly/9c1e4a7b2d` (host and path, no scheme); 93 characters at 182",
+          "archived": "mockups/_archive/ussd/51-item-body-v6.png"
+        },
+        {
+          "version": 7,
+          "at": "2026-12-25",
+          "sha256": "d37ee98156329b2d59228f18bdaaa49d088c02f66204ee2aaae971ecb1952fd1",
+          "change": "parity re-cut 2026-12-25 (Tier 2 review): the body is the machine frame - head `Harvest Service` / `9 Nov`, then the authored body `Order of service` / `bit.ly/9c1e4a7b2d`, then `9 Back` / `00 Main`; the drawn venue and time line is not in the build; 71/182"
         }
       ]
     },
@@ -397,7 +439,14 @@
           "version": 6,
           "at": "2026-12-25",
           "sha256": "66d5474b7b93500c81b466bf121049f1ef7a3c8f6ee1a83ba706daa02fb33263",
-          "change": "alphanumeric short-code amendment at Nalo 120: `bit.ly/9c1e4a7b2d` still fits the one page, so no `0 More`; 75/120"
+          "change": "alphanumeric short-code amendment at Nalo 120: `bit.ly/9c1e4a7b2d` still fits the one page, so no `0 More`; 75/120",
+          "archived": "mockups/_archive/ussd/51b-item-body-nalo-v6.png"
+        },
+        {
+          "version": 7,
+          "at": "2026-12-25",
+          "sha256": "d37ee98156329b2d59228f18bdaaa49d088c02f66204ee2aaae971ecb1952fd1",
+          "change": "parity re-cut 2026-12-25 (Tier 2 review): the Nalo 120 cut is the machine frame, which at 71 characters is the same text as `51` - no `0 More`, no venue line - so the two PNGs are identical by construction"
         }
       ]
     },
@@ -414,7 +463,14 @@
           "version": 2,
           "at": "2026-12-24",
           "sha256": "fa37a9d728b197bf40a618bb72aa24567913bb25358b44bbfd9593a92fe66ee2",
-          "change": "the mute confirmation names the notice's event (`Harvest Service`), following `50`"
+          "change": "the mute confirmation names the notice's event (`Harvest Service`), following `50`",
+          "archived": "mockups/_archive/ussd/54-mute-confirm-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-12-25",
+          "sha256": "23139ce340c0439774b4001f1d3c00b1d069da209dfde1d9a290a7d00374c1f7",
+          "change": "parity re-cut 2026-12-25 (Tier 2 review): the confirmation is the machine frame - `Muted 9 Dec` (`muted_until` short + compactDate) / `Harvest Service` / `9 Back` / `00 Main`; 42/182"
         }
       ]
     },
@@ -439,7 +495,14 @@
           "version": 3,
           "at": "2026-12-25",
           "sha256": "f9983b447a1a361ea177e1259f1507b89c8143f23a221819447a076b30b8d2ec",
-          "change": "alphanumeric short-code amendment: the first item carries `bit.ly/9c1e4a7b2d`, one item a page with `0 More` for the second and `9 Back`, the venue line still dropped so the link stays on the page; 98/120"
+          "change": "alphanumeric short-code amendment: the first item carries `bit.ly/9c1e4a7b2d`, one item a page with `0 More` for the second and `9 Back`, the venue line still dropped so the link stays on the page; 98/120",
+          "archived": "mockups/_archive/ussd/10d-activities-media-nalo-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-12-25",
+          "sha256": "c2d38d42d0a356e6de9b1a069021d4e048bcf13d569e9b422108706c75002082",
+          "change": "parity re-cut 2026-12-25 (Tier 2 review): the Nalo cut is the machine text - `Media - Harvest Service` / `9 Nov 2026 - 09:00`, one item, `0 More`, venue dropped; 98/120 (tests/unit/ussd-media.test.ts)"
         }
       ]
     }

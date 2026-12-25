@@ -39,15 +39,21 @@ own reminder calendar inside it:
 2. **Pledge reminders dispatch.** The notification tick — the existing crash-repair sweep —
    also finds due `pending` pledge reminders and sends them through the existing senders and
    skip gates, recording the outcome on the row and in a reminder ledger.
-3. **The member owns their pledge reminder schedule, in USSD.** From the event screen
+3. **The member owns their pledge reminder schedule, in USSD.** From the non-attended event detail
    (`3 Reminders`) a member sees and can add that event's member-added reminders, and from the
    pledge detail (`My pledges → 2 Reminders`) that pledge's pending reminders — add, move, change
-   channel or cancel within the live caps.
+   channel or cancel within the live caps. An attended event detail carries no Reminders entry in
+   v1: its actions are `1 Attendance summary`, `2 Give to an offering`, conditional `3 Media` and
+   `9 Back` (occurrence-media Q20; USSD spec Occurrence media paragraph). Removing the
+   attended-detail Reminders entry was decided on the owner-signed 10/10b drawings for v1;
+   member-added reminders remain reachable via the non-attended detail and pledge detail.
    The three default rows are the starting point, not a fixed fate. Officers keep the same verbs,
    with the authorisation pair mutes carry.
 4. **Member-added reminders on scheduled events.** Beyond the system/officer set, a member can
-   add their own reminder to a scheduled event they belong to (their pledge's event, or any event
-   whose audience they are in) — an extra nudge, metered against the plan's per-channel
+   add their own reminder to an event they belong to through the non-attended event detail's
+   `3 Reminders` (ceremony dates) or through the pledge detail's `2 Reminders` (their pledge's
+   event; an attended event detail carries no Reminders entry in v1, Q20 occurrence-media) — an
+   extra nudge, metered against the plan's per-channel
    allowance like every other send (never billed to the member). Always event-backed; there is no notification without an
    event.
 5. **Bounded quiet hours.** A member may set one short daily quiet window (at most four hours,
@@ -234,10 +240,11 @@ member_id is null` and `(event_id, date, member_id) where member_id is not null`
   adapters. Delivery rows do not exist for reminders; outcomes land on the reminder row
   (`sent`+`sent_at`, `failed`, `cancelled`) and in the ledger (below). A failed send waits for an
   officer's explicit Retry verb — the tick never auto-resends.
-- **The member owns the rows (USSD, event-first; 2026-12-22).** Reminders are found from the
-  thing they belong to, never from a settings home: an event's reminders open from the event
-  screen (`Activities → event → 3 Reminders`, screen `63` single-context: that event's own
-  member-added rows, `4 Add a reminder`, `5 Quiet hours`, `6 Mute this event`), each row
+- **The member owns the rows (USSD, event-first; 2026-12-22; reminders placement reconciled 2026-12-25).** Reminders are found from the
+  thing they belong to, never from a settings home: a non-attended event's reminders open from the non-attended event
+  detail (`Activities → event → 3 Reminders`, screen `63` single-context: that event's own
+  member-added rows, `4 Add a reminder`, `5 Quiet hours`, `6 Mute this event`; an attended event
+  detail carries no Reminders entry in v1, occurrence-media Q20), each row
   opening its detail (`64`: move date, change channel, cancel); pledge reminders open from the
   pledge (`04 Offerings → 3 My pledges → pledge detail (20b) → 2 Reminders → 69`), the detail
   keeping `1 Pay now` into today's confirm unchanged. One screen each: `69` shows only that
@@ -510,6 +517,13 @@ where status in ('pending','failed')`; the reminder ledger references it by id. 
   delivery guarantee.
 
 ## Change log
+
+- **2026-12-25 (reminders entry placement reconciled with occurrence-media Q20).** Tier 2 round-3
+  P1 fix. The USSD event detail follows the owner-signed round-3 mocks: attended event detail
+  carries `1 Attendance summary`, `2 Give to an offering`, conditional `3 Media`, `9 Back` and no
+  Reminders key; reminders open from the non-attended event detail (`3 Reminders`, screen 63) and
+  from pledge detail (`2 Reminders`, screen 69). Member-added reminders therefore attach through
+  those two entries in v1. Status: amendment applied — awaits §2 review and owner re-approval.
 
 - **2026-12-21 (life-events occurrence grill).** Owner-answered grill round
   `life-events-occurrence-grill` (20 questions, all yes; Q5: no automatic broadcast, an explicit

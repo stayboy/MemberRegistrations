@@ -4131,7 +4131,14 @@
           "version": 16,
           "at": "2026-12-25",
           "sha256": "c6e3297f49850ba759164466b2f229357083344e3cb051f8abdd433e89f5c698",
-          "change": "re-cut 2026-12-25 (alphanumeric short-code amendment, spec b5a4411): the hint names the settled 10-character Crockford base32 link bit.ly/9c1e4a7b2d — host and path — in email, SMS, inbox and the USSD body, keeps the absolute https:// form noted for email and SMS, and keeps WhatsApp title-only with no file attached; the dialog is otherwise the 2026-12-24 cut’s"
+          "change": "re-cut 2026-12-25 (alphanumeric short-code amendment, spec b5a4411): the hint names the settled 10-character Crockford base32 link bit.ly/9c1e4a7b2d — host and path — in email, SMS, inbox and the USSD body, keeps the absolute https:// form noted for email and SMS, and keeps WhatsApp title-only with no file attached; the dialog is otherwise the 2026-12-24 cut’s",
+          "archived": "mockups/_archive/v2-events/49-media-post-v16.png"
+        },
+        {
+          "version": 17,
+          "at": "2026-12-25",
+          "sha256": "a70092bc57af7b33d4dbc83b9ed6b02dd6d1e4db4dba0da68197c2e59d26616f",
+          "change": "re-cut 2026-12-25 (copy parity with the built dialog): the typed-acknowledgement hint gains the built sentence \"Not a figure to work out.\" after \"...the 100 this church confirms.\" (ui/src/pages/OccurrenceTriggerParts.tsx); the settled 10-character Crockford base32 link bit.ly/9c1e4a7b2d and every other line are the b5a4411 cut’s"
         }
       ],
       "corrections": [

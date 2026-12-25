@@ -306,7 +306,8 @@ attached to that occurrence:
   behind one per-client-IP fixed-window rate limiter (60 requests/min/IP, Postgres-backed through the
   shared `auth_rate_limits` table with key `m:<ip>`, counting 200/302/404/410 equally, `429
 rate_limited` with `Cache-Control: no-store`, never echoing the token). The short host is configured by a validated `MEDIA_SHORT_BASE_URL` setting (default
-  `PUBLIC_BASE_URL` in development/tests; required in production when distinct; maximum host length 19
+  `PUBLIC_BASE_URL` in development/tests; required explicitly in production, where it may equal
+  `PUBLIC_BASE_URL`; maximum host length 19
   characters with the 10-char code so USSD `10c` keeps two items inside 182), with owner-side
   DNS/custom-domain/TLS routed to the same deployment; rollback changes only which base new links mint
   from, never removes the old host or route. The public route exposes only the capability token,
@@ -431,7 +432,7 @@ rate_limited` with `Cache-Control: no-store`, never echoing the token). The shor
   inert/read-only boundaries; portal landing/dialog/editor surfaces per signed mocks (preview/Post
   copy updated to the shortened link).
 - **Short-link config and code.** Assert `MEDIA_SHORT_BASE_URL` validation, default `PUBLIC_BASE_URL`
-  in development/tests, the production-required-when-distinct rule, the 19-character short-host cap,
+  in development/tests, the production-required-explicitly rule (may equal `PUBLIC_BASE_URL`), the 19-character short-host cap,
   and the short-host route serving the same live resolver (statuses, headers, `no-store`); assert the
   10-char Crockford base32 code encodes the first 50 token bits (50 bits) and resolves through the
   12-hex prefix lookup + full-code verification, case-insensitive input with I/L→1/O→0 and hyphens
@@ -543,6 +544,10 @@ this amended text awaits §2 confirmation and explicit owner re-approval.
 
 ## Change log
 
+- **2026-12-25 (Tier 2 round-3 reconciliation).** `MEDIA_SHORT_BASE_URL` production rule clarified:
+  required explicitly in production, where it may equal `PUBLIC_BASE_URL` (development/tests default
+  `PUBLIC_BASE_URL`); matches the implemented config and the P2 reconciliation. Awaits §2 review and
+  owner re-approval.
 - **2026-12-25 (alphanumeric-code amendment; grill `occurrence-media-alphanumeric-code-grill`, owner
   answers Q1–Q10 all yes, Q3 agreed).** Replaces the 12-hex code with a **10-character Crockford base32
   code (50 bits)** on the first-party short host: alphanumeric 0–9 + letters excluding I/L/O/U,

@@ -305,16 +305,20 @@
       // The media list's one page: `pageSize` items (2 at the 182 reference, 1 at Nalo's 120 - Q4),
       // `0 More` while the fixture carries more, and the venue dropped on the 120 frame so the first
       // item's link still lands on the page. No row number: selecting one is not a thing USSD does.
+      // The text is the built frame's, not a display sketch (parity re-cut 2026-12-25): the head joins
+      // with the machine's ` - ` SEPARATOR and the date is `shortDate` + `startTime`
+      // (`9 Nov 2026 - 09:00`), each item line is `PDF - <link>` / `Link - <link>`
+      // (`mediaItemLines` in src/ussd/machine.ts; `tests/unit/ussd-media.test.ts` pins 155 and 98).
       function mediaText({ pageSize, page, venue }) {
         const start = page * pageSize;
         const visible = MEDIA.slice(start, start + pageSize);
         const more = MEDIA.length > start + pageSize;
         return [
-          'Media · Harvest Service',
-          'Sun 09 Nov · 09:00',
+          'Media - Harvest Service',
+          '9 Nov 2026 - 09:00',
           ...(venue ? ['Main Auditorium'] : []),
           '',
-          ...visible.flatMap((m) => [m.title, MEDIA_KIND[m.kind] + ' · ' + m.short]),
+          ...visible.flatMap((m) => [m.title, MEDIA_KIND[m.kind] + ' - ' + m.short]),
           ...(more ? ['0 More'] : []),
           '9 Back'
         ].join('\n');
@@ -374,20 +378,21 @@
               '00 Main menu'
             ].join('\n');
             break;
-          // Notifications (N-11). Hand-written from the round's copy table because the player has no
-          // notification states yet. `·` is the drawing's display separator; the machine's own frames
-          // join with ` - ` (src/domain/gsm7.ts), so these lines are not player output.
+          // Notifications (N-11). These frames are the machine's own text, pinned by state in
+          // `capture.mjs` (parity re-cut 2026-12-25): ` - ` is the frame's SEPARATOR, `9 Nov` is
+          // `compactDate`, the pending head is `Notifications - {n} new`, the inbox is two rows at
+          // both budgets with the older rows behind `0 More`, and the footer is `9 Back` +
+          // `00 Main` (the Alert settings home is retired, so `7 Upcoming` and `8 Profile` follow).
           case 'inbox':
             text = [
-              'Notifications · 4 new',
-              '1 Harvest Service · 9 Nov',
-              '2 Communion Service · 9 Nov',
-              '3 Youth Night · 9 Nov',
-              '4 SMS blocked · 9 Nov',
-              '5 Welfare plan · 5 Nov',
+              'Notifications - 4 new',
+              '1 Harvest Service - 9 Nov',
+              '2 Communion Service - 9 Nov',
               '0 More',
-              '8 Alert settings',
-              '9 Back'
+              '7 Upcoming',
+              '8 Profile',
+              '9 Back',
+              '00 Main'
             ].join('\n');
             break;
           case 'inbox-empty':
@@ -401,33 +406,29 @@
           case 'item-summary':
             text = [
               'Harvest Service',
-              'Sun 09 Nov · 09:00',
+              '9 Nov',
               '1 Open',
-              '2 Mute this event',
-              '3 Mute this period',
-              '4 Mark read',
-              '9 Back'
+              '2 Mute event',
+              '3 Mute period',
+              '4 Read',
+              '9 Back',
+              '00 Main'
             ].join('\n');
             break;
-          // The posted-media notice's body (round `occurrence-media-ussd`): the derived title and the
-          // occurrence head, then the authored body - the media title and the shortened media link
-          // (Q20). WhatsApp carries the title only; this channel may carry the link.
+          // The posted-media notice's body (round `occurrence-media-ussd`): the head the machine
+          // derives - the event's title and the message's `compactDate` - then the authored body,
+          // which is the media title and the shortened link (`{{mediaTitle}}\n{{mediaUrl}}` in the
+          // template). WhatsApp carries the title only; this channel may carry the link. The body is
+          // 71 characters, so the 120 frame (51b) is the same text on one page - both are pinned.
           case 'item-body':
-            text = [
-              'Harvest Service',
-              'Sun 09 Nov, 09:00 · Main Auditorium',
-              'Order of service',
-              MEDIA[0].short,
-              '9 Back'
-            ].join('\n');
-            break;
           case 'item-body-nalo':
             text = [
               'Harvest Service',
-              'Sun 09 Nov, 09:00',
+              '9 Nov',
               'Order of service',
               MEDIA[0].short,
-              '9 Back'
+              '9 Back',
+              '00 Main'
             ].join('\n');
             break;
           case 'system-summary':
@@ -436,8 +437,10 @@
           case 'duration':
             text = ['How long?', '1 30 days', '2 90 days', '3 A year', '9 Back'].join('\n');
             break;
+          // The mute confirmation is `notifications.muted`: the `muted_until` short (`Muted`) with
+          // the message's `compactDate`, then the snapshotted event name, then the footer.
           case 'mute-confirm':
-            text = ['Muted until 9 Dec 2026', 'Harvest Service', '9 Back'].join('\n');
+            text = ['Muted 9 Dec', 'Harvest Service', '9 Back', '00 Main'].join('\n');
             break;
           // The handset keeps no global alert setting (round `ussd-cadence-retire`): the settings screen
           // lists the mutes and the blocks only, and the stored cadence has no member surface.
@@ -536,12 +539,14 @@
           // occurrence has at least one published, non-expired item (Q20); `10b` draws the same
           // occurrence with none, so the action's absence is a drawn state too. The context is the
           // event, its date/time and its venue only - no offerings or expected-headcount count
-          // (owner review, 2026-12-25: USSD stays minimal).
+          // (owner review, 2026-12-25: USSD stays minimal). Parity re-cut 2026-12-25: the head is the
+          // machine's own (`activities.event` in src/ussd/machine.ts) - `shortDate` + ` - ` + the
+          // start time, and `9 Back` last with no `00 Main`, which that screen omits.
           case 'activity-detail': {
             const media = ctx.media === false ? [] : MEDIA;
             text = [
               'Harvest Service',
-              'Sun 09 Nov · 09:00',
+              '9 Nov 2026 - 09:00',
               'Main Auditorium',
               '',
               '1 Attendance summary',
