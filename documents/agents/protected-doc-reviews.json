@@ -5,7 +5,7 @@
     "build": "0813"
   },
   "fallback": {
-    "model": "mimo-v2.6-pro",
+    "model": "mistral-large-4",
     "provider": "ollama-cloud"
   },
   "reviews": [
@@ -749,6 +749,28 @@
       "at": "2026-12-25T15:08:16.579Z",
       "reason": "changes: 49-media-post re-pinned (a70092bc...) after the parity re-cut and its note extended with the typed-acknowledgement hint sentence \"Not a figure to work out.\"; all other states and entries untouched. why: Tier 2 round-3 REWORK parity fix; owner approved and re-signed 2026-12-25. rejected: touching 50-media-post-no-notice/81/83 pins (unchanged this pass) or rewriting the note history.",
       "attestation": "ACCEPT, no P1/P2/P3. Read exact bytes; git diff confirms the delta is exactly the 49-media-post pin (mock.sha256 == signed.sha256 == a70092bc..., owner 2026-12-25) and the one appended note sentence. The sentence is drawn in mockups/v2-events/49-media-post.png, present in 49-media-post.html:1032 and in the build (ui/src/pages/OccurrenceTriggerParts.tsx:128), so the note is truthful against drawing, source and build. OCC-MEDIA-POST/OCC-NO-ATTACH claims match the drawing (128 of 150, bit.ly/9c1e4a7b2d, no file attached on any channel, WhatsApp title alone); every quote into the amended occurrence-media spec lands verbatim; inventory unchanged and consistent; no PII or secrets. - reviewer-pro, ollama-cloud/mimo-v2.6-pro, peak window, 2026-12-25."
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "4a4617491d4f3e04c87c792a5aa7023c25abf3f9777e077aa5299c0d52e18e35",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/mistral-large-4, both-window lead, 2026-12-25)",
+      "model": "mistral-large-4",
+      "fallbackReason": "Owner direction 2026-12-25: ollama-cloud/mistral-large-4 leads reviewer-pro in both peak and off-peak and reviews its own promotion (precedent: the 2026-12-22 0813 retirement); the seat reviewed the exact working-tree bytes (shell denied in the seat, git diff unavailable; parent verified).",
+      "verdict": "accepted",
+      "at": "2026-12-25T21:14:00.874Z",
+      "reason": "changes: sections 3 and 10a now state reviewer-pro leads ollama-cloud/mistral-large-4 in both peak and off-peak (owner, 2026-12-25, after the blind real-round A/B); peak following rungs are the mimo chain and off-peak following rungs the 1214 rungs; the moot leading-rung-other-than-mistral-large-4 parks sentence is replaced by the general disabled-rung rule. why: the owner directed mistral-large-4 first in both windows on the A/B (mistral 20/20 format, 0 false-pass-P1, 10/10 stability; ergo 20/20 format, 0 extras; mimo 17/20 format with 3 malformed JSON answers and 1/10 false-pass-P1 under fail-closed scoring), superseding the 2026-12-21 peak mimo lead. rejected: leaving peak on the mimo lead; changing the worker or grill rankings; reopening historical directions.",
+      "attestation": "ACCEPT on the exact working-tree bytes: sections 3 and 10a lead mistral-large-4 in both windows, peak followers mimo chain and off-peak followers 1214 rungs, no sentence calls mimo the peak lead, the moot parks sentence is replaced coherently by the disabled-rung rule, and seats.json matches. One P2 on seats.json $comment (stale 0813 sentence) was fixed after the review; the protected AGENTS.md bytes are unchanged. - reviewer-pro, ollama-cloud/mistral-large-4, 2026-12-25."
+    },
+    {
+      "path": "documents/agents/orchestrator-policy.md",
+      "sha256": "6833528a89524ee0149ff463adb38551e1f0f8cb690ac5e7c018df76c7f84dae",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/mistral-large-4, both-window lead, 2026-12-25)",
+      "model": "mistral-large-4",
+      "fallbackReason": "Owner direction 2026-12-25: ollama-cloud/mistral-large-4 leads reviewer-pro in both peak and off-peak and reviews its own promotion (precedent: the 2026-12-22 0813 retirement); the seat reviewed the exact working-tree bytes (shell denied in the seat, git diff unavailable; parent verified).",
+      "verdict": "accepted",
+      "at": "2026-12-25T21:14:00.874Z",
+      "reason": "changes: the Seats paragraph, Reviewer table row and reviewer paragraph now say the reviewer/plan-gate/spec-review/acceptance class leads ollama-cloud/mistral-large-4 in both periods (owner, 2026-12-25, after the blind A/B), with the window ordering the rungs behind it; the dated re-rank list adds 2026-12-25. why: same owner direction, keeping policy, AGENTS.md and seats.json in agreement. rejected: leaving the reviewer class described as windowed lead with the window moving the first candidate; touching other classes rankings.",
+      "attestation": "ACCEPT on the exact working-tree bytes: Seats paragraph, Reviewer table row and reviewer paragraph all state the reviewer class leads ollama-cloud/mistral-large-4 in both periods with the window ordering the rungs behind it, agreeing with AGENTS.md and seats.json; no other class ranking changed. - reviewer-pro, ollama-cloud/mistral-large-4, 2026-12-25."
     }
   ],
   "previousWindowSeats": [
