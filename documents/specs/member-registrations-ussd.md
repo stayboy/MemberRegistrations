@@ -21,6 +21,12 @@ main menu gains `5 Event access` before `6 Exit`, the host sub-flow `access.code
 Activities path still has no Media action. This verified-anonymous-access amendment was **approved
 by the owner on 2026-12-25** after §2 review ACCEPT (`ollama-cloud/mimo-v2.6-pro`) and diff-glance
 CONFIRMED; the standalone rules live in `member-registrations-verified-anonymous-access.md`.
+**Post-approval menu-label amendment 2026-12-25** (menu grill `verified-anonymous-menu-grill`, owner
+answers Q1 A/Q2/Q5): `Event access` stays top-level on the anonymous main menu (`5 Event access`,
+`6 Exit`; Back to main); the top-level menu label `Activities` is renamed `Events` in both anonymous
+and member menus (glossary key `menu.activities`; internal `activities.*` keys and the verified
+`1 Activities` sub-activity label stay unchanged). Amended text received §2 review ACCEPT
+(`ollama-cloud/mistral-large-4`) and was approved by the owner 2026-12-25.
 Ticket 24 expands into
 24a-24d. Supersedes the narrow USSD bullets in `member-registrations-events-offerings.md` (FR-31,
 FR-41); the offering, contribution and pledge contracts there still govern the money paths.
@@ -185,12 +191,16 @@ code. No raw phone number is stored or logged.
   extra actions sit on that screen. On the Attendance status screen the extra actions are `1` a specific
   day, `2` period summary, `3` I was present (code) and, for presbyters, `4` clocking. There is one
   top-level entry per domain — no duplicate "my ..." item beside its action. The anonymous main menu is
-  Register, Offerings, Activities, Attendance, Event access, Exit (`1`–`6`; 2026-12-25
-  verified-anonymous-access amendment adds `5 Event access` before `6 Exit`); the member menu
-  replaces Register with Welfare & Services and gains **Notifications** immediately before My
-  Profile (no member Event access entry). The anonymous `Event access` flow (`access.code` →
-  `access.event` → `access.activities` / `access.media`) is a host sub-flow specified under
-  **Verified anonymous access** below and in `member-registrations-verified-anonymous-access.md`. `My Profile` gains `1 Verify contact` for an identified member (an owned phone or WhatsApp)
+  Register, Offerings, Events, Attendance, Event access, Exit (`1`–`6`; 2026-12-25
+  verified-anonymous-access amendment adds `5 Event access` before `6 Exit`, and the post-approval
+  menu-label amendment renames the top-level `menu.activities` label from `Activities` to `Events`);
+  the member menu replaces Register with Welfare & Services and gains **Notifications** immediately
+  before My Profile (same top-level `Events` label; no member Event access entry). Internal state,
+  screen and block keys remain `activities.*`; inside the verified flow `1 Activities` and
+  `access.activities` remain the occurrence sub-activity list. The anonymous `Event access` flow
+  (`access.code` → `access.event` → `access.activities` / `access.media`) is a host sub-flow
+  specified under **Verified anonymous access** below and in
+  `member-registrations-verified-anonymous-access.md`. `My Profile` gains `1 Verify contact` for an identified member (an owned phone or WhatsApp)
   with any owned contact unproven and no officer confirmation; the `verify.sent` notice renders the `status.verification_sent`
   copy ("A code was sent to <mask>. Open the link we sent."), parents to `profile` and accepts no
   six-digit code entry (only `9 Back`).
@@ -236,7 +246,7 @@ fits.
 | Key                              | Full                                                         | Short           |
 | -------------------------------- | ------------------------------------------------------------ | --------------- |
 | `menu.offerings`                 | Offerings                                                    | Offerings       |
-| `menu.activities`                | Activities                                                   | Activities      |
+| `menu.activities`                | Events                                                       | Events          |
 | `menu.attendance`                | Attendance                                                   | Attendance      |
 | `menu.welfare`                   | Welfare & Services                                           | Welfare         |
 | `menu.notifications`             | Notifications                                                | Notifications   |
@@ -289,6 +299,7 @@ fits.
 | `activities.media_pdf`           | PDF                                                          | PDF             |
 | `activities.media_link`          | Link                                                         | Link            |
 | `activities.media_link_sms`      | Link sent by SMS                                             | Link by SMS     |
+| `access.activities`              | Activities                                                   | Activities      |
 | `access.empty`                   | No media or activities                                       | No items        |
 | `access.link_fallback`           | Ask the office for the link                                  | Ask office      |
 | `attendance.day`                 | A specific day                                               | Day             |
@@ -562,12 +573,13 @@ attendance line and the shepherd. The anonymous Register entry prompts code, fir
 returns the request reference. Registration approval and code issuance (attendance codes and the
 event access code) are portal actions (24d), not USSD.
 
-**Verified anonymous access (2026-12-25; owner Q1–Q23).** This host sub-flow is owned by
-`member-registrations-verified-anonymous-access.md`; the USSD-specific screens, keys and guard are
-recorded here. The anonymous main menu adds `5 Event access` (`menu.event_access`) before
-`6 Exit`; the member menu gains no entry. `Event access` opens `access.code` — or `access.event`
-directly when the current session's verified state still passes the live check — and is always
-shown with no global existence check. `access.code` renders `Event access` plus the prompt
+**Verified anonymous access (2026-12-25; owner Q1–Q23; menu grill Q1 A/Q2/Q5).** This host sub-flow
+is owned by `member-registrations-verified-anonymous-access.md`; the USSD-specific screens, keys and
+guard are recorded here. The anonymous main menu is `1 Register / 2 Offerings / 3 Events /
+4 Attendance / 5 Event access / 6 Exit` (`5 Event access` (`menu.event_access`) stays top-level on
+the main menu; `Activities` label renamed `Events` in both menus; member menu gains no Event access
+entry). `Event access` opens `access.code` — or `access.event` directly when the current session's
+verified state still passes the live check — and is always shown with no global existence check. `access.code` renders `Event access` plus the prompt
 `Enter event code` (`prompt.event_code`), accepts a six-digit numeric code after trimming and
 ignoring ASCII whitespace/hyphens (other input is invalid), and returns generic
 `error.code_invalid` (`Invalid code`) for unknown/expired/voided/superseded/occurrence-ineligible
@@ -577,10 +589,11 @@ menu and `00 Main` returns to main. A valid code stores the verified code/occurr
 session context only (new call re-enters; no cookie or persistent grant), increments the code's
 aggregate redemption count/last-redeemed timestamp once per verification, and opens `access.event`.
 `access.event` is a read-only verified occurrence hub showing event, date/time and venue (venue
-dropped at Nalo 120) with fixed-key actions `1 Activities` (`menu.activities`, only when at least
+dropped at Nalo 120) with fixed-key actions `1 Activities` (`access.activities`, only when at least
 one scheduled sub-activity exists) and `2 Media` (`activities.media`, only when at least one allowed
 live media item exists), or `access.empty` (`No media or activities` / `No items`) when neither
-exists; `9 Back` returns to the anonymous main menu. `access.activities` lists the occurrence's
+exists; `9 Back` returns to the anonymous main menu. `access.activities` (head `Activities`,
+`access.activities`) lists the occurrence's
 currently scheduled (non-cancelled) sub-activities — name truncated to the 24-character event-name
 width, start time and optional end time in the event timezone — read-only, paged with the adapter's
 existing `media` pageSize key (two rows at 182, one at 120, `0 More`), `9 Back` to `access.event`.
@@ -1002,8 +1015,10 @@ remains a review artifact.
 - **Prior art.** Route-level Supertest + PGlite tests like `tests/api/attendances`,
   `contributions` and `offerings`: one app instance, real migrations, real rows asserted by query.
   The USSD tests drive the menu as a sequence of input frames and assert the prompts.
-- **Verified anonymous access (2026-12-25).** Drive the anonymous `5 Event access` flow through
-  `POST /ussd/session` and assert the main-menu keys (`5 Event access`/`6 Exit`), code prompt and
+- **Verified anonymous access (2026-12-25; menu-label amendment 2026-12-25).** Drive the anonymous
+  `5 Event access` flow through `POST /ussd/session` and assert the main-menu keys/labels
+  (`3 Events` in both anonymous and member menus, `5 Event access`/`6 Exit`), the verified
+  `1 Activities` sub-activity list using key `access.activities`, code prompt and
   normalisation, generic errors/attempt limit, session-only verified state and live loss, the
   `access.event` hub, `access.activities` sub-activity list and `access.media` list at 182 and Nalo
   120 (basic GSM 03.38, glossary completeness, `media` pageSize, `0 More`, truthful fallback never
@@ -1068,6 +1083,13 @@ remains a review artifact.
   `access.link_fallback`; the ordinary anonymous Activities path stays `Everyone`-only with no
   Media action. Standalone rules are in `member-registrations-verified-anonymous-access.md`. Status:
   approved 2026-12-25 after §2 ACCEPT and diff-glance CONFIRMED.
+- 2026-12-25: **post-approval menu-label amendment** (menu grill `verified-anonymous-menu-grill`,
+  owner Q1 A/Q2/Q5). `Event access` stays top-level on the anonymous main menu (`5 Event access`,
+  `6 Exit`); top-level menu label `Activities` renamed `Events` in both anonymous and member menus
+  (`menu.activities` glossary value `Events`; internal `activities.*` keys and state/screen/block
+  keys unchanged; verified `1 Activities` sub-activity list keeps its label via new glossary key
+  `access.activities` = `Activities`). Status: approved by the owner 2026-12-25 after §2 ACCEPT
+  (`ollama-cloud/mistral-large-4`).
 - 2026-12-25: **non-attended occurrence-detail numbering and reminders placement reconciled** (Tier 2
   round-3 P1). Attended detail carries `1 Attendance summary`, `2 Give to an offering`, conditional
   `3 Media`, `9 Back` and no Reminders entry; non-attended detail keeps `2 Give to an offering`,
