@@ -705,6 +705,50 @@
       "at": "2026-12-24T20:12:36.646Z",
       "reason": "changes: formatting-only prettier pass on the round-2 baseline README (UI workspace config; root prettier ignores ui/) - table column padding and prose re-wrapping only, non-whitespace text identical to the accepted 442c27d1 bytes; npm --prefix ui run format:check now clean; 135 rows, no duplicates/missing files. why: the protected-writer had formatted with the root config which ignored ui/, so the UI workspace format:check failed in verify:fast; the formatting pass makes the gate green without content change. rejected: editing the protected file from the parent (goes through protected-writer); any content change (none).",
       "attestation": "Re-reviewed ui/e2e/baseline/README.md after a formatting-only prettier pass: recomputed sha256 2f65156a3692ed4594cd5434660f301ca7668b5a3d7fb0cb1ee13a5d79a6b607 matches the parent-normalized hash; the delta from the previously accepted bytes (442c27d1) is whitespace-only (table padding, prose re-wrap) with identical non-whitespace text, the table still holds 135 unique rows, the verify-coverage sentence, round note and no-rule-changed statement are intact; verdict unchanged. - reviewer-pro, ollama-cloud/mistral-large-4, off-peak lead, 2026-12-24."
+    },
+    {
+      "path": "documents/mock-claims/ussd.json",
+      "sha256": "fc8b28c91d93a1503e80fa65620f0f1fe905bfc567a68b66b6be84bfd829dc8d",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/mimo-v2.6-pro, peak lead, 2026-12-25)",
+      "model": "mimo-v2.6-pro",
+      "fallbackReason": "Peak window lead per section 10a ranking (mimo chain, owner 2026-12-21); shell hash recomputation was permission-denied in the seat, parent recomputed and the guard verifies.",
+      "verdict": "accepted",
+      "at": "2026-12-25T12:58:06.213Z",
+      "reason": "changes: round-3 occurrence-media-ussd USSD mock catalogue - owner-signed 2026-12-25 states: re-cut activity-detail, inbox, item-summary, item-body, item-body-nalo, mute-confirm and new activity-detail-no-media, activities-media, activities-media-nalo (10-char Crockford base32 short-link placeholder, minimal context, conditional 3 Media, Nalo-120 one item + 0 More); occurrence spec added to specs; story UM and 7 spec-required prose entries (UM-10-MEDIA, UM-10B-NO-MEDIA, UM-10C-SCREEN, UM-10C-LIST, UM-10C-NO-AUTHOR, UM-10C-NALO, UM-BODY-URL) plus one ussd-notifications prose inventory row; UN-20-BODY/NALO and UN-N11-MUTED claim texts refreshed for the drawings. REWORK on inbox note contradiction, UN-20-INBOX claim/quote rewrite vs AC-20, and weak read-only quote was fixed (inbox note wording corrected; UN-20-INBOX restored byte-identical to HEAD so the pre-existing AC-20 latest-three vs five-row drawing gap stays outside this diff and is logged in documents/backlog.md; UM-10C-NO-AUTHOR quote replaced with the full Q20 pageSize/read-only sentence) and confirmed ACCEPT. why: the owner signed all 13 round-3 states 2026-12-25 after the tinyurl/shortcode/alphanumeric spec amendments; the USSD mock catalogue must pin the signed drawings before the worker builds the USSD Media screen. rejected: amending AC-20/N-11 in this protected-catalogue pass (separate behaviour spec amendment with section 2 review, logged as backlog); leaving UN-20-INBOX rewritten or the note contradiction (REWORK).",
+      "attestation": "Re-reviewed the exact text of documents/mock-claims/ussd.json at normalized sha256 fc8b28c91d93a1503e80fa65620f0f1fe905bfc567a68b66b6be84bfd829dc8d after REWORK: the inbox note pending-count wording now matches the drawing, UN-20-INBOX is restored byte-identical to the committed claim and full AC-20 quote with the diff no longer touching it (pre-existing AC-20-vs-five-row-drawing gap routed to the round doc/backlog), and UM-10C-NO-AUTHOR carries the fuller verbatim pageSize/read-only quote (spec lines 328-329); 9 signed pins internally consistent and drawing-verified, quotes verbatim, inventory complete, no PII or secrets - verdict ACCEPT, findings closed. - reviewer-pro, ollama-cloud/mimo-v2.6-pro, peak window, 2026-12-25."
+    },
+    {
+      "path": "documents/mock-claims/v2-events.json",
+      "sha256": "d63550d93e9fd430fa46e3a27b6afb1543392b6ea84d131a786e78a0b5e3a068",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/mimo-v2.6-pro, peak lead, 2026-12-25)",
+      "model": "mimo-v2.6-pro",
+      "fallbackReason": "Peak window lead per section 10a ranking (mimo chain, owner 2026-12-21); shell hash recomputation was permission-denied in the seat, parent recomputed and the guard verifies.",
+      "verdict": "accepted",
+      "at": "2026-12-25T12:58:06.213Z",
+      "reason": "changes: round-3 portal copy re-cut for the settled shortened first-party link (10-char Crockford base32 placeholder bit.ly/9c1e4a7b2d; channel rule absolute https in email/SMS, host+path inbox/USSD, WhatsApp title-only) - owner-signed 2026-12-25 states 49-media-post, 50-media-post-no-notice, 81-template-trigger-variables, 83-template-trigger-preview re-pinned with signed blocks, baseline null and previousBaseline untouched, notes appended; OCC-MEDIA-POST claim text refreshed (128 of 150, shortened-link copy); no other state or entry moved. why: the owner signed all 13 round-3 states 2026-12-25; portal mocks must not contradict the amended shortened-link spec or the USSD drawings before the worker updates copy/fixtures and recaptures baselines. rejected: leaving signed portal mocks showing the old /m/9c1e form (drawing drift); rewriting OCC-TPL-VARS/PREVIEW texts or adding entries (quotes/anchors verified and unchanged). One P3 note-chronology polish queued, non-blocking.",
+      "attestation": "Reviewed the exact text of documents/mock-claims/v2-events.json (normalized sha256 d63550d93e9fd430fa46e3a27b6afb1543392b6ea84d131a786e78a0b5e3a068, parent-recomputed; reviewer hash recomputation unavailable - shell denied): 4 re-cut signed pins internally consistent and drawing-verified, OCC-MEDIA-POST claim and quote truthful and verbatim, no other state or entry moved; verdict ACCEPT (one P3 note-chronology polish). - reviewer-pro, ollama-cloud/mimo-v2.6-pro, peak window, 2026-12-25."
+    },
+    {
+      "path": "documents/mock-claims/ussd.json",
+      "sha256": "4b78d618e71b40c1eef9e75dbc5e07070372d5f696cfd54c12bae20a3d010a66",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/mimo-v2.6-pro, peak lead, 2026-12-25)",
+      "model": "mimo-v2.6-pro",
+      "fallbackReason": "Peak window lead per section 10a ranking (mimo chain); shell compute denied in seat, parent recomputed and guard verifies.",
+      "verdict": "accepted",
+      "at": "2026-12-25T15:08:16.579Z",
+      "reason": "changes: round-3 parity re-cut re-pins nine USSD states to the built GSM-7 wire text with rewritten notes; UN-20-BODY/UN-20-BODY-NALO claim texts updated to build text; REWORK fix rewrites three claim strings only - UN-20-SUMMARY to the drawn frame (Harvest Service, 9 Nov, 1 Open, 2 Mute event, 3 Mute period, 4 Read, 9 Back, 00 Main), UN-N11-MUTED to \"Muted 9 Dec\" for Harvest Service with 9 Back/00 Main, UM-10C-SCREEN head to \"Media - Harvest Service\". why: Tier 2 round-3 parity fix closing REWORK (2xP1 claim strings absent from signed drawings, 1xP2 head-separator glyph); owner approved and re-signed the re-cut states 2026-12-25. rejected: absorbing the AC-20 inbox gap into this diff (UN-20-INBOX byte-identical, gap in documents/backlog.md); changing ids, quotes, anchors, expect/class/control or inventory shape (P3 pre-existing left).",
+      "attestation": "ACCEPT, no P1/P2/P3. Confirmation pass on exact bytes after REWORK: git diff shows the delta versus the REWORK bytes is exactly the three claim strings at lines 838, 988 and 1132 - nothing else moved. Each fixed string is verbatim in the owner-signed drawing it asserts (50-item-summary.png, 54-mute-confirm.png, 10c head per build SEPARATOR=\" - \", src/domain/gsm7.ts:24), closing both unsatisfiable image assertions and the head-glyph misquote. All prior findings carry over closed: nine re-pins have mock.sha256 == signed.sha256, signed by owner 2026-12-25; notes truthful against the eight inspected PNGs (51/51b byte-identical) and the build; every spec.quote verbatim; inventory consistent; no PII or secrets. Guard 77/77 and pin==disk reported by parent. - reviewer-pro, ollama-cloud/mimo-v2.6-pro, peak window, 2026-12-25."
+    },
+    {
+      "path": "documents/mock-claims/v2-events.json",
+      "sha256": "65261f13542e1741f38bca7601b17232b5772f75f75466520a933495acac034b",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/mimo-v2.6-pro, peak lead, 2026-12-25)",
+      "model": "mimo-v2.6-pro",
+      "fallbackReason": "Peak window lead per section 10a ranking (mimo chain); shell compute denied in seat, parent recomputed and guard verifies.",
+      "verdict": "accepted",
+      "at": "2026-12-25T15:08:16.579Z",
+      "reason": "changes: 49-media-post re-pinned (a70092bc...) after the parity re-cut and its note extended with the typed-acknowledgement hint sentence \"Not a figure to work out.\"; all other states and entries untouched. why: Tier 2 round-3 REWORK parity fix; owner approved and re-signed 2026-12-25. rejected: touching 50-media-post-no-notice/81/83 pins (unchanged this pass) or rewriting the note history.",
+      "attestation": "ACCEPT, no P1/P2/P3. Read exact bytes; git diff confirms the delta is exactly the 49-media-post pin (mock.sha256 == signed.sha256 == a70092bc..., owner 2026-12-25) and the one appended note sentence. The sentence is drawn in mockups/v2-events/49-media-post.png, present in 49-media-post.html:1032 and in the build (ui/src/pages/OccurrenceTriggerParts.tsx:128), so the note is truthful against drawing, source and build. OCC-MEDIA-POST/OCC-NO-ATTACH claims match the drawing (128 of 150, bit.ly/9c1e4a7b2d, no file attached on any channel, WhatsApp title alone); every quote into the amended occurrence-media spec lands verbatim; inventory unchanged and consistent; no PII or secrets. - reviewer-pro, ollama-cloud/mimo-v2.6-pro, peak window, 2026-12-25."
     }
   ],
   "previousWindowSeats": [

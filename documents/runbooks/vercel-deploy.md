@@ -9,10 +9,12 @@ The GitHub repository `stayboy/MemberRegistrations` is connected to the project,
 
 ## Environment
 
-| Variable           | Target              | Source                                           |
-| ------------------ | ------------------- | ------------------------------------------------ |
-| `DATABASE_URL`     | Production, Preview | Neon (Vercel Marketplace), **pooled** connection |
-| `API_BEARER_TOKEN` | Production, Preview | Generated secret; rotate as described below      |
+| Variable               | Target              | Source                                                                      |
+| ---------------------- | ------------------- | --------------------------------------------------------------------------- |
+| `DATABASE_URL`         | Production, Preview | Neon (Vercel Marketplace), **pooled** connection                            |
+| `API_BEARER_TOKEN`     | Production, Preview | Generated secret; rotate as described below                                 |
+| `PUBLIC_BASE_URL`      | Production          | Deployed public origin (flier links)                                        |
+| `MEDIA_SHORT_BASE_URL` | Production          | Shortened media-link host (≤19 chars); DNS/TLS routes it to this deployment |
 
 Names only — never copy values into the repository, a round doc, or a chat message. `.env.local` is
 gitignored and is the only local place a value may live.

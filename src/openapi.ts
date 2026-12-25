@@ -7307,7 +7307,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         get: {
           summary: 'List occurrence media available to a member at the occurrence date',
           description:
-            "Member-scoped read (bearer-authenticated; anonymous callers have no listing). Evaluates the event audience at the occurrence date for the member, and for an under-18 member's direct guardian per A-4 (only the direct `guardian` edge). Hidden, cancelled, archived or member-date occurrences answer the same 404. Returns only published non-expired items with their `/m/{token}` and short `/m/{16-hex}` capability URLs; never exposes other members' data. `Cache-Control: no-store`.",
+            "Member-scoped read (bearer-authenticated; anonymous callers have no listing). Evaluates the event audience at the occurrence date for the member, and for an under-18 member's direct guardian per A-4 (only the direct `guardian` edge). Hidden, cancelled, archived or member-date occurrences answer the same 404. Returns only published non-expired items with `url` the full `/m/{token}` path, `shortUrl` the absolute shortened first-party link `https://<short-host>/<10-char code>` and `shortToken` the 10-character Crockford base32 code (top 50 token bits, 0-9 + letters excluding I/L/O/U; input case-insensitive, I/L->1, O->0, hyphens ignored); never exposes other members' data. `Cache-Control: no-store`.",
           responses: {
             200: json('The member-visible occurrence media.', 'MemberOccurrenceMedia'),
             401: unauthorized,
@@ -7328,7 +7328,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         get: {
           summary: 'Public occurrence-media capability route',
           description:
-            'The public, unauthenticated capability route outside `/v1`: the unguessable token (full 64-hex or short 16-hex prefix) is the only credential and the response never carries member data. A live PDF streams with `Content-Type: application/pdf`, `Content-Disposition: attachment`, `X-Content-Type-Options: nosniff` and `Cache-Control: private, no-store`. A live link answers `302` to the stored HTTPS target with `Cache-Control: no-store` after a live token check. Withdrawn or expired items answer `410`; unknown, draft, cancelled-occurrence or archived-event tokens answer `404`.',
+            'The public, unauthenticated capability route outside `/v1`: the unguessable token (full 64-hex or legacy 16-hex prefix) is the only credential and the response never carries member data. A live PDF streams with `Content-Type: application/pdf`, `Content-Disposition: attachment`, `X-Content-Type-Options: nosniff` and `Cache-Control: private, no-store`. A live link answers `302` to the stored HTTPS target with `Cache-Control: no-store` after a live token check. Withdrawn or expired items answer `410`; unknown, draft, cancelled-occurrence or archived-event tokens answer `404`. Both `/m/*` and the configured short-host root route share one live resolver and one per-client-IP fixed-window rate limiter (60 requests/min/IP, Postgres-backed with key `m:<ip>`, counting 200/302/404/410 equally; over the limit answers `429 rate_limited` with `Cache-Control: no-store` and never echoes the token).',
           security: [],
           responses: {
             200: {
@@ -7350,6 +7350,48 @@ export function buildOpenApiDocument(): Record<string, unknown> {
             },
             404: notFound,
             410: problem('The media is withdrawn or expired (media_gone).'),
+            429: problem('Too many media requests from this address (rate_limited).'),
+          },
+        },
+      },
+
+      '/{code}': {
+        parameters: [
+          {
+            name: 'code',
+            in: 'path',
+            required: true,
+            description:
+              'A 10-character Crockford base32 code (50 bits from the token prefix); input is case-insensitive, with I/L->1, O->0 and hyphens ignored.',
+            schema: { type: 'string', pattern: '^[0-9A-Za-z-]{10,20}$' },
+          },
+        ],
+        get: {
+          summary: 'Shortened first-party occurrence-media capability route (short host only)',
+          description:
+            'Served only at the root of the configured `MEDIA_SHORT_BASE_URL` short host (never under `/m`): decodes the 10-character Crockford base32 code to its 50-bit value, looks up the 12-hex token prefix (at most two rows) and verifies the full re-encoded code before running the same live resolver, statuses and headers as `/m/{token}`. Invalid alphabet or length answers `404 media_not_found`. The same per-client-IP limiter answers `429 rate_limited` with `no-store`. Reserved paths (`/v1`, `/m`, `/auth`, `/gateway`, static/SPA paths) are never handled here.',
+          security: [],
+          responses: {
+            200: {
+              description: 'The PDF bytes.',
+              headers: {
+                'Content-Type': { schema: { type: 'string', enum: ['application/pdf'] } },
+                'Content-Disposition': { schema: { type: 'string', enum: ['attachment'] } },
+                'X-Content-Type-Options': { schema: { type: 'string', enum: ['nosniff'] } },
+                'Cache-Control': { schema: { type: 'string', enum: ['private, no-store'] } },
+              },
+              content: { 'application/pdf': { schema: { type: 'string', format: 'binary' } } },
+            },
+            302: {
+              description: 'Redirect to the stored HTTPS link target.',
+              headers: {
+                Location: { schema: { type: 'string' } },
+                'Cache-Control': { schema: { type: 'string', enum: ['no-store'] } },
+              },
+            },
+            404: notFound,
+            410: problem('The media is withdrawn or expired (media_gone).'),
+            429: problem('Too many media requests from this address (rate_limited).'),
           },
         },
       },

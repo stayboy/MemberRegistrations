@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isValidMediaShortBaseUrl } from '../domain/occurrence-media.js';
 
 export const DEFAULT_CORS_ORIGINS =
   'http://localhost:5173,http://127.0.0.1:4173,https://stayboy.github.io';
@@ -32,6 +33,16 @@ export const DEFAULT_VERIFICATION_LINK_BASE = 'http://localhost:5173/v';
  * nobody. Development and tests use the local API port; production must set it.
  */
 export const DEFAULT_PUBLIC_BASE_URL = 'http://localhost:3000';
+
+/**
+ * The shortened first-party media-link origin (event-occurrence-media Q17/Q20):
+ * links render `https://<short-host>/<10-char code>`. Development and tests
+ * default to PUBLIC_BASE_URL; production names it explicitly, and its host is
+ * capped at 19 characters so USSD `10c` keeps two items inside 182.
+ */
+const mediaShortBaseUrlSchema = z.string().url().refine(isValidMediaShortBaseUrl, {
+  message: `must be an http(s) URL with a host of at most 19 characters`,
+});
 
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
@@ -93,6 +104,9 @@ const envSchema = z.object({
   // The deployed public origin for absolute flier links (N-9); production has
   // no safe default, because a localhost poster serves nobody.
   PUBLIC_BASE_URL: z.string().url().default(DEFAULT_PUBLIC_BASE_URL),
+  // The shortened first-party media host (event-occurrence-media Q17/Q20);
+  // development/tests fall back to PUBLIC_BASE_URL, production must name it.
+  MEDIA_SHORT_BASE_URL: mediaShortBaseUrlSchema.optional(),
   // The flier store (notification spec N-9). `db` keeps the bytes in the
   // register so a clone with no bucket still runs; `s3` is MinIO in Compose and
   // R2 (or any S3 target) hosted. Path-style addressing is what MinIO requires.
@@ -112,7 +126,9 @@ const envSchema = z.object({
   NOTIFICATIONS_EMAIL_FROM: z.string().email().optional(),
 });
 
-export type Env = z.infer<typeof envSchema>;
+export type Env = Omit<z.infer<typeof envSchema>, 'MEDIA_SHORT_BASE_URL'> & {
+  MEDIA_SHORT_BASE_URL: string;
+};
 
 export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
   const parsed = envSchema.safeParse(source);
@@ -145,6 +161,14 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
     }
     if (env.PUBLIC_BASE_URL === DEFAULT_PUBLIC_BASE_URL) {
       throw new Error('PUBLIC_BASE_URL is required when NODE_ENV=production');
+    }
+    if (!env.MEDIA_SHORT_BASE_URL) {
+      throw new Error('MEDIA_SHORT_BASE_URL is required when NODE_ENV=production');
+    }
+    if (!isValidMediaShortBaseUrl(env.MEDIA_SHORT_BASE_URL)) {
+      throw new Error(
+        'MEDIA_SHORT_BASE_URL must be an http(s) URL with a host of at most 19 characters',
+      );
     }
     if (env.USSD_ENABLED) {
       if (env.USSD_GATEWAY_SECRET === DEFAULT_USSD_GATEWAY_SECRET) {
@@ -184,5 +208,12 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
     throw new Error('AUTH_SESSION_IDLE_MINUTES must not exceed AUTH_SESSION_ABSOLUTE_MINUTES');
   }
 
-  return env;
+  const mediaShortBaseUrl = env.MEDIA_SHORT_BASE_URL ?? env.PUBLIC_BASE_URL;
+  if (!isValidMediaShortBaseUrl(mediaShortBaseUrl)) {
+    throw new Error(
+      'MEDIA_SHORT_BASE_URL must be an http(s) URL with a host of at most 19 characters',
+    );
+  }
+
+  return { ...env, MEDIA_SHORT_BASE_URL: mediaShortBaseUrl };
 }

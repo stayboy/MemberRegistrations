@@ -51,6 +51,8 @@ export interface TestAppOptions {
   };
   /** The flier store (N-9); the default app keeps the bytes in the register. */
   flierStore?: FlierStore;
+  /** The shortened first-party media-link origin (Q17/Q20). */
+  mediaShortBaseUrl?: string;
   /** The queue publish and retry enqueue into; tests inject a double. */
   notificationQueue?: Queue;
   /** The deployed cadence; tests default to continuous. */

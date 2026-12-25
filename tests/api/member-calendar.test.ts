@@ -791,6 +791,17 @@ describe('the member reminder calendar in USSD and member-added reminders', () =
       });
     expect(pledge.status).toBe(201);
 
+    // The reminder calendar test exercises the non-attended detail (Q5: Give +
+    // Reminders), because the attended detail's signed round-3 actions are
+    // Attendance summary, Give and conditional Media.
+    await harness.db.query(
+      `update events
+          set event_type = 'non_attended', occurrence_source = 'manual',
+              start_date = $2::date, end_date = $2::date
+        where id = $1`,
+      [event.eventId, todayUtc()],
+    );
+
     // Event-first: Activities -> event detail -> 3 Reminders -> 4 Add a reminder.
     const ip = '10.11.0.1';
     const session = await start(phone, ip);

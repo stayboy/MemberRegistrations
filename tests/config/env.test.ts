@@ -29,6 +29,7 @@ const productionSecrets = {
   VERIFICATION_LINK_BASE: 'https://register.example.test/v',
   // The public origin absolute flier links are minted from (N-9).
   PUBLIC_BASE_URL: 'https://register.example.test',
+  MEDIA_SHORT_BASE_URL: 'https://bit.ly',
   USSD_GATEWAY_SECRET: 'production-ussd-gateway-secret',
   USSD_PHONE_PEPPER: 'production-ussd-phone-pepper',
   USSD_CODE_PEPPER: 'production-ussd-code-pepper',
@@ -82,6 +83,18 @@ describe('environment', () => {
         VERIFICATION_LINK_BASE: 'https://register.example.test/v',
       }),
     ).toThrow(/PUBLIC_BASE_URL/);
+
+    // The shortened host has no implicit production default either.
+    expect(() =>
+      base({
+        ...production,
+        VISITOR_PHONE_PEPPER: 'production-phone-pepper',
+        OTP_PEPPER: 'production-otp-pepper',
+        REGISTRATION_PHONE_KEY: 'production-registration-key',
+        VERIFICATION_LINK_BASE: 'https://register.example.test/v',
+        PUBLIC_BASE_URL: 'https://register.example.test',
+      }),
+    ).toThrow(/MEDIA_SHORT_BASE_URL/);
   });
 
   it('boots production with only the required names and both subsystems off', () => {
@@ -92,6 +105,7 @@ describe('environment', () => {
       REGISTRATION_PHONE_KEY: 'production-registration-key',
       VERIFICATION_LINK_BASE: 'https://register.example.test/v',
       PUBLIC_BASE_URL: 'https://register.example.test',
+      MEDIA_SHORT_BASE_URL: 'https://bit.ly',
     });
     expect(env.USSD_ENABLED).toBe(false);
     expect(env.PAYMENTS_ENABLED).toBe(false);
@@ -199,6 +213,7 @@ describe('environment', () => {
       REGISTRATION_PHONE_KEY: 'production-registration-key',
       VERIFICATION_LINK_BASE: 'https://register.example.test/v',
       PUBLIC_BASE_URL: 'https://register.example.test',
+      MEDIA_SHORT_BASE_URL: 'https://bit.ly',
       PAYMENTS_ENABLED: 'true',
       PAYMENT_GATEWAY_SECRET: 'production-payment-gateway-secret',
     });
@@ -276,6 +291,33 @@ describe('environment', () => {
       base({ NODE_ENV: 'test', VERIFICATION_LINK_BASE: 'https://example.test/v' })
         .VERIFICATION_LINK_BASE,
     ).toBe('https://example.test/v');
+  });
+
+  it('validates the shortened media-link host and defaults it to PUBLIC_BASE_URL', () => {
+    expect(base({ NODE_ENV: 'test' }).MEDIA_SHORT_BASE_URL).toBe('http://localhost:3000');
+    expect(
+      base({ NODE_ENV: 'test', PUBLIC_BASE_URL: 'https://api.example.test' }).MEDIA_SHORT_BASE_URL,
+    ).toBe('https://api.example.test');
+    expect(
+      base({ NODE_ENV: 'test', MEDIA_SHORT_BASE_URL: 'https://bit.ly' }).MEDIA_SHORT_BASE_URL,
+    ).toBe('https://bit.ly');
+    // 19 characters is the cap; 20 is refused so USSD 10c keeps two items in 182.
+    expect(
+      base({ NODE_ENV: 'test', MEDIA_SHORT_BASE_URL: 'https://abcdefghijklmnopqrs' })
+        .MEDIA_SHORT_BASE_URL,
+    ).toBe('https://abcdefghijklmnopqrs');
+    expect(() => base({ NODE_ENV: 'test', MEDIA_SHORT_BASE_URL: 'not-a-url' })).toThrow(
+      /MEDIA_SHORT_BASE_URL/,
+    );
+    expect(() =>
+      base({ NODE_ENV: 'test', MEDIA_SHORT_BASE_URL: 'https://abcdefghijklmnopqrst' }),
+    ).toThrow(/MEDIA_SHORT_BASE_URL/);
+    expect(() => base({ NODE_ENV: 'test', MEDIA_SHORT_BASE_URL: 'ftp://bit.ly' })).toThrow(
+      /MEDIA_SHORT_BASE_URL/,
+    );
+    expect(() =>
+      base({ NODE_ENV: 'test', MEDIA_SHORT_BASE_URL: 'https://user:pass@bit.ly' }),
+    ).toThrow(/MEDIA_SHORT_BASE_URL/);
   });
 
   it('rejects a PAYMENTS_ENABLED value other than true or false', () => {

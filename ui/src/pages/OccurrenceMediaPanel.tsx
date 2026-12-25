@@ -578,10 +578,12 @@ function PostMediaDialog({
                   zeroNotice="Email 0 · WhatsApp 0 · SMS 0 · Inbox 0 — the item is still visible to members at its link."
                 />
                 <Text size={200} className={styles.dialogHint}>
-                  The notice carries the title and the short link{' '}
-                  <span className={styles.mono}>{item.shortUrl}</span> in email, SMS, inbox and the
-                  USSD body; <b>WhatsApp carries the title alone</b>.{' '}
-                  <b>No file is attached on any channel</b>, in this round or in v1.
+                  The notice carries the title and the shortened link{' '}
+                  <span className={styles.mono}>{item.shortUrl.replace(/^https?:\/\//, '')}</span>{' '}
+                  in email, SMS, inbox and the USSD body (
+                  <span className={styles.mono}>https://</span> in email and SMS);{' '}
+                  <b>WhatsApp carries the title alone</b>. <b>No file is attached on any channel</b>
+                  , in this round or in v1.
                 </Text>
                 <TriggerAcknowledgementField
                   preview={preview}

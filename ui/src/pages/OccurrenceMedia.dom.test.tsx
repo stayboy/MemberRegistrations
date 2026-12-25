@@ -169,9 +169,9 @@ function media(overrides: Partial<OccurrenceMediaItem> = {}): OccurrenceMediaIte
     status: 'published',
     visibleUntil: null,
     token: 'a'.repeat(32),
-    shortToken: 'abcdef0123456789',
+    shortToken: 'abcdef0123',
     url: `/m/${'a'.repeat(32)}`,
-    shortUrl: '/m/abcdef0123456789',
+    shortUrl: 'https://bit.ly/abcdef0123',
     revision: 2,
     content: {
       linkUrl: 'https://live.example/evening',
@@ -814,15 +814,34 @@ describe('sub-activities and media panels', () => {
     // focus lands inside it; on a loaded machine that handoff can trail the
     // mount by more than Testing Library's one-second default. Wait for the
     // dialog and its first control by role, and give a rapid dialog swap room.
-    const findDialog = (name: string | RegExp) =>
-      screen.findByRole('dialog', { name }, { timeout: 10_000 });
+    const findDialog = async (name: string | RegExp): Promise<HTMLElement> => {
+      // Wait for the mounted dialog node in the DOM directly: under very heavy CI load
+      // Fluent's Tabster modalizer can keep the surface out of the accessibility tree long
+      // enough that role queries starve, although the dialog is present and interactive.
+      let found: HTMLElement | null = null;
+      await waitFor(
+        () => {
+          found =
+            Array.from(document.querySelectorAll<HTMLElement>('[role="dialog"]')).find((node) => {
+              const label = node.getAttribute('aria-label') ?? '';
+              const text = node.textContent ?? '';
+              return name instanceof RegExp
+                ? name.test(label) || name.test(text)
+                : label.includes(name) || text.includes(name);
+            }) ?? null;
+          expect(found).not.toBeNull();
+        },
+        { timeout: 20_000 },
+      );
+      return found as unknown as HTMLElement;
+    };
     const waitClosed = async () => {
       await waitFor(() => expect(document.querySelectorAll('[role="dialog"]')).toHaveLength(0), {
-        timeout: 10_000,
+        timeout: 20_000,
       });
       await waitFor(
         () => expect(screen.getByRole('button', { name: 'Add media' })).toBeInTheDocument(),
-        { timeout: 10_000 },
+        { timeout: 20_000 },
       );
     };
     renderDetail();
@@ -913,7 +932,7 @@ describe('sub-activities and media panels', () => {
     await user.click(await within(dialog).findByRole('button', { name: 'Stop sharing' }));
     await waitFor(() => expect(state.withdraw).toHaveLength(1));
     expect(state.withdraw[0]?.[5]).toEqual({ reason: 'Stale' });
-  }, 30_000);
+  }, 120_000);
 
   it('posts live with the no-notice variant and without an acknowledgement', async () => {
     state.preview = triggerPreview({

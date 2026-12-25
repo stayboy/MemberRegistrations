@@ -3,8 +3,16 @@
 **Status:** **APPROVED 2026-12-23 by the owner** — §2 review ACCEPT on `mistral-large-4` with
 four fixes confirmed (DRAFT 2026-12-23 captured by the `interview` verb with the `to-spec` skill;
 grill round `event-occurrence-media-grill` answered by the owner 2026-12-23 — Q1–Q26 all yes, Q4
-with the scheduled-trigger delta). Build follows in three chained rounds; each opens under its own
-named §17 gates.
+with the scheduled-trigger delta). **Amended 2026-12-25** (shortened first-party link — owner answers
+Q1–Q8 to `occurrence-media-tinyurl-grill`; **reopened short-code amendment 2026-12-25** — owner answers
+Q1–Q12 to `occurrence-media-shortcode-grill`: 12-hex code (48 bits), lowercase hex, `/m` + short-host
+per-IP rate limiter, mint-time prefix uniqueness, legacy routes live, `bit.ly/<12-hex>` mock placeholder;
+owner named the wire-contract and security/abuse review gates; **alphanumeric amendment 2026-12-25** —
+owner answers Q1–Q10 to `occurrence-media-alphanumeric-code-grill` (Q1–Q10 yes; Q3 agreed): 10-character
+Crockford base32 code (50 bits, alphanumeric 0–9 + letters excluding I/L/O/U; lowercase canonical,
+case-insensitive input with I/L→1, O→0 and hyphens ignored; `bit.ly/9c1e4a7b2d` mock placeholder);
+awaiting §2 review and explicit owner re-approval). Build follows in three chained rounds; each opens under
+its own named §17 gates.
 
 **Source:** Owner brief (2026-12-23), captured by the `interview` verb with the `to-spec` skill in round
 `event-occurrence-media`:
@@ -22,8 +30,12 @@ notifications and plan extension), `member-registrations-event-audience.md` (aud
 `member-registrations-event-headcount.md` (explicit session close), `member-registrations-api.md` (wire
 contract, schema and error conventions), `member-registrations-ussd.md` (member surfaces),
 `member-registrations-member-record.md` (guardians, contacts, purge), `member-registrations-service-plans.md`
-(SP-FR-4 admission and metering), and `documents/rounds/event-occurrence-media-grill.md` (the answered
-frontier).
+(SP-FR-4 admission and metering), `documents/rounds/event-occurrence-media-grill.md` (the answered
+2026-12-23 frontier), and `documents/rounds/occurrence-media-tinyurl-grill.md` (the answered 2026-12-25
+shortened-link frontier), and `documents/rounds/occurrence-media-shortcode-grill.md` (the answered
+2026-12-25 short-code-length frontier), and
+`documents/rounds/occurrence-media-alphanumeric-code-grill.md` (the answered 2026-12-25 alphanumeric
+encoding frontier).
 
 ## Vocabulary
 
@@ -52,7 +64,8 @@ frontier).
   10 MiB).
 - **Member access** — an identified member (or, for an under-18 member, a direct guardian per A-4)
   reaching occurrence media through USSD, the member-scoped API or a notification link; the public
-  `/m/{token}` capability URL is the only public surface.
+  `/m/{token}` capability URL (with its legacy `/m/<16-hex>` prefix path) and the configured first-party
+  short link are the only public surfaces.
 - **Interview conversation** — process-only: the owner's `interview` verb (`to-spec` then `grill-me`),
   not a product feature, schema, route, attachment kind or mock.
 
@@ -90,7 +103,8 @@ attached to that occurrence:
    instant explicitly for the occurrence, handled by the tick. Sub-activities are occurrence-owned
    children with a start time; their start fires on the tick.
 3. **Occurrence media.** HTTPS links and PDFs attached to one occurrence or sub-activity, prepared in
-   draft, published by **Post**, served via one capability URL `/m/{token}`, listed in USSD from the
+   draft, published by **Post**, served via the canonical capability URL `/m/{token}` and a shortened
+   first-party link on the configured short host (`<short-host>/<10-char Crockford base32>`), listed in USSD from the
    occurrence detail (Media action), carried in inbox/text-channel messages via `{{mediaUrl}}`.
 4. **One notification engine.** Trigger notices are slot-less instances of the existing plan engine
    (template revision defines trigger content, fan-out/gates/inbox/deliveries/retry/digest/metering as
@@ -252,9 +266,10 @@ attached to that occurrence:
 - **Template content and channels (Q14; owner delta).** Templates for triggers define the message
   content per channel (email subject/body, SMS, inbox/USSD, WhatsApp approved template) in the frozen
   revision with closed variables `{{subActivityName}}`, `{{mediaTitle}}` and `{{mediaUrl}}`.
-  `mediaUrl` renders the absolute first-party short media URL (`/m/<16-hex>` or full `/m/<token>`) and
-  is allowed in email body/text, SMS, derived inbox and authored USSD body; refused in WhatsApp
-  parameters (WhatsApp carries title/sub-activity name only — no URL-button template in v1).
+  `mediaUrl` renders the canonical shortened first-party link `https://<short-host>/<10-char Crockford base32>`
+  (the configured short host; USSD/inbox display `<short-host>/<10-char code>` without the scheme) and is allowed
+  in email body/text, SMS, derived inbox and authored USSD body; refused in WhatsApp parameters
+  (WhatsApp carries title/sub-activity name only — no URL-button template in v1).
   `flierUrl`/`flierImage` stay slot-only; no file is attached to any channel in v1. Preview renders
   trigger kinds per channel with sample sub-activity/media values.
 - **Attachment ownership and copy (Q15).** An attachment belongs to exactly one occurrence or
@@ -270,14 +285,34 @@ attached to that occurrence:
   brochures are PDFs; poster images stay on the existing flier path.
 - **Storage and serving (Q17).** Leave `event_fliers` untouched; add occurrence-media/revision tables
   plus a shared asset-store port and adapters (extracting `FlierStore`'s s3/db adapters with a
-  `media/` key namespace). Both PDF and link items get one unguessable first-party URL `/m/{token}`
-  (short `/m/{16-hex}` for SMS/USSD) outside `/v1`: PDFs stream with `Content-Type: application/pdf`,
-  `Content-Disposition: attachment`, `X-Content-Type-Options: nosniff` and
-  `Cache-Control: private, no-store`; links answer `302` to the stored HTTPS target (no user-supplied
-  redirect; token row checked live) with `Cache-Control: no-store`; withdrawn/expired/cancelled tokens
-  answer 404/410. The public route exposes only the capability token, never member data; member
-  listing stays authenticated/member-scoped and `no-store`; the upload dialog warns documents are
-  shareable by link and must not contain member personal data.
+  `media/` key namespace). The 10-char base32 code is served only at the short-host root
+  (`/:code` on the configured short host, never under `/m`), and alphabet-invalid input answers the
+  existing `404 media_not_found`. Both PDF and link items get one unguessable first-party canonical URL
+  `/m/{token}` outside `/v1` and a **canonical shortened first-party link** on the configured short host
+  (`<short-host>/<10-char Crockford base32>`, derived deterministically from the existing stable token's
+  first 50 bits (the top 48 bits are the token's first 12 hex characters), alphanumeric alphabet
+  0-9 + letters excluding I/L/O/U, canonical display lowercase; input is case-insensitive with I/L→1,
+  O→0 and hyphens ignored, while B/8, S/5, Z/2 and G/6 stay distinct; the resolver decodes to the 50-bit
+  value, looks up the 12-hex token prefix and verifies the full re-encoded code, keeping the
+  `rows.length !== 1` not-found guard; a mint-time prefix-uniqueness check regenerates the token on a
+  collision; no alias table, no backfill, code format frozen once links are sent): PDFs stream with
+  `Content-Type: application/pdf`, `Content-Disposition: attachment`, `X-Content-Type-Options: nosniff`
+  and `Cache-Control: private, no-store`; links answer `302` to the stored HTTPS target (no
+  user-supplied redirect; token row checked live) with `Cache-Control: no-store`; withdrawn/expired/
+  cancelled tokens answer 404/410. The shortened host serves the same live resolver directly (same
+  statuses, headers and `no-store`); no external shortener or alias cache sits in front, and the short
+  host, `/m/{token}` and the legacy `/m/<16-hex>` prefix path on `PUBLIC_BASE_URL` remain live
+  permanently through the same resolver for already-sent links. Both `/m/*` and the short-host route sit
+  behind one per-client-IP fixed-window rate limiter (60 requests/min/IP, Postgres-backed through the
+  shared `auth_rate_limits` table with key `m:<ip>`, counting 200/302/404/410 equally, `429
+rate_limited` with `Cache-Control: no-store`, never echoing the token). The short host is configured by a validated `MEDIA_SHORT_BASE_URL` setting (default
+  `PUBLIC_BASE_URL` in development/tests; required explicitly in production, where it may equal
+  `PUBLIC_BASE_URL`; maximum host length 19
+  characters with the 10-char code so USSD `10c` keeps two items inside 182), with owner-side
+  DNS/custom-domain/TLS routed to the same deployment; rollback changes only which base new links mint
+  from, never removes the old host or route. The public route exposes only the capability token,
+  never member data; member listing stays authenticated/member-scoped and `no-store`; the upload dialog
+  warns documents are shareable by link and must not contain member personal data.
 - **Member access (Q19).** Media listing and reads evaluate the occurrence audience at its date for
   an identified member (owned phone/WhatsApp in USSD; member-number-scoped API for a future app),
   returning 404 for hidden occurrences, with no public listing or directory. A direct guardian of an
@@ -285,14 +320,26 @@ attached to that occurrence:
   guardians out of scope), while guardian-routed trigger deliveries follow N-4. Anonymous USSD
   callers get no media list or read. The existing USSD guardian visibility gap is reconciled in
   build round 1 under the auth/visibility gate.
-- **Discovery surfaces (Q20).** USSD `Activities -> event` gains a **Media** action only when that
-  occurrence has at least one published non-expired item, opening a new `activities.media` screen
-  listing titles/types (and a short `/m/` URL or "link sent by SMS") within the screen budget. Inbox
-  body and SMS/email carry the rendered title plus short media URL; WhatsApp carries title only. A
-  member-scoped `GET /v1/members/{memberNo}/occurrences/{occurrenceId}/media` (no-store) serves a
-  future app the same metadata and URLs, hidden occurrence gives 404; `/m/{token}` is the only public
-  surface. A basic-phone member reads the short URL from USSD or SMS and opens it in a browser, or
-  asks the office.
+- **Discovery surfaces (Q20; shortened-link amendment 2026-12-25).** USSD `Activities -> event` gains a
+  **Media** action only when that occurrence has at least one published non-expired item, opening a
+  new `activities.media` screen listing titles/types and the shortened first-party link
+  (`<short-host>/<10-char Crockford base32>` without the scheme, e.g. the mock's `bit.ly/9c1e4a7b2d`
+  placeholder for the configured short host; `bit.ly` is a synthetic placeholder, never called) or
+  "link sent by SMS" as an edge fallback where a URL genuinely cannot be shown; `activities.media` has
+  its own `pageSize` (two items at 182, one item at Nalo 120, `0 More` when more remain) and is
+  read-only. Inbox body, SMS and email carry the rendered title plus the canonical shortened link
+  (absolute `https://<short-host>/<10-char code>`; USSD/inbox show host/path without the scheme);
+  WhatsApp carries title only. A member-scoped
+  `GET /v1/members/{memberNo}/occurrences/{occurrenceId}/media` (no-store) serves a future app the same
+  metadata, keeping `url` as the full `/m/{token}` path and `shortUrl` as the absolute shortened link
+  `https://<short-host>/<10-char code>` (and `shortToken` the 10-char code); hidden
+  occurrence gives 404. `/m/{token}`, legacy `/m/<16-hex>`, and the first-party short host are the only
+  public surfaces, all backed by the same live resolver and rate limiter; literal external shorteners
+  (`tinyurl.com`/`bit.ly`) are not adopted (data-processor boundary). A basic-phone member reads the
+  shortened link from USSD or SMS and opens it in a browser, or asks the office. OpenAPI
+  descriptions/snapshot, renderer/preview/delivery tests, UI copy/fixtures and the affected USSD and
+  portal mocks are re-cut to the `bit.ly/<10-char code>` placeholder and owner-signed (protected-writer
+  - §10a review) before worker dispatch.
 - **Authoring surface and permissions (Q21).** Sub-activities and occurrence media are authored in
   the portal event detail (occurrence-row actions/panels); trigger content is authored in the existing
   template editor; nothing is authored in USSD. Any authenticated officer may write (V2 has no
@@ -358,9 +405,13 @@ attached to that occurrence:
 - **Occurrence media.** Assert draft→Post one-shot `media_posted`, no retrigger on edit/replace,
   post allowed before/after occurrence end on active non-cancelled occurrence, read-only archived/
   cancelled; HTTPS-link and PDF validation (size, sniff, scheme, never fetched); stable-token
-  replacement; withdraw/expiry 404/410; capability URL headers (`nosniff`, disposition, no-store,
-  302); list/read 404 for hidden occurrences; guardian media access for a minor per A-4; purge
-  leaves shared media while erasing member data.
+  replacement; withdraw/expiry 404/410; capability URL headers (`nosniff`, disposition, no-store, 302) on the canonical `/m/{token}` route, the legacy `/m/<16-hex>` path and the shortened first-party `<short-host>/<10-char Crockford base32>` route
+  (same live resolver and per-IP rate limiter, 10-char code derived from the first 50 token bits and
+  resolved via the 12-hex prefix lookup + full-code verification, case-insensitive input with I/L→1,
+  O→0 and hyphens ignored, all routes resolving the same item, 429 `rate_limited` no-store on abuse,
+  mint-time prefix-uniqueness retry); list/read 404 for hidden occurrences; `url` full `/m/{token}` and
+  `shortUrl` absolute `https://<short-host>/<10-char code>` + `shortToken` in the member-scoped read;
+  guardian media access for a minor per A-4; purge leaves shared media while erasing member data.
 - **Engine and gates.** Assert slot-less trigger instances with frozen template content and variables
   (`subActivityName`, `mediaTitle`, `mediaUrl`; WhatsApp refuses URL), plan-in-force requirement,
   immediate vs tick timing, quiet-hours bypass for opened/activity-start and hold for media-posted,
@@ -375,8 +426,21 @@ attached to that occurrence:
   `sms_confirm_threshold` for projected SMS unless suppressed/no SMS body, "no trigger notice will
   send" state when no plan/content, no per-member list.
 - **USSD and UI.** Assert `activities.media` Media action only with published non-expired items,
-  listing titles/types + short `/m/` URL, inbox/SMS/email link rendering, inert/read-only boundaries;
-  portal landing/dialog/editor surfaces per signed mocks.
+  listing titles/types + the shortened link (`<short-host>/<10-char code>`) at 182 and Nalo 120 with the
+  media pageSize (one item at 120, two at 182, `0 More` when more remain), "link sent by SMS"
+  edge fallback, inbox/SMS/email link rendering (absolute shortened link; WhatsApp title only),
+  inert/read-only boundaries; portal landing/dialog/editor surfaces per signed mocks (preview/Post
+  copy updated to the shortened link).
+- **Short-link config and code.** Assert `MEDIA_SHORT_BASE_URL` validation, default `PUBLIC_BASE_URL`
+  in development/tests, the production-required-explicitly rule (may equal `PUBLIC_BASE_URL`), the 19-character short-host cap,
+  and the short-host route serving the same live resolver (statuses, headers, `no-store`); assert the
+  10-char Crockford base32 code encodes the first 50 token bits (50 bits) and resolves through the
+  12-hex prefix lookup + full-code verification, case-insensitive input with I/L→1/O→0 and hyphens
+  ignored while B/8, S/5, Z/2, G/6 stay distinct, invalid alphabets answer 404 `media_not_found`, the
+  `/m/*` pattern keeps legacy 16–64 hex live, the per-IP rate limiter answers `429 rate_limited`
+  no-store without echoing the token, a mint-time prefix collision regenerates the token (both
+  drivers), and `10c` with two items at the 19-character maximum host fits 182 (and the Nalo-120 cut
+  fits 120).
 - **Schema tests on both drivers.** Any migration or repository change is tested against both PGlite
   and pg, per AGENTS §12; tests assert persisted rows and API responses, not private helpers.
 
@@ -422,6 +486,44 @@ mutable bytes in place (Q18); public directory/anonymous media (Q19); USSD-nativ
 (Q20); USSD authoring/per-officer roles (Q21); per-member recipient list (Q22); blind trigger replay
 (Q23); triggers-only metering or grandfathering slots (Q24); member-owned/auto-purged media (Q25);
 single-round delivery without gates (Q26).
+**2026-12-25 tinyurl-style shortened-link grill** (`occurrence-media-tinyurl-grill`, Q1–Q8; owner answers
+Q1 first-party short host agreed, with `bit.ly` noted as a much shorter USSD example than tinyurl;
+Q2–Q8 yes). Rejected alternatives recorded: literal external `tinyurl.com`/`bit.ly` shortener (data
+processor, credentials, alias lifecycle and revocation outside our boundary); an 8-hex/32-bit code for
+the unauthenticated capability (brute-force/collision privacy risk); a dedicated short-code/alias
+table and backfill migration (deterministic 16-hex token prefix suffices); keeping only `/m/<16-hex>`
+without a configured short host; leaving inbox/SMS/email on different URL forms; and relying on
+external alias deletion for withdrawal (the live resolver stays authoritative).
+**2026-12-25 short-code-length grill** (`occurrence-media-shortcode-grill`, Q1–Q12; owner answers **all
+yes** as recommended): shorten the code after the short host to **12 hex characters (48 bits)** on
+lowercase hex — no base32/base62 and no 7-char/8-hex code; add one per-client-IP fixed-window rate
+limiter (60/min/IP, Postgres-backed, 200/302/404/410 counted, `429 rate_limited` no-store) in front of
+`/m/*` and the short host; add a mint-time prefix-uniqueness check with token regeneration and keep the
+resolver's not-found guard; keep deterministic derivation from the token prefix (no alias table, no
+migration); keep `/m/{token}`, legacy `/m/<16-hex>` and the short host on one resolver; cap the
+configured short host at 17 characters so `10c` keeps two items inside 182; `shortUrl` absolute
+`https://<short-host>/<12-hex>` and `shortToken` the 12-hex code; owner named the wire-contract and
+security/abuse review gates (no migration, no external data processor); settle the spec before worker
+dispatch and re-cut/re-sign mocks to `bit.ly/<12-hex>` placeholder. Rejected alternatives: 16-hex kept
+(owner's length concern), 10-hex/40-bit (borderline), 8-hex/32-bit (weak without limiter), 7-char
+base62 / 8-char base32 (below 48/64-bit baseline; case-sensitive/extra codec), persisted code/alias
+table and backfill (migration, rotation), external shortener (data processor), and declining the
+limiter (would force keeping 16 hex).
+**2026-12-25 alphanumeric-code grill** (`occurrence-media-alphanumeric-code-grill`, Q1–Q10; owner
+answers **all yes**, Q3 agreed; owner asked whether only alphabets were allowed and no digits/hyphens —
+clarified: Crockford base32 is alphanumeric, digits 0–9 plus letters excluding I/L/O/U, and hyphens are
+accepted/ignored on input but not displayed, with other special symbols excluded for URL/typing):
+5-char codes rejected (25–30 bits: not sufficient even with the limiter); adopt **10-character Crockford
+base32 (50 bits)** with canonical lowercase display and case-insensitive input (I/L→1, O→0, hyphens
+ignored; B/8, S/5, Z/2, G/6 distinct), derived from the first 50 token bits with 12-hex prefix lookup +
+full-code verification and no alias/migration; `/m/*` keeps legacy 16–64 hex and the short code lives on
+a separate strict short-host matcher (never under `/m`); host cap 19; `shortUrl`/`shortToken` the
+10-char code; `bit.ly/9c1e4a7b2d` placeholder; owner's wire-contract and security/abuse review gates
+reconfirmed as covering this alphabet/length change. Rejected alternatives: 5-char codes in any alphabet
+(base62 29.8 bits, base36 25.8, base32 25), 8-char base62/base36/base32 and 7-char base62 (below or only
+matching the 48-bit baseline with case-sensitivity/ambiguity costs), 9-char base62 (case-sensitive),
+12-hex kept (length concern), persisted code/alias table (migration), and special symbols/hyphen
+grouping displayed (URL/typing cost, no entropy gain; hyphens ignored on input only).
 
 ### Where the brief rubs against today's specs — resolved
 
@@ -435,11 +537,49 @@ single-round delivery without gates (Q26).
 
 ### Open questions for the grill seat
 
-None: the frontier is empty (Q1–Q26 answered 2026-12-23); the next step is §2 review and owner
-approval of this amended text.
+None: the 2026-12-23 frontier is empty (Q1–Q26 answered), the 2026-12-25 shortened-link frontier is
+empty (tinyurl grill Q1–Q8 answered), the reopened short-code frontier is empty (shortcode grill
+Q1–Q12 answered), and the alphanumeric frontier is empty (alphanumeric-code grill Q1–Q10 answered);
+this amended text awaits §2 confirmation and explicit owner re-approval.
 
 ## Change log
 
+- **2026-12-25 (Tier 2 round-3 reconciliation).** `MEDIA_SHORT_BASE_URL` production rule clarified:
+  required explicitly in production, where it may equal `PUBLIC_BASE_URL` (development/tests default
+  `PUBLIC_BASE_URL`); matches the implemented config and the P2 reconciliation. Awaits §2 review and
+  owner re-approval.
+- **2026-12-25 (alphanumeric-code amendment; grill `occurrence-media-alphanumeric-code-grill`, owner
+  answers Q1–Q10 all yes, Q3 agreed).** Replaces the 12-hex code with a **10-character Crockford base32
+  code (50 bits)** on the first-party short host: alphanumeric 0–9 + letters excluding I/L/O/U,
+  canonical lowercase display, case-insensitive input with I/L→1, O→0 and hyphens ignored (B/8, S/5,
+  Z/2, G/6 distinct; other special symbols excluded); derived from the first 50 token bits via 12-hex
+  prefix lookup + full-code verification with mint-time uniqueness, no alias table/migration; `/m/*`
+  keeps legacy 16–64 hex, the short code has its own strict short-host matcher (never under `/m`);
+  host cap 19; `shortUrl` absolute `https://<short-host>/<10-char code>` and `shortToken` the 10-char
+  code; mock placeholder `bit.ly/9c1e4a7b2d`; wire-contract + security/abuse review gates reconfirmed.
+  5-char and sub-48-bit options rejected. Status: amended — awaiting §2 review and owner re-approval.
+- **2026-12-25 (short-code-length reopening; grill `occurrence-media-shortcode-grill`, owner answers
+  Q1–Q12 all yes as recommended).** Shortens the `<short-host>/<code>` path from 16 hex to **12 hex
+  (48 bits)**, lowercase hex; adds one per-client-IP fixed-window rate limiter (60/min/IP,
+  Postgres-backed, `429 rate_limited` no-store, never echoing the token) on both `/m/*` and the short
+  host; adds a mint-time prefix-uniqueness check with token regeneration and keeps the resolver's
+  not-found guard; keeps deterministic derivation (no alias table/migration), all legacy routes
+  (`/m/{token}`, `/m/<16-hex>`) live on one resolver, short host capped at 17 characters for the 182
+  `10c` two-item screen, `shortUrl` absolute `https://<short-host>/<12-hex>` and `shortToken` the
+  12-hex code; mock placeholder `bit.ly/<12-hex>`; owner named the wire-contract and security/abuse
+  review gates. Status: amended — awaiting §2 review and owner re-approval.
+- **2026-12-25 (shortened-link amendment; grill `occurrence-media-tinyurl-grill`, owner answers Q1-Q8).**
+  Owner answers: Q1 first-party short host adopted (tinyurl-style; literal `tinyurl.com`/`bit.ly` not
+  adopted — data-processor boundary; the mock shows `bit.ly/<16-hex>` as a short-host placeholder);
+  Q2–Q8 yes. Amendment settles: canonical shortened first-party link `<short-host>/<16-hex>` derived
+  deterministically from the existing token prefix (64 bits; no alias table/migration), served by the
+  same live resolver and headers/statuses as `/m/{token}`, both routes permanent; `MEDIA_SHORT_BASE_URL`
+  config with production requirement; `{{mediaUrl}}` renders the absolute shortened link
+  (`https://<short-host>/<16-hex>`; USSD/inbox host/path without scheme), WhatsApp title only; member
+  read keeps `url` full `/m/{token}` and `shortUrl` shortened; USSD `activities.media` lists shortened
+  links at 182 and Nalo 120 with its own pageSize and "link sent by SMS" edge fallback; USSD display
+  glossary/screen record amended; portal preview/Post copy and mocks re-cut to match. Status: amended
+  — awaiting §2 review and explicit owner re-approval; wire-contract gate to be named by the owner.
 - **2026-12-23 (interview capture + grill).** Draft spec captured from the owner's brief through the
   `interview` verb (`to-spec`, round `event-occurrence-media`); `grill-me` round
   `event-occurrence-media-grill` answered Q1–Q26 (all yes; Q4 delta: officer-set scheduled trigger

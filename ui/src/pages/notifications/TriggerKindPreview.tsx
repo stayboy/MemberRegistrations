@@ -63,10 +63,10 @@ export function TriggerKindPreview({
       {showNotes ? (
         <>
           <Text size={200} className={styles.muted}>
-            <b>No file is attached on any channel.</b> A PDF or a link is reached through its short
-            first-party URL in the email, SMS, inbox and USSD body; WhatsApp carries the title
-            alone, because v1 has no URL-button template. The trigger content is frozen with the
-            revision, so this render is what a plan in force would send.
+            <b>No file is attached on any channel.</b> A PDF or a link is reached through its
+            shortened first-party link in the email, SMS, inbox and USSD body; WhatsApp carries the
+            title alone, because v1 has no URL-button template. The trigger content is frozen with
+            the revision, so this render is what a plan in force would send.
           </Text>
           <Text size={200} className={styles.muted}>
             Sample values only — the occurrence, the sub-activity and the item are the

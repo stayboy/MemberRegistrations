@@ -44,6 +44,8 @@ export interface NotificationHandlers {
   events: EventRepository;
   /** The public origin absolute poster links are minted from (N-9). */
   publicBaseUrl?: string;
+  /** The shortened first-party media-link origin (Q17/Q20); defaults to publicBaseUrl. */
+  mediaShortBaseUrl?: string;
   /** Injectable clock for deterministic dispatch tests; defaults to the wall clock. */
   now?: () => Date;
 }
@@ -61,6 +63,9 @@ export function registerNotificationHandlers(
       {
         queue,
         ...(dependencies.publicBaseUrl ? { publicBaseUrl: dependencies.publicBaseUrl } : {}),
+        ...(dependencies.mediaShortBaseUrl
+          ? { mediaShortBaseUrl: dependencies.mediaShortBaseUrl }
+          : {}),
       },
       clock(),
     );
@@ -73,6 +78,7 @@ export function registerNotificationHandlers(
       job.payload.deliveryId,
       clock(),
       dependencies.publicBaseUrl,
+      dependencies.mediaShortBaseUrl ?? dependencies.publicBaseUrl,
     );
   });
 

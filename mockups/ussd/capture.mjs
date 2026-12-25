@@ -52,6 +52,9 @@ const shots = [
   ['08-activities-today', 'member', 'activities-today', {}],
   ['09-activities-week', 'member', 'activities-week', {}],
   ['10-activity-detail', 'member', 'activity-detail', {}],
+  ['10b-activity-detail-no-media', 'member', 'activity-detail', { media: false }],
+  ['10c-activities-media', 'member', 'activities-media', {}],
+  ['10d-activities-media-nalo', 'member', 'activities-media-nalo', {}],
   ['11-welfare-list', 'member', 'welfare-list', {}],
   ['12-welfare-list-all', 'member', 'welfare-list-all', {}],
   ['13-give-events', 'member', 'give-event', {}],
@@ -103,8 +106,123 @@ for (const [name, persona, state, stateCtx] of shots) {
 // frame to UCS-2, so the guard fails on it instead of silently accepting a 80-character frame.
 const REFERENCE_BUDGET = 182;
 const FRAME_BUDGET = new Map([
+  ['10d-activities-media-nalo', 120],
   ['51b-item-body-nalo', 120],
   ['55b-settings-nalo', 120]
+]);
+
+// --- built-frame parity -------------------------------------------------------------------------
+// The round-3 occurrence-media states draw the machine's own text, not a display sketch
+// (parity re-cut 2026-12-25). Each string below is the render `src/ussd/machine.ts` produces for the
+// state's fixture - `activities.event` / `activities.media` with the Harvest Service context, and
+// `notifications` / `notifications.item` / `notifications.body` / `notifications.muted` with the
+// posted-media notice - spelled out here so a drawing that drifts from the wire fails the capture
+// instead of being signed. The values are the build's: a change on either side is a deliberate parity
+// re-cut. `tests/unit/ussd-media.test.ts` pins `10c`/`10d` (155 and 98) from the other end.
+const BUILT_FRAMES = new Map([
+  [
+    '10-activity-detail',
+    [
+      'Harvest Service',
+      '9 Nov 2026 - 09:00',
+      'Main Auditorium',
+      '',
+      '1 Attendance summary',
+      '2 Give to an offering',
+      '3 Media',
+      '9 Back'
+    ].join('\n')
+  ],
+  [
+    '10b-activity-detail-no-media',
+    [
+      'Harvest Service',
+      '9 Nov 2026 - 09:00',
+      'Main Auditorium',
+      '',
+      '1 Attendance summary',
+      '2 Give to an offering',
+      '9 Back'
+    ].join('\n')
+  ],
+  [
+    '10c-activities-media',
+    [
+      'Media - Harvest Service',
+      '9 Nov 2026 - 09:00',
+      'Main Auditorium',
+      '',
+      'Order of service',
+      'PDF - bit.ly/9c1e4a7b2d',
+      'Watch the service live',
+      'Link - bit.ly/4b7d2e9a0c',
+      '9 Back'
+    ].join('\n')
+  ],
+  [
+    '10d-activities-media-nalo',
+    [
+      'Media - Harvest Service',
+      '9 Nov 2026 - 09:00',
+      '',
+      'Order of service',
+      'PDF - bit.ly/9c1e4a7b2d',
+      '0 More',
+      '9 Back'
+    ].join('\n')
+  ],
+  [
+    '48-inbox',
+    [
+      'Notifications - 4 new',
+      '1 Harvest Service - 9 Nov',
+      '2 Communion Service - 9 Nov',
+      '0 More',
+      '7 Upcoming',
+      '8 Profile',
+      '9 Back',
+      '00 Main'
+    ].join('\n')
+  ],
+  [
+    '50-item-summary',
+    [
+      'Harvest Service',
+      '9 Nov',
+      '1 Open',
+      '2 Mute event',
+      '3 Mute period',
+      '4 Read',
+      '9 Back',
+      '00 Main'
+    ].join('\n')
+  ],
+  [
+    '51-item-body',
+    [
+      'Harvest Service',
+      '9 Nov',
+      'Order of service',
+      'bit.ly/9c1e4a7b2d',
+      '9 Back',
+      '00 Main'
+    ].join('\n')
+  ],
+  [
+    '51b-item-body-nalo',
+    [
+      'Harvest Service',
+      '9 Nov',
+      'Order of service',
+      'bit.ly/9c1e4a7b2d',
+      '9 Back',
+      '00 Main'
+    ].join('\n')
+  ],
+  [
+    '54-mute-confirm',
+    ['Muted 9 Dec', 'Harvest Service', '9 Back', '00 Main'].join('\n')
+  ]
 ]);
 
 // One drawing predates the guard, exceeds the reference budget and sits outside every re-cut list so
@@ -163,6 +281,12 @@ async function capturePhone(name, persona, state, stateCtx) {
   await page.locator('.phone').screenshot({ path: join(out, `${name}.png`) });
 
   const text = await page.locator('.screen').textContent();
+  const pinned = BUILT_FRAMES.get(name);
+  if (pinned !== undefined && text !== pinned) {
+    failures.push(
+      `${name}: the drawing is not the built frame\n    drawn: ${JSON.stringify(text)}\n    built: ${JSON.stringify(pinned)}`
+    );
+  }
   const budget = FRAME_BUDGET.get(name) ?? REFERENCE_BUDGET;
   const legacy = LEGACY_OVER_BUDGET.get(name);
   if (legacy !== undefined) {
@@ -222,11 +346,18 @@ for (const [name, persona, state, stateCtx] of verifyShots) {
   await capturePhone(name, persona, state, stateCtx);
 }
 
-// Notifications (N-11): sixteen hand-written screens cut from the round's copy tables, the fourteen
-// 182 frames plus the two Nalo-120 variants. `60` (the cadence picker) was retired by round
+// Notifications (N-11): sixteen screens cut from the round's copy tables, the fourteen 182 frames
+// plus the two Nalo-120 variants. `60` (the cadence picker) was retired by round
 // `ussd-cadence-retire`; `61`-`62` are the two item details the `ussd-notification-code` round drew,
 // and `57` was re-cut there so every block row is selectable. The drawing `48` continues the set's
-// numbering at 48.
+// numbering at 48. Round `occurrence-media-ussd` re-cut `48`, `50`, `51`, `51b` and `54` to the
+// posted-media notice of the Harvest Service occurrence (the pending row names the event whose media
+// was posted; the body carries the settled `bit.ly/<10-char>` shortened link, and `10d` is the Nalo
+// 120 cut of the media list, one item a page with `0 More`). The parity re-cut of 2026-12-25 replaced
+// the set's hand-drawn `·` and long dates in those five with the machine's own wire text - the ` - `
+// SEPARATOR, `compactDate` (`9 Nov`), the handset glossary shorts (`Mute event`, `Mute period`,
+// `Read`, `Muted`), the two-row inbox and the `9 Back` + `00 Main` footer - and `BUILT_FRAMES` above
+// now refuses a drawing that does not match it.
 const notificationShots = [
   ['48-inbox', 'member', 'inbox', {}],
   ['49-inbox-empty', 'member', 'inbox-empty', {}],

@@ -4034,7 +4034,35 @@
           "version": 4,
           "at": "2026-12-24",
           "sha256": "b28368abc07338582f88fff5fb45a004a8a41b7637bce7c63abbbda3e8ceb72d",
-          "change": "new 2026-12-23 (spec Q14): the Content Variables tab gains the three closed trigger atoms - subActivityName, mediaTitle and mediaUrl - in a third group that names where each resolves, and mediaUrl is marked refused on WhatsApp; nineteen body names in three groups, still a reference and never an insert"
+          "change": "new 2026-12-23 (spec Q14): the Content Variables tab gains the three closed trigger atoms - subActivityName, mediaTitle and mediaUrl - in a third group that names where each resolves, and mediaUrl is marked refused on WhatsApp; nineteen body names in three groups, still a reference and never an insert",
+          "archived": "mockups/_archive/notifications/81-template-trigger-variables-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-12-25",
+          "sha256": "54c21208dc3791c701b2e551edf12c2e95cbecb0ea09064cdc8d5a994e2c1ebd",
+          "change": "intermediate cut the same day, superseded by v6 and archived here: the mediaUrl atom row carried bit.ly/9c1e4a7b2d8f3c60 and the https:// note inside the row, which wrapped it to two lines",
+          "archived": "mockups/_archive/notifications/81-template-trigger-variables-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-12-25",
+          "sha256": "817f75b06ab76b8cb106fd318d46abbffb84a8513a891eb54a312e6ddb8ac41a",
+          "change": "re-cut 2026-12-25 (settled shortened-link form, spec 6f79c75): the mediaUrl atom row names bit.ly/9c1e4a7b2d8f3c60 - the host and path form - on one line, and the pane note adds that email and SMS carry the absolute https:// form while the inbox and the USSD body carry host and path",
+          "archived": "mockups/_archive/notifications/81-template-trigger-variables-v6.png"
+        },
+        {
+          "version": 7,
+          "at": "2026-12-25",
+          "sha256": "eadb39a90b0a59fdb410a8b957d459e943de198259e837348e668b6eb85b37f4",
+          "change": "re-cut 2026-12-25 (short-code amendment, spec cddd980): the mediaUrl atom row names the settled 12-hex (48-bit) code bit.ly/9c1e4a7b2d8f on one line, and the pane note keeps the channel rule - absolute https:// in email and SMS, host and path in the inbox and the USSD body; the nineteen body names, their three groups and the WhatsApp refusal mark are unchanged",
+          "archived": "mockups/_archive/notifications/81-template-trigger-variables-v7.png"
+        },
+        {
+          "version": 8,
+          "at": "2026-12-25",
+          "sha256": "e2ea95c88151ac89104387bd943a0195d4f3d4748901b87e6baad16bdd484465",
+          "change": "re-cut 2026-12-25 (alphanumeric short-code amendment, spec b5a4411): the mediaUrl atom row names the settled 10-character Crockford base32 code bit.ly/9c1e4a7b2d on one line, and the pane note keeps the channel rule - absolute https:// in email and SMS, host and path in the inbox and the USSD body; the nineteen body names, their three groups and the WhatsApp refusal mark are unchanged"
         }
       ],
       "corrections": [
@@ -4103,7 +4131,14 @@
           "version": 4,
           "at": "2026-12-24",
           "sha256": "94e2a3035094b24c8a565f01a38d3a4214f63b9474197f9400434848d8396552",
-          "change": "new 2026-12-23 (spec Q14, Q22): the preview three trigger blocks - occurrence_opened, activity_start and media_posted - each rendered on email (subject and body), SMS, WhatsApp and the inbox, on one labelled sample (Sunday Service 6 Dec 2026, Bible study, Order of service, /m/9c1e, 128 recipients), with the line that no file is attached on any channel and that WhatsApp carries the title alone"
+          "change": "new 2026-12-23 (spec Q14, Q22): the preview three trigger blocks - occurrence_opened, activity_start and media_posted - each rendered on email (subject and body), SMS, WhatsApp and the inbox, on one labelled sample (Sunday Service 6 Dec 2026, Bible study, Order of service, /m/9c1e, 128 recipients), with the line that no file is attached on any channel and that WhatsApp carries the title alone",
+          "archived": "mockups/_archive/notifications/83-template-trigger-preview-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-12-25",
+          "sha256": "db3ca0bf8853bd75c2c370d53d0043b459ac220631cd6898509dd25dab43aab4",
+          "change": "re-cut 2026-12-25 (settled shortened-link form, spec 6f79c75): the mediaUrl row names bit.ly/9c1e4a7b2d8f3c60 and the footnote reads a shortened first-party link in the email, SMS, inbox and USSD body; the three trigger blocks, the sample values and the WhatsApp title-only note are unchanged"
         }
       ],
       "corrections": [

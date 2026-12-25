@@ -3,6 +3,9 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestApp, readHeaders, writeHeaders, type TestApp } from '../helpers/app.js';
 import { seedEvent } from '../helpers/event-fixtures.js';
 import { testPhone } from '../helpers/member-fixtures.js';
+import { mediaShortCode } from '../../src/domain/occurrence-media.js';
+
+const SHORT_CODE = /^[0-9a-hj-km-np-tv-z]{10}$/;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const today = new Date().toISOString().slice(0, 10);
@@ -65,7 +68,7 @@ async function createLink(
 }
 
 beforeAll(async () => {
-  harness = await createTestApp();
+  harness = await createTestApp({ mediaShortBaseUrl: 'https://bit.ly' });
   app = harness.app;
   const seeded = await seedEvent(harness.db, {
     name: 'Occurrence Media Day',
@@ -296,8 +299,12 @@ describe('occurrence media lifecycle and the /m capability route', () => {
     };
     expect(item.status).toBe('draft');
     expect(item.token).toMatch(/^[a-f0-9]{64}$/);
-    expect(item.shortToken).toBe(item.token.slice(0, 16));
+    expect(item.shortToken).toBe(mediaShortCode(item.token));
+    expect(item.shortToken).toMatch(SHORT_CODE);
     expect(item.url).toBe(`/m/${item.token}`);
+    expect((item as unknown as { shortUrl: string }).shortUrl).toBe(
+      `https://bit.ly/${item.shortToken}`,
+    );
 
     const patched = await request(app)
       .patch(`/v1/events/${eventId}/occurrences/${occToday}/media/${item.id}`)
@@ -355,9 +362,15 @@ describe('occurrence media lifecycle and the /m capability route', () => {
     expect(redirect.headers.location).toBe('https://example.org/live-v3');
     expect(redirect.headers['cache-control']).toBe('no-store');
 
-    const shortRedirect = await request(app).get(`/m/${item.shortToken}`);
+    const legacyRedirect = await request(app).get(`/m/${item.token.slice(0, 16)}`);
+    expect(legacyRedirect.status).toBe(302);
+    expect(legacyRedirect.headers.location).toBe('https://example.org/live-v3');
+    expect(legacyRedirect.headers['cache-control']).toBe('no-store');
+
+    const shortRedirect = await request(app).get(`/${item.shortToken}`).set('Host', 'bit.ly');
     expect(shortRedirect.status).toBe(302);
     expect(shortRedirect.headers.location).toBe('https://example.org/live-v3');
+    expect(shortRedirect.headers['cache-control']).toBe('no-store');
   });
 
   it('uploads a PDF, sniffs its bytes, streams headers, and rejects a non-PDF', async () => {
@@ -397,9 +410,13 @@ describe('occurrence media lifecycle and the /m capability route', () => {
     expect(download.headers['cache-control']).toBe('private, no-store');
     expect(Buffer.compare(download.body as Buffer, bytes)).toBe(0);
 
-    const shortDownload = await request(app).get(`/m/${item.shortToken}`);
+    const shortDownload = await request(app).get(`/${item.shortToken}`).set('Host', 'bit.ly');
     expect(shortDownload.status).toBe(200);
+    expect(shortDownload.headers['content-type']).toMatch(/^application\/pdf/);
+    expect(shortDownload.headers['content-disposition']).toBe('attachment');
+    expect(shortDownload.headers['x-content-type-options']).toBe('nosniff');
     expect(shortDownload.headers['cache-control']).toBe('private, no-store');
+    expect(Buffer.compare(shortDownload.body as Buffer, bytes)).toBe(0);
   });
 
   it('refuses short HTTP links and unknown /m tokens; withdrawn, expired and hidden tokens answer 404/410', async () => {
@@ -659,9 +676,14 @@ describe('member-scoped media read and A-4 guardian visibility', () => {
     expect(response.headers['cache-control']).toBe('no-store');
     expect(response.body.occurrenceId).toBe(occToday);
     expect(response.body.items.length).toBeGreaterThan(0);
-    for (const item of response.body.items as Array<{ url: string; shortUrl: string }>) {
+    for (const item of response.body.items as Array<{
+      url: string;
+      shortUrl: string;
+      shortToken: string;
+    }>) {
       expect(item.url).toMatch(/^\/m\/[a-f0-9]{64}$/);
-      expect(item.shortUrl).toMatch(/^\/m\/[a-f0-9]{16}$/);
+      expect(item.shortToken).toMatch(SHORT_CODE);
+      expect(item.shortUrl).toBe(`https://bit.ly/${item.shortToken}`);
     }
 
     // No bearer: the route is outside anonymous access entirely.

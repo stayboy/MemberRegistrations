@@ -44,6 +44,7 @@ const app = createApp({
   },
   registrationPhoneKey: env.REGISTRATION_PHONE_KEY,
   publicBaseUrl: env.PUBLIC_BASE_URL,
+  mediaShortBaseUrl: env.MEDIA_SHORT_BASE_URL,
   ussd: {
     enabled: env.USSD_ENABLED,
     gatewaySecret: env.USSD_GATEWAY_SECRET,

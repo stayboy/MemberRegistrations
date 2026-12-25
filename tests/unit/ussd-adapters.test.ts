@@ -50,8 +50,18 @@ describe('USSD adapter contract', () => {
     });
     expect(adapters.map((adapter) => adapter.id)).toEqual(['hmac', 'nalo']);
     expect(adapters.map((adapter) => adapter.route)).toEqual(['/ussd/session', '/ussd/nalo']);
-    expect(adapters[0]!.pageSize).toEqual({ events: 3, offerings: 5, notifications: 3 });
-    expect(adapters[1]!.pageSize).toEqual({ events: 2, offerings: 3, notifications: 2 });
+    expect(adapters[0]!.pageSize).toEqual({
+      events: 3,
+      offerings: 5,
+      notifications: 3,
+      media: 2,
+    });
+    expect(adapters[1]!.pageSize).toEqual({
+      events: 2,
+      offerings: 3,
+      notifications: 2,
+      media: 1,
+    });
     expect(adapters[0]!.maxMsgChars).toBe(182);
     expect(adapters[1]!.maxMsgChars).toBe(120);
   });

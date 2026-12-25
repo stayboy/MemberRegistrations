@@ -44,6 +44,7 @@ export const STATES = [
   'activities.week',
   'activities.date',
   'activities.event',
+  'activities.media',
   'attendance',
   'attendance.day',
   'attendance.period',
@@ -136,9 +137,20 @@ export interface MemberPayments {
 
 export type UssdGender = 'male' | 'female' | 'other' | 'undisclosed';
 
+/** One published, non-expired occurrence media item visible to the caller. */
+export interface UssdOccurrenceMedia {
+  id: string;
+  title: string;
+  kind: 'link' | 'pdf';
+  /** `<short-host>/<10-char code>`, no scheme. */
+  shortPath: string;
+}
+
 /** One held event session in Activities. */
 export interface UssdActivity {
   id: string;
+  /** The occurrence row id (the same event may have several dates). */
+  occurrenceId?: string;
   name: string;
   sessionDate: string;
   tracksMembers: boolean;
@@ -289,8 +301,8 @@ export interface UssdSessionInfo {
   anonymous: boolean;
   /** The child screens an officer has blocked church-wide (round 3). */
   blockedScreens?: readonly UssdScreenKey[];
-  /** The channel's declared paged-list sizes; the reference is 3 events, 5 offerings and 3 notifications. */
-  pageSize?: { events: number; offerings: number; notifications: number };
+  /** The channel's declared paged-list sizes; the reference is 3 events, 5 offerings, 3 notifications and 2 media. */
+  pageSize?: { events: number; offerings: number; notifications: number; media?: number };
   /**
    * The provider's per-message cap for this frame. It travels beside `pageSize`
    * on the session info the adapter rebuilds on every call; it is never stored
@@ -395,6 +407,8 @@ export interface UssdServices {
   activities(date: string, viewer: UssdActivityViewer): Promise<UssdActivities>;
   /** Every applicable session in the seven days from `date`, already ordered. */
   activitiesWeek(date: string, viewer: UssdActivityViewer): Promise<UssdActivity[]>;
+  /** Q19/Q20: published non-expired media at the occurrence date, visible to the member. */
+  occurrenceMedia(memberNo: string, occurrenceId: string): Promise<UssdOccurrenceMedia[]>;
   currentHeadcount(
     eventId: string,
     sessionDate: string,
@@ -560,6 +574,9 @@ export interface UssdContext {
   weekActivities?: UssdActivity[];
   weekPage?: number;
   activity?: UssdActivity;
+  /** The occurrence's media visible to this caller, loaded when the detail opens. */
+  activityMedia?: UssdOccurrenceMedia[];
+  mediaPage?: number;
   attendanceSession?: UssdEvent;
   attendanceEvent?: UssdEventAttendance;
   attendanceSummary?: UssdAttendance;
@@ -691,6 +708,11 @@ function activityPageSize(session: UssdSessionInfo): number {
 /** The channel declares the offering rows; the reference is five, Nalo three. */
 function offeringPageSize(session: UssdSessionInfo): number {
   return Math.max(1, session.pageSize?.offerings ?? OFFERING_PAGE_SIZE);
+}
+
+/** The channel declares the media rows; the reference is two, Nalo one. */
+function mediaPageSize(session: UssdSessionInfo): number {
+  return Math.max(1, session.pageSize?.media ?? 2);
 }
 
 /** `HH:MM` from an ISO instant; the headcount screen shows the as-of time. */
@@ -887,6 +909,7 @@ const PARENTS: Record<UssdState, UssdState | null> = {
   'activities.week': 'activities',
   'activities.date': 'activities',
   'activities.event': 'activities',
+  'activities.media': 'activities.event',
   attendance: 'main',
   'attendance.day': 'attendance',
   'attendance.period': 'attendance',
@@ -1019,6 +1042,7 @@ function navLines(
   state: UssdState,
   context: UssdContext,
   more: boolean,
+  includeMain = true,
 ): { lines: string[]; options: UssdOption[] } {
   const lines: string[] = [];
   const options: UssdOption[] = [];
@@ -1030,7 +1054,7 @@ function navLines(
     lines.push(`9 ${t('nav.back')}`);
     options.push({ key: '9', label: t('nav.back') });
   }
-  if (state !== 'main') {
+  if (state !== 'main' && includeMain) {
     lines.push(`00 ${t('nav.main')}`);
     options.push({ key: '00', label: t('nav.main') });
   }
@@ -1065,6 +1089,8 @@ interface ScreenSegments {
   options?: UssdOption[];
   /** Whether the footer offers `0 More`. */
   more?: boolean;
+  /** Whether the footer offers `00 Main menu` (the signed occurrence screens omit it). */
+  main?: boolean;
 }
 
 /**
@@ -1082,7 +1108,7 @@ function fittedScreen(
   session: UssdSessionInfo,
   segments: ScreenSegments,
 ): Rendered {
-  const nav = navLines(state, context, segments.more ?? false);
+  const nav = navLines(state, context, segments.more ?? false, segments.main ?? true);
   const data = [...segments.data];
   const assemble = (lines: string[]): string =>
     [...segments.head, ...segments.actions, ...lines, ...nav.lines].join('\n');
@@ -1403,39 +1429,48 @@ function renderedPledgeDetail(context: UssdContext, session: UssdSessionInfo): R
   });
 }
 
+function activityWhenLine(activity: UssdActivity | undefined): string {
+  return `${shortDate(activity?.sessionDate ?? '')}${
+    activity?.startTime ? `${SEPARATOR}${activity.startTime}` : ''
+  }`;
+}
+
 function renderedActivityDetail(context: UssdContext, session: UssdSessionInfo): Rendered {
   const activity = context.activity;
   const nonAttended = activity?.eventType === 'non_attended';
   const head = [
     ...noticeLines(context),
     truncate('event', activity?.name ?? ''),
-    `${shortDate(activity?.sessionDate ?? '')}${
-      activity?.startTime ? ` ${SEPARATOR} ${activity.startTime}` : ''
-    }`,
+    activityWhenLine(activity),
   ];
   if (activity?.venue) head.push(truncate('event', activity.venue));
+  head.push('');
   const actions: string[] = [];
   const options: UssdOption[] = [];
+  const media = context.activityMedia ?? [];
   if (nonAttended) {
-    head.push(t('activities.notices_only'));
-    if (!activity?.hasOffering) head.push(t('activities.no_attendance_offerings'));
+    // Reminder grill Q5: non-attended detail drops Attendance summary and keeps
+    // Give and Reminders. Media follows at 4 when the occurrence has items.
     if (activity?.hasOffering) {
-      actions.push(`1 ${t('action.give')}`);
-      options.push({ key: '1', label: t('action.give') });
-      actions.push(`2 ${t('notifications.reminders')}`);
-      options.push({ key: '2', label: t('notifications.reminders') });
-    } else {
-      actions.push(`1 ${t('notifications.reminders')}`);
-      options.push({ key: '1', label: t('notifications.reminders') });
+      actions.push(`2 ${full('activities.give')}`);
+      options.push({ key: '2', label: full('activities.give') });
     }
-  } else {
-    actions.push(`1 ${t('action.give')}`);
-    options.push({ key: '1', label: t('action.give') });
-    actions.push(`2 ${t('menu.attendance')}`);
-    options.push({ key: '2', label: t('menu.attendance') });
     if (session.member) {
       actions.push(`3 ${t('notifications.reminders')}`);
       options.push({ key: '3', label: t('notifications.reminders') });
+    }
+    if (media.length > 0) {
+      actions.push(`4 ${t('activities.media')}`);
+      options.push({ key: '4', label: t('activities.media') });
+    }
+  } else {
+    actions.push(`1 ${full('activities.summary')}`);
+    options.push({ key: '1', label: full('activities.summary') });
+    actions.push(`2 ${full('activities.give')}`);
+    options.push({ key: '2', label: full('activities.give') });
+    if (media.length > 0) {
+      actions.push(`3 ${t('activities.media')}`);
+      options.push({ key: '3', label: t('activities.media') });
     }
   }
   return fittedScreen('activities.event', context, session, {
@@ -1443,7 +1478,91 @@ function renderedActivityDetail(context: UssdContext, session: UssdSessionInfo):
     actions,
     data: [],
     options,
+    main: false,
   });
+}
+
+function mediaTypeLabel(kind: UssdOccurrenceMedia['kind']): string {
+  return kind === 'pdf' ? t('activities.media_pdf') : t('activities.media_link');
+}
+
+/**
+ * Fit the media items to the frame without ever cutting a URL. Titles shrink
+ * first; when a full shortened link genuinely cannot fit, that item falls back
+ * to the glossary's "Link sent by SMS" / "Link by SMS" copy.
+ */
+function mediaItemLines(
+  head: readonly string[],
+  nav: readonly string[],
+  items: readonly UssdOccurrenceMedia[],
+  budget: number,
+): string[] {
+  const titles = items.map((item) => truncateTo(item.title, 24));
+  const useLink = items.map(() => true);
+  const lines = (): string[] => {
+    const out: string[] = [];
+    items.forEach((item, index) => {
+      out.push(titles[index]!);
+      const type = mediaTypeLabel(item.kind);
+      const link =
+        useLink[index] && item.shortPath ? item.shortPath : t('activities.media_link_sms');
+      out.push(`${type}${SEPARATOR}${link}`);
+    });
+    return out;
+  };
+  const fits = (): boolean => [...head, ...lines(), ...nav].join('\n').length <= budget;
+  let guard = 0;
+  while (!fits() && guard < 200) {
+    guard += 1;
+    let longestTitle = -1;
+    let longestLength = 0;
+    titles.forEach((title, index) => {
+      if (title.length > longestLength) {
+        longestTitle = index;
+        longestLength = title.length;
+      }
+    });
+    if (longestLength > 4) {
+      titles[longestTitle!] = truncateTo(titles[longestTitle!]!, longestLength - 1);
+      continue;
+    }
+    let linkIndex = -1;
+    let longestLink = 0;
+    items.forEach((item, index) => {
+      if (useLink[index] && item.shortPath && item.shortPath.length > longestLink) {
+        longestLink = item.shortPath.length;
+        linkIndex = index;
+      }
+    });
+    if (linkIndex >= 0) {
+      useLink[linkIndex] = false;
+      continue;
+    }
+    break;
+  }
+  return lines();
+}
+
+function renderedActivitiesMedia(context: UssdContext, session: UssdSessionInfo): Rendered {
+  const activity = context.activity;
+  const all = context.activityMedia ?? [];
+  const budget = screenBudget(session);
+  const size = mediaPageSize(session);
+  const pageCount = Math.max(1, Math.ceil(all.length / size));
+  const page = Math.min(context.mediaPage ?? 0, pageCount - 1);
+  const visible = all.slice(page * size, (page + 1) * size);
+  const more = all.length > (page + 1) * size;
+  const head = [
+    ...noticeLines(context),
+    `${t('activities.media')}${SEPARATOR}${truncate('event', activity?.name ?? '')}`,
+    activityWhenLine(activity),
+  ];
+  // Nalo 120 drops the venue line so the first item's link stays on the page.
+  if (budget > 120 && activity?.venue) head.push(truncate('event', activity.venue));
+  head.push('');
+  const nav = navLines('activities.media', context, more, false);
+  const itemLines = mediaItemLines(head, nav.lines, visible, budget);
+  return screen('activities.media', context, [...head, ...itemLines, ...nav.lines], nav.options);
 }
 
 function renderedPledgeConfirmOne(context: UssdContext, session: UssdSessionInfo): Rendered {
@@ -2973,6 +3092,8 @@ export function render(
       );
     case 'activities.event':
       return renderedActivityDetail(context, session);
+    case 'activities.media':
+      return renderedActivitiesMedia(context, session);
     case 'attendance':
       return renderedAttendance(context, session, true);
     case 'attendance.day':
@@ -4240,11 +4361,20 @@ export async function advance(
     const index = parseIndex(value, visible.length);
     const activity = index === null ? undefined : visible[index - 1];
     if (!activity) return invalid(state, context, 'error.invalid_choice');
+    let activityMedia: UssdOccurrenceMedia[] = [];
+    if (session.member && activity.occurrenceId) {
+      activityMedia = await services.occurrenceMedia(
+        session.member.memberNo,
+        activity.occurrenceId,
+      );
+    }
     return {
       state: 'activities.event',
       context: {
         ...context,
         activity,
+        activityMedia,
+        mediaPage: 0,
         activitiesDate: activity.sessionDate,
         activitiesBack: 'activities',
         screenOrigin:
@@ -4287,11 +4417,20 @@ export async function advance(
     const index = parseIndex(value, visible.length);
     const activity = index === null ? undefined : visible[index - 1];
     if (!activity) return invalid(state, context, 'error.invalid_choice');
+    let activityMedia: UssdOccurrenceMedia[] = [];
+    if (session.member && activity.occurrenceId) {
+      activityMedia = await services.occurrenceMedia(
+        session.member.memberNo,
+        activity.occurrenceId,
+      );
+    }
     return {
       state: 'activities.event',
       context: {
         ...context,
         activity,
+        activityMedia,
+        mediaPage: 0,
         activitiesDate: activity.sessionDate,
         activitiesBack: 'activities.week',
         screenOrigin: 'activities.week',
@@ -4342,18 +4481,28 @@ export async function advance(
       },
       done: false,
     });
+    const hasMedia = (context.activityMedia ?? []).length > 0;
+    const openMedia = (): AdvanceResult => ({
+      state: 'activities.media',
+      context: { ...context, mediaPage: 0, notice: undefined },
+      done: false,
+    });
     if (nonAttended) {
-      if (activity.hasOffering) {
-        if (value === '1') return give();
-        if (value === '2') return openRemindersForActivity();
-      } else if (value === '1') {
+      if (value === '2') {
+        if (!activity.hasOffering) return invalid(state, context, 'error.invalid_choice');
+        return give();
+      }
+      if (value === '3') {
+        if (!session.member) return invalid(state, context, 'error.invalid_choice');
         return openRemindersForActivity();
+      }
+      if (value === '4') {
+        if (!hasMedia) return invalid(state, context, 'error.invalid_choice');
+        return openMedia();
       }
       return invalid(state, context, 'error.invalid_choice');
     }
-    if (value === '1') return give();
-    if (value === '3') return openRemindersForActivity();
-    if (value === '2') {
+    if (value === '1') {
       if (session.anonymous) return invalid(state, context, 'error.invalid_choice');
       const summary = await services.attendance(
         session.member!.memberNo,
@@ -4380,6 +4529,28 @@ export async function advance(
         done: false,
       };
     }
+    if (value === '2') return give();
+    if (value === '3') {
+      if (!hasMedia) return invalid(state, context, 'error.invalid_choice');
+      return openMedia();
+    }
+    return invalid(state, context, 'error.invalid_choice');
+  }
+
+  if (state === 'activities.media') {
+    const all = context.activityMedia ?? [];
+    const size = mediaPageSize(session);
+    const page = context.mediaPage ?? 0;
+    if (value === '0') {
+      if (!(all.length > (page + 1) * size)) return invalid(state, context, 'error.invalid_choice');
+      return {
+        state,
+        context: { ...context, mediaPage: page + 1, notice: undefined },
+        done: false,
+      };
+    }
+    // Read-only: no key selects or authors an item; only `0 More`, `9 Back`
+    // and the global `00` are accepted, and those navigation keys are handled above.
     return invalid(state, context, 'error.invalid_choice');
   }
 
