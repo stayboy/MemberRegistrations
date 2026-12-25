@@ -152,6 +152,16 @@
           ]
         }
       ];
+      // Occurrence media (round `occurrence-media-ussd`): the Harvest Service occurrence's published,
+      // non-expired items. USSD draws the **shortened first-party link** the settled spec fixes
+      // (owner 2026-12-25): `bit.ly/<10-char>`, host and path with no scheme, because that is the form a
+      // basic-phone member can retype and it fits 182. The codes are synthetic 10-character Crockford base32 (0-9 and letters without I, L, O or U), never
+      // live shortener codes; the shortener itself is the build's decision.
+      const MEDIA = [
+        { title: 'Order of service', kind: 'pdf', short: 'bit.ly/9c1e4a7b2d' },
+        { title: 'Watch the service live', kind: 'link', short: 'bit.ly/4b7d2e9a0c' }
+      ];
+      const MEDIA_KIND = { pdf: 'PDF', link: 'Link' };
       const PLEDGES = [
         { id: 'p-1', offering: 'Building Fund', amount: 20000, expected: '30 Nov 2026' },
         { id: 'p-2', offering: 'Welfare Fund', amount: 5000, expected: '15 Dec 2026' }
@@ -292,6 +302,24 @@
         return lines.join('\n');
       }
 
+      // The media list's one page: `pageSize` items (2 at the 182 reference, 1 at Nalo's 120 - Q4),
+      // `0 More` while the fixture carries more, and the venue dropped on the 120 frame so the first
+      // item's link still lands on the page. No row number: selecting one is not a thing USSD does.
+      function mediaText({ pageSize, page, venue }) {
+        const start = page * pageSize;
+        const visible = MEDIA.slice(start, start + pageSize);
+        const more = MEDIA.length > start + pageSize;
+        return [
+          'Media · Harvest Service',
+          'Sun 09 Nov · 09:00',
+          ...(venue ? ['Main Auditorium'] : []),
+          '',
+          ...visible.flatMap((m) => [m.title, MEDIA_KIND[m.kind] + ' · ' + m.short]),
+          ...(more ? ['0 More'] : []),
+          '9 Back'
+        ].join('\n');
+      }
+
       function render() {
         let text = '';
         switch (state) {
@@ -352,9 +380,9 @@
           case 'inbox':
             text = [
               'Notifications · 4 new',
-              '1 Communion Service · 9 Nov',
-              '2 Youth Night · 9 Nov',
-              '3 Midweek · 7 Nov',
+              '1 Harvest Service · 9 Nov',
+              '2 Communion Service · 9 Nov',
+              '3 Youth Night · 9 Nov',
               '4 SMS blocked · 9 Nov',
               '5 Welfare plan · 5 Nov',
               '0 More',
@@ -372,7 +400,7 @@
             break;
           case 'item-summary':
             text = [
-              'Communion Service',
+              'Harvest Service',
               'Sun 09 Nov · 09:00',
               '1 Open',
               '2 Mute this event',
@@ -381,23 +409,24 @@
               '9 Back'
             ].join('\n');
             break;
+          // The posted-media notice's body (round `occurrence-media-ussd`): the derived title and the
+          // occurrence head, then the authored body - the media title and the shortened media link
+          // (Q20). WhatsApp carries the title only; this channel may carry the link.
           case 'item-body':
             text = [
-              'Communion Service',
-              'Sun 09 Nov, 09:00 · Main Hall',
-              'Join us for communion this Sunday.',
-              'A flier is in your email or WhatsApp.',
+              'Harvest Service',
+              'Sun 09 Nov, 09:00 · Main Auditorium',
+              'Order of service',
+              MEDIA[0].short,
               '9 Back'
             ].join('\n');
             break;
           case 'item-body-nalo':
             text = [
-              'Communion Service',
+              'Harvest Service',
               'Sun 09 Nov, 09:00',
-              'Join us for communion this',
-              'Sunday. Bring your offering.',
-              'Flier sent',
-              '0 More',
+              'Order of service',
+              MEDIA[0].short,
               '9 Back'
             ].join('\n');
             break;
@@ -408,7 +437,7 @@
             text = ['How long?', '1 30 days', '2 90 days', '3 A year', '9 Back'].join('\n');
             break;
           case 'mute-confirm':
-            text = ['Muted until 9 Dec 2026', 'Communion Service', '9 Back'].join('\n');
+            text = ['Muted until 9 Dec 2026', 'Harvest Service', '9 Back'].join('\n');
             break;
           // The handset keeps no global alert setting (round `ussd-cadence-retire`): the settings screen
           // lists the mutes and the blocks only, and the stored cadence has no member surface.
@@ -503,9 +532,35 @@
               (ctx.when || 'today') +
               '\n\n1 Harvest Service · 09:00\n2 Youth Night · 18:00\n\n9 Back';
             break;
-          case 'activity-detail':
-            text =
-              'Harvest Service\nSun 09 Nov · 09:00\nMain Auditorium\n3 offerings · 312 expected\n\n1 Attendance summary\n2 Give to an offering\n9 Back';
+          // The occurrence detail (round `occurrence-media-ussd`): `3 Media` is drawn only when the
+          // occurrence has at least one published, non-expired item (Q20); `10b` draws the same
+          // occurrence with none, so the action's absence is a drawn state too. The context is the
+          // event, its date/time and its venue only - no offerings or expected-headcount count
+          // (owner review, 2026-12-25: USSD stays minimal).
+          case 'activity-detail': {
+            const media = ctx.media === false ? [] : MEDIA;
+            text = [
+              'Harvest Service',
+              'Sun 09 Nov · 09:00',
+              'Main Auditorium',
+              '',
+              '1 Attendance summary',
+              '2 Give to an offering',
+              ...(media.length > 0 ? ['3 Media'] : []),
+              '9 Back'
+            ].join('\n');
+            break;
+          }
+          // `activities.media`: read-only. Each item is its title, then its type and the shortened
+          // media link; no row is numbered because no key selects one and USSD never authors media
+          // (Q20/Q21). The list pages at its declared size - two items at the 182 reference, one at
+          // Nalo's 120 - and says `0 More` while items remain (Q4); the 120 frame drops the venue so
+          // the first item's link stays on the page.
+          case 'activities-media':
+            text = mediaText({ pageSize: 2, page: 0, venue: true });
+            break;
+          case 'activities-media-nalo':
+            text = mediaText({ pageSize: 1, page: ctx.mediaPage || 0, venue: false });
             break;
           case 'welfare-list': {
             const top = PRODUCTS.filter((p) => p.eligible).slice(0, 3);
@@ -881,6 +936,17 @@
         if (state === 'activity-detail') {
           if (key === '1') state = 'attendance-day';
           else if (key === '2') state = 'give-event';
+          else if (key === '3') state = 'activities-media';
+          return render();
+        }
+
+        // The media list is read-only: `0 More` turns its page at its declared size, `9 Back` returns
+        // to the occurrence detail it was opened from.
+        if (state === 'activities-media' || state === 'activities-media-nalo') {
+          const pageSize = state === 'activities-media' ? 2 : 1;
+          const page = ctx.mediaPage || 0;
+          if (key === '0' && MEDIA.length > (page + 1) * pageSize) ctx.mediaPage = page + 1;
+          else if (key === '9') state = 'activity-detail';
           return render();
         }
 

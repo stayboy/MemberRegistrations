@@ -2,7 +2,8 @@
   "set": "ussd",
   "specs": [
     "documents/specs/member-registrations-ui.md",
-    "documents/specs/member-registrations-event-notifications.md"
+    "documents/specs/member-registrations-event-notifications.md",
+    "documents/specs/member-registrations-event-occurrence-media.md"
   ],
   "surfaces": [
     {
@@ -74,17 +75,17 @@
     "inbox": {
       "mock": {
         "path": "mockups/ussd/48-inbox.png",
-        "sha256": "6a0f6282966b2b7be46383d9fc41ab2263f28a27336d4311cf2acaf2b8650719",
+        "sha256": "b1cb7bcfb4d6e73ae89dfe7837460e6a33fcfd6eea85b8795cea99c9387a0e32",
         "source": "mockups/ussd/simulator.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-22",
-        "sha256": "6a0f6282966b2b7be46383d9fc41ab2263f28a27336d4311cf2acaf2b8650719"
+        "at": "2026-12-25",
+        "sha256": "b1cb7bcfb4d6e73ae89dfe7837460e6a33fcfd6eea85b8795cea99c9387a0e32"
       },
-      "note": "re-cut 2026-12-22 in round `ussd-feature-blocks` (owner-signed). Signed by the owner 2026-12-22."
+      "note": "re-cut 2026-12-25 in round `occurrence-media-ussd`: row 1 is the posted-media notice's event (`Harvest Service · 9 Nov`) because a message's title is derived from its event, and the pending count `4 new` sits over the five listed rows, four of them pending; owner-signed 2026-12-25"
     },
     "inbox-empty": {
       "mock": {
@@ -104,44 +105,47 @@
     "item-summary": {
       "mock": {
         "path": "mockups/ussd/50-item-summary.png",
-        "sha256": "b17c3b75e836e0fb985fd4179012bdad7ccb31cf6f670cbe09246cf1fa0edcd9",
+        "sha256": "b2e10d92655375125e31ef4570ddf1dddf72d355439109beb6c08d24ecc86c3f",
         "source": "mockups/ussd/simulator.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-13",
-        "sha256": "b17c3b75e836e0fb985fd4179012bdad7ccb31cf6f670cbe09246cf1fa0edcd9"
-      }
+        "at": "2026-12-25",
+        "sha256": "b2e10d92655375125e31ef4570ddf1dddf72d355439109beb6c08d24ecc86c3f"
+      },
+      "note": "re-cut 2026-12-25 in round `occurrence-media-ussd`: the posted-media notice's summary, head `Harvest Service`, `Sun 09 Nov · 09:00`; owner-signed 2026-12-25"
     },
     "item-body": {
       "mock": {
         "path": "mockups/ussd/51-item-body.png",
-        "sha256": "37646e4c56f01c838517f628cf4b7c123ac51579415280e740f929519d47218b",
+        "sha256": "a9b08c77adcff66d7b9c7982546367a0884a7beba4db849a28eb99c241dc27cd",
         "source": "mockups/ussd/simulator.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-13",
-        "sha256": "37646e4c56f01c838517f628cf4b7c123ac51579415280e740f929519d47218b"
-      }
+        "at": "2026-12-25",
+        "sha256": "a9b08c77adcff66d7b9c7982546367a0884a7beba4db849a28eb99c241dc27cd"
+      },
+      "note": "re-cut 2026-12-25 in round `occurrence-media-ussd`: the media body carries the media title and the shortened `bit.ly/9c1e4a7b2d` link; owner-signed 2026-12-25"
     },
     "item-body-nalo": {
       "mock": {
         "path": "mockups/ussd/51b-item-body-nalo.png",
-        "sha256": "b00e5ddc73cc5470b552be2798ceb8d83997d1a68cb6d4e61171632faef4badd",
+        "sha256": "66d5474b7b93500c81b466bf121049f1ef7a3c8f6ee1a83ba706daa02fb33263",
         "source": "mockups/ussd/simulator.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-13",
-        "sha256": "b00e5ddc73cc5470b552be2798ceb8d83997d1a68cb6d4e61171632faef4badd"
-      }
+        "at": "2026-12-25",
+        "sha256": "66d5474b7b93500c81b466bf121049f1ef7a3c8f6ee1a83ba706daa02fb33263"
+      },
+      "note": "re-cut 2026-12-25 in round `occurrence-media-ussd`: the same media body at Nalo 120 stays on one page, with no `0 More`; owner-signed 2026-12-25"
     },
     "system-summary": {
       "mock": {
@@ -174,16 +178,17 @@
     "mute-confirm": {
       "mock": {
         "path": "mockups/ussd/54-mute-confirm.png",
-        "sha256": "802dd73c1fbcc1cdf937cc2bb35aa88cc3942a04a04fe8a09de7ddf391f75114",
+        "sha256": "fa37a9d728b197bf40a618bb72aa24567913bb25358b44bbfd9593a92fe66ee2",
         "source": "mockups/ussd/simulator.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-13",
-        "sha256": "802dd73c1fbcc1cdf937cc2bb35aa88cc3942a04a04fe8a09de7ddf391f75114"
-      }
+        "at": "2026-12-25",
+        "sha256": "fa37a9d728b197bf40a618bb72aa24567913bb25358b44bbfd9593a92fe66ee2"
+      },
+      "note": "re-cut 2026-12-25 in round `occurrence-media-ussd`: the confirmation now names `Harvest Service`, the event the mute was set from; owner-signed 2026-12-25"
     },
     "settings": {
       "mock": {
@@ -352,17 +357,62 @@
     "activity-detail": {
       "mock": {
         "path": "mockups/ussd/10-activity-detail.png",
-        "sha256": "d150f432af915d26918183ac6df022b21f64778668ba6e66d5477e19b83597fb",
+        "sha256": "1c6d08bf362c794d978f2305e7bc551eb1cb2c0fe321fca3d70cbc92f96191a5",
         "source": "mockups/ussd/simulator.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-21",
-        "sha256": "d150f432af915d26918183ac6df022b21f64778668ba6e66d5477e19b83597fb"
+        "at": "2026-12-25",
+        "sha256": "1c6d08bf362c794d978f2305e7bc551eb1cb2c0fe321fca3d70cbc92f96191a5"
       },
-      "note": "re-cut 2026-12-21 in round member-reminder-calendar: gains 3 Reminders opening the event reminder screen; owner-signed"
+      "note": "re-cut 2026-12-25 in round `occurrence-media-ussd`: the detail keeps the minimal occurrence context (event, date/time and venue; the offerings and expected-headcount lines are gone) and carries `3 Media` after `2 Give to an offering` only when the occurrence has a published, non-expired media item; owner-signed 2026-12-25"
+    },
+    "activity-detail-no-media": {
+      "mock": {
+        "path": "mockups/ussd/10b-activity-detail-no-media.png",
+        "sha256": "3cd108024e6ac55d0e6b5a88da9d4f766ef9d5b1cfe8cb96cdfe58615a07964b",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-25",
+        "sha256": "3cd108024e6ac55d0e6b5a88da9d4f766ef9d5b1cfe8cb96cdfe58615a07964b"
+      },
+      "note": "new 2026-12-25 in round `occurrence-media-ussd`: the same occurrence with no published media item draws no Media action, so the conditional is drawn from both sides (Q20); owner-signed 2026-12-25"
+    },
+    "activities-media": {
+      "mock": {
+        "path": "mockups/ussd/10c-activities-media.png",
+        "sha256": "76793a080f2cede85ec50acbdd609bc229b4987d447c938ebf68f6142732c364",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-25",
+        "sha256": "76793a080f2cede85ec50acbdd609bc229b4987d447c938ebf68f6142732c364"
+      },
+      "note": "new 2026-12-25 in round `occurrence-media-ussd`: `activities.media` at 182 lists the occurrence's two published items as title, type and shortened `bit.ly/<10-char>` link (`bit.ly/9c1e4a7b2d`, `bit.ly/4b7d2e9a0c`); read-only with `9 Back`; owner-signed 2026-12-25"
+    },
+    "activities-media-nalo": {
+      "mock": {
+        "path": "mockups/ussd/10d-activities-media-nalo.png",
+        "sha256": "f9983b447a1a361ea177e1259f1507b89c8143f23a221819447a076b30b8d2ec",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-25",
+        "sha256": "f9983b447a1a361ea177e1259f1507b89c8143f23a221819447a076b30b8d2ec"
+      },
+      "note": "new 2026-12-25 in round `occurrence-media-ussd`: the same list at Nalo 120 shows one item a page with `0 More` while the second remains, and the venue line is dropped so the link stays on the page; owner-signed 2026-12-25"
     },
     "activity-detail-non-attended": {
       "mock": {
@@ -665,6 +715,21 @@
             "UN-N11-MUTED-ITEM",
             "UN-N11-BLOCKED-ITEM"
           ]
+        },
+        {
+          "file": "documents/specs/member-registrations-event-occurrence-media.md",
+          "anchorKind": "prose",
+          "anchor": "Implementation Decisions",
+          "disposition": "claimed",
+          "entries": [
+            "UM-10-MEDIA",
+            "UM-10B-NO-MEDIA",
+            "UM-10C-SCREEN",
+            "UM-10C-LIST",
+            "UM-10C-NO-AUTHOR",
+            "UM-10C-NALO",
+            "UM-BODY-URL"
+          ]
         }
       ]
     }
@@ -690,6 +755,17 @@
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "AC-20",
         "quote": "the menu entry sits before My Profile"
+      }
+    },
+    {
+      "id": "UM",
+      "as": "member",
+      "iWant": "to find occurrence media from the event occurrence in USSD (Media)",
+      "soThat": "I can reach it again when I no longer have the message",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-occurrence-media.md",
+        "anchor": "User Stories",
+        "quote": "I want to find occurrence media from the event occurrence in USSD (Media), so that I"
       }
     }
   ],
@@ -776,7 +852,7 @@
       "id": "UN-20-BODY",
       "story": "UN",
       "state": "item-body",
-      "claim": "`1 Open` shows the body with the event date and venue, the message and the flier line.",
+      "claim": "`1 Open` shows the media body with the event date, time and venue, the media title `Order of service` and the shortened link `bit.ly/9c1e4a7b2d`, then `9 Back`.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -793,7 +869,7 @@
       "id": "UN-20-BODY-NALO",
       "story": "UN",
       "state": "item-body-nalo",
-      "claim": "At Nalo 120 the body paginates with `0 More` rather than truncating.",
+      "claim": "At Nalo 120 the media body stays on one page - the event date and time, the media title `Order of service` and the shortened link `bit.ly/9c1e4a7b2d` - with no `0 More`.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -909,7 +985,7 @@
       "id": "UN-N11-MUTED",
       "story": "UN",
       "state": "mute-confirm",
-      "claim": "The mute is confirmed as `Muted until 9 Dec 2026` for the muted item.",
+      "claim": "The mute is confirmed as `Muted until 9 Dec 2026` for `Harvest Service`.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "prose",
@@ -1014,6 +1090,118 @@
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "N-11. USSD surfaces",
         "quote": "Opening a live block offers `Unblock`"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "UM-10-MEDIA",
+      "story": "UM",
+      "state": "activity-detail",
+      "claim": "The occurrence detail carries `3 Media` after `2 Give to an offering` while the occurrence has a published, non-expired media item.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "prose",
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-occurrence-media.md",
+        "anchor": "Implementation Decisions",
+        "quote": "**Media** action only when that occurrence has at least one published non-expired item, opening a"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "UM-10B-NO-MEDIA",
+      "story": "UM",
+      "state": "activity-detail-no-media",
+      "claim": "With no published media item, the occurrence detail offers no Media action.",
+      "expect": "ABSENT",
+      "class": "spec-required",
+      "anchorKind": "prose",
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-occurrence-media.md",
+        "anchor": "Implementation Decisions",
+        "quote": "**Media** action only when that occurrence has at least one published non-expired item"
+      },
+      "control": "absent"
+    },
+    {
+      "id": "UM-10C-SCREEN",
+      "story": "UM",
+      "state": "activities-media",
+      "claim": "`3 Media` opens `activities.media` under the head `Media · Harvest Service`, keeping the occurrence's date, time and venue as its context.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "prose",
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-occurrence-media.md",
+        "anchor": "Implementation Decisions",
+        "quote": "new `activities.media` screen listing titles/types and the shortened first-party link"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "UM-10C-LIST",
+      "story": "UM",
+      "state": "activities-media",
+      "claim": "Each item is its title, its type (`PDF`/`Link`) and the shortened `bit.ly/<10-char>` link within the 182 budget: `Order of service · PDF · bit.ly/9c1e4a7b2d` and `Watch the service live · Link · bit.ly/4b7d2e9a0c`.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "prose",
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-occurrence-media.md",
+        "anchor": "Implementation Decisions",
+        "quote": "screen listing titles/types and the shortened first-party link"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "UM-10C-NO-AUTHOR",
+      "story": "UM",
+      "state": "activities-media",
+      "claim": "The media screen is read-only: it carries no authoring key or verb, only `9 Back`.",
+      "expect": "ABSENT",
+      "class": "spec-required",
+      "anchorKind": "prose",
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-occurrence-media.md",
+        "anchor": "Implementation Decisions",
+        "quote": "its own `pageSize` (two items at 182, one item at Nalo 120, `0 More` when more remain) and is\n  read-only."
+      },
+      "control": "absent"
+    },
+    {
+      "id": "UM-10C-NALO",
+      "story": "UM",
+      "state": "activities-media-nalo",
+      "claim": "At Nalo's 120 the list shows one item a page - `Order of service · PDF · bit.ly/9c1e4a7b2d` - with `0 More` while the second remains, the venue line dropped so the link stays on the page.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "prose",
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-occurrence-media.md",
+        "anchor": "Implementation Decisions",
+        "quote": "two items at 182, one item at Nalo 120, `0 More` when more remain"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "UM-BODY-URL",
+      "story": "UM",
+      "state": "item-body",
+      "claim": "The inbox body carries the media title `Order of service` and the shortened link `bit.ly/9c1e4a7b2d` on one screen at 182.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "prose",
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-occurrence-media.md",
+        "anchor": "Implementation Decisions",
+        "quote": "Inbox body, SMS and email carry the rendered title plus the canonical shortened link"
       },
       "control": "spec"
     }

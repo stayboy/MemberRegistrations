@@ -2014,7 +2014,7 @@ const triggerSample = {
   facts: 'Sunday Service · Sun 6 Dec 2026 · 09:00–11:00 · Auditorium',
   sub: 'Bible study',
   media: 'Order of service',
-  shortUrl: '/m/9c1e',
+  shortUrl: 'bit.ly/9c1e4a7b2d',
   recipients: 128,
   email: 97,
   whatsapp: 54,
@@ -2060,7 +2060,7 @@ ${triggerPreviewRow({
   sms: 'Sunday Service has started. Join us at the Auditorium.',
   whatsapp: 'service_opened_v1 · Sunday Service · 6 Dec 2026 · Auditorium',
 })}
-            <p class="note" style="margin:2px 0 0"><b>No file is attached on any channel.</b> A PDF or a link is reached through its short first-party URL in the email, SMS, inbox and USSD body; WhatsApp carries the title alone, because v1 has no URL-button template. The trigger content is frozen with the revision, so this render is what a plan in force would send.</p>
+            <p class="note" style="margin:2px 0 0"><b>No file is attached on any channel.</b> A PDF or a link is reached through its shortened first-party link in the email, SMS, inbox and USSD body; WhatsApp carries the title alone, because v1 has no URL-button template. The trigger content is frozen with the revision, so this render is what a plan in force would send.</p>
           </div>
           <div class="dialog-foot"><p class="note" style="margin-right:auto">Sample values only · the occurrence, the sub-activity and the item are the sample's, not a member's.</p><button class="btn">Close</button></div>
         </div>
@@ -2861,7 +2861,7 @@ const variablesTab = (trigger = false) => {
         ['mediaTitle', "The posted item's title · Order of service.", 'media_posted · every channel'],
         [
           'mediaUrl',
-          "The item's short first-party link · /m/9c1e.",
+          "The item's shortened first-party link · bit.ly/9c1e4a7b2d.",
           'media_posted · email, SMS, inbox, USSD · refused on WhatsApp',
         ],
       ],
@@ -3263,7 +3263,7 @@ ${panel(
   `        <p class="body-tag">Sixteen body names, filtered by the kinds this revision carries - a variable is typed into the body as <span class="mono">{{name}}</span>, and nothing here inserts it.</p>
 ${variables.html}
         <div class="pager"><span class="pager-line">Showing 1–${variables.count} of ${variables.count} · 20 per page</span><span class="pager-verbs"><button class="btn small" disabled aria-disabled="true">Previous</button><button class="btn small" disabled aria-disabled="true">Next</button></span></div>
-        <p class="note" style="margin:10px 0 0">A reference, not a control: the body keeps the <span class="mono">{{atoms}}</span> typed into it and nothing inserts one for you, so a name that is not on this list is refused <code>422 unknown_variable</code> at save (FR-88). <span class="mono">reminderNumber</span> and <span class="mono">reminderCount</span> resolve on a reminder body only; <span class="mono">{{flierUrl}}</span> is available to email’s plain-text alternative only and is not one of the sixteen; <span class="mono">image</span> left the node set - the flier is the image. The member atoms resolve per recipient at fan-out; every other atom is frozen into the document at send (FR-78, N-12).</p>
+        <p class="note" style="margin:10px 0 0">A reference, not a control: the body keeps the <span class="mono">{{atoms}}</span> typed into it and nothing inserts one for you, so a name that is not on this list is refused <code>422 unknown_variable</code> at save (FR-88). <span class="mono">reminderNumber</span> and <span class="mono">reminderCount</span> resolve on a reminder body only; <span class="mono">{{flierUrl}}</span> is available to email’s plain-text alternative only and is not one of the sixteen; <span class="mono">image</span> left the node set - the flier is the image. The member atoms resolve per recipient at fan-out; every other atom is frozen into the document at send (FR-78, N-12).${triggerContent ? ' <span class="mono">mediaUrl</span> is the one trigger atom whose form follows the channel: absolute <span class="mono">https://</span> in email and SMS, host and path in the inbox and the USSD body.' : ''}</p>
 ${saveFootnote}`,
   '',
   '<span class="meta">16 names · 2 groups</span>',

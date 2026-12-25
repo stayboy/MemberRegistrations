@@ -28,7 +28,10 @@ handset.
 | `07-my-profile-non-regular.png` | My Profile — Non-Regular attendance |
 | `08-activities-today.png` | Activities — today's events, with More (this week) and A date |
 | `09-activities-week.png` | Activities — this week |
-| `10-activity-detail.png` | Event detail with routes to attendance and giving |
+| `10-activity-detail.png` | Event detail on the minimal context — event, date/time and venue, with no offerings or expected-headcount line — carrying routes to attendance and giving, and `3 Media` only when the occurrence has at least one published, non-expired media item (Q20) |
+| `10b-activity-detail-no-media.png` | The same occurrence with no published media: the Media action is absent, so the conditional is drawn from both sides |
+| `10c-activities-media.png` | `activities.media`, reached by `10`'s `3 Media`: the occurrence's published items, two a page at 182, each as its title, its type (`PDF`/`Link`) and the shortened `bit.ly/<10-char>` link. Read-only, `9 Back` |
+| `10d-activities-media-nalo.png` | The same list at Nalo 120, one item a page (Q4): the event title and date, the first item with its `bit.ly/<10-char>` link, `0 More` while the second remains, `9 Back`. The venue line is dropped so the link stays on the page |
 | `11-welfare-list.png` | Welfare & Services — the top three eligible services, with More |
 | `12-welfare-list-all.png` | Welfare & Services — all eligible services |
 | `13-give-events.png` | Give — valid events |
@@ -63,14 +66,14 @@ handset.
 | `42-verify-profile.png` | My Profile for an identified, unverified member (Ama Mensah): demographics, ministries, attendance and shepherd, with `1 Verify contact` above `9 Back` — the initiation point |
 | `43-verify-sent.png` | After `1 Verify contact`: the notice `A code was sent to` / `Email a***@example.com` / `Open the link we sent.` / `9 Back` |
 | `44-ussd-console.png` | **Operator — the local-only USSD console** at 1440 x 900: the handset, the keypad and the per-frame log on Nalo (120), the console's default provider, showing the member menu with `5 Notifications` before `6 Profile` and `7 Exit` (so the profile is the `6` keypress) and the profile laid out as identity → `1 Verify contact` → data lines, with the attendance and shepherd lines dropped to fit (103/120 characters). Status **`target`**: re-cut over the owner's signature, which only the owner restores |
-| `48-inbox.png` | Notifications — the latest five, pending first (`4 new`), with `0 More` and `8 Alert settings` † |
+| `48-inbox.png` | Notifications — the latest five, pending first (`4 new`), with `0 More` and `8 Alert settings`; row 1 is the posted-media notice's event (`Harvest Service`), because the inbox row is the event-derived title and the media title lives in the body † |
 | `49-inbox-empty.png` | Notifications — empty (`You have no notifications`), with `8 Alert settings` † |
-| `50-item-summary.png` | An event notification's summary: `1 Open`, `2 Mute this event`, `3 Mute this period`, `4 Mark read`, `9 Back` † |
-| `51-item-body.png` | The body at 182, the parent frame for `51b`: event, date and venue, the message and the flier line, `9 Back` † |
-| `51b-item-body-nalo.png` | The same body at Nalo 120, paginated with `0 More` rather than truncated (`Flier sent`) † |
+| `50-item-summary.png` | The posted-media notice's summary (`Harvest Service`, `Sun 09 Nov`): `1 Open`, `2 Mute this event`, `3 Mute this period`, `4 Mark read`, `9 Back` † |
+| `51-item-body.png` | The posted-media notice's body at 182, the parent frame for `51b`: event, date and venue, the media title and the shortened `bit.ly/<10-char>` link, `9 Back` † |
+| `51b-item-body-nalo.png` | The same media body at Nalo 120 on the shorter head: the media title and the shortened link stay on the one page, so no `0 More` † |
 | `52-system-summary.png` | A system message's summary (`SMS blocked`, `9 Nov`): `1 Open` and `4 Mark read` only, no mute. The system body itself is not drawn; its missing date and venue are the rule, not an omission † |
 | `53-duration.png` | The shared mute/block duration: `1 30 days`, `2 90 days`, `3 A year` † |
-| `54-mute-confirm.png` | The mute confirmation: `Muted until 9 Dec 2026` / `Communion Service` † |
+| `54-mute-confirm.png` | The mute confirmation: `Muted until 9 Dec 2026` / `Harvest Service` † |
 | `55-settings.png` | Alert settings: `1 Muted items`, `2 Blocked channels`, `9 Back`, `00 Main menu` — no cadence row, because the handset has no register-wide alert setting (round `ussd-cadence-retire`) † |
 | `55b-settings-nalo.png` | The same settings at Nalo 120 (the parent frame is `55`), on the short glossary forms: `Settings`, `1 Muted`, `2 Blocked`, `9 Back`, `00 Main menu` † |
 | `56-muted-items.png` | Muted items — each mute with its end date † |
@@ -88,6 +91,28 @@ retired (below). `44`'s profile frame is
 player output; `51b` and `55b` are the Nalo-120 cuts of `51` and `55`. `05` and `05b` are hand-written on
 the same basis - the player has no head or sibling state for the payments summary yet, so these two
 frames are drawings the code round regenerates.
+
+**Occurrence media (round `occurrence-media-ussd`).** `10`, `48`, `50`, `51`, `51b` and `54` are re-cut
+and `10b`/`10c`/`10d` added to one story: the Harvest Service occurrence has a published `Order of
+service` PDF and a `Watch the service live` link, so its detail carries `3 Media` (and `10b` draws the
+same occurrence without any, where the action is absent), `10c` lists the two items as title, type and
+the shortened link, `10d` is the same list at Nalo 120 one item a page, and the pending inbox row for
+the posted-media notice opens a summary naming the event and a body carrying the media title and the
+same link. Two settled rules shape the drawings (owner 2026-12-25, spec `b5a4411`): USSD keeps the
+**minimal** occurrence context - event, date/time and venue, never an offerings count or an
+expected-headcount line - and every media address is the **shortened first-party link**
+`bit.ly/<10-char>` (`bit.ly/9c1e4a7b2d`, `bit.ly/4b7d2e9a0c`), host and path with no scheme on the
+handset, because that is the form a basic-phone member can retype and it fits 182. Email, SMS and the
+API carry the absolute `https://` form, and WhatsApp carries the title alone - no URL. The codes are
+10-character Crockford base32 - the alphabet is 0-9 plus letters without I, L, O or U, hyphens are
+ignored and the canonical form is lowercase - synthetic, never live shortener codes, and the
+shortener's own contract (data processor, token lifetime) is the build's decision; the drawing fixes
+only the shape `host/<code>` occupies. The media list pages at its declared size: two items at 182,
+one at Nalo's 120 with `0 More` while items remain (Q4), and the 120 frame drops the venue line so the
+first item's link stays on the page. The copy is drawn at 182 characters per screen (`51b` and `10d`
+at Nalo's 120). The inbox row stays the event's name because the machine derives a message's title
+from its event (`src/ussd/machine.ts`, `messageTitle`); the media title is body copy there, which is
+why `48` changes by one event row and not by a new row shape.
 
 **Retired: `60-cadence.png`.** The global cadence picker is gone from the handset (round
 `ussd-cadence-retire`): a register-wide kind filter has no event context, so it pushed members into

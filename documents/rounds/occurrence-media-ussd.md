@@ -2,7 +2,7 @@
 
 |                        |                                                                                                                                       |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN — alphanumeric-code amendment (10-char Crockford base32) owner-approved; mocks re-cut/signature then worker                      |
+| Status                 | OPEN — 13 round-3 mocks owner-signed + §10a ACCEPT; worker dispatching with wire + security/abuse gates named                         |
 | Tier                   | 2 — multi-file USSD behaviour + mocks/baselines + independent review                                                                  |
 | Mode                   | `attended` (mocks signed by owner; verbs wait for explicit words)                                                                     |
 | Base                   | `322972c` (merged `main` after PR #394)                                                                                               |
@@ -107,19 +107,41 @@ explicit owner approval 2026-12-25; wire + security/abuse gates reconfirmed.**
 
 ## Seats
 
-| Seat         | Picked (local) | Window   | Class          | Candidate probed                                        | Basis                        |
-| ------------ | -------------- | -------- | -------------- | ------------------------------------------------------- | ---------------------------- |
-| mock-builder | 2026-12-24     | off-peak | `mock-builder` | `ollama-cloud/deepseek-v4.1-flash:1017` (pending probe) | off-peak lead per seats.json |
+| Seat             | Picked (local) | Window   | Class              | Candidate probed                                                                        | Basis                                                                                              |
+| ---------------- | -------------- | -------- | ------------------ | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| mock-builder     | 2026-12-24     | off-peak | `mock-builder`     | `ollama-cloud/deepseek-v4.1-flash:1017` (pending probe)                                 | off-peak lead per seats.json                                                                       |
+| grill-flash      | 2026-12-25     | off-peak | `grill-flash`      | `ollama-cloud/deepseek-v4.1-flash:1214`; `opencode/deepseek-v4.1-flash-free` — answered | tinyurl, shortcode and alphanumeric-code grills (`grill-me` loaded); free rung worked today        |
+| protected-writer | 2026-12-25     | peak     | `protected-writer` | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` — served                               | peak lead; signed catalogues + §10a fix pass                                                       |
+| reviewer-pro     | 2026-12-25     | peak     | `reviewer-pro`     | `ollama-cloud/mimo-v2.6-pro` — §10a ACCEPT                                              | peak lead; `ussd.json` REWORK→confirmation ACCEPT `fc8b28c9…`; `v2-events.json` ACCEPT `d63550d9…` |
 
 ## Mock sign-off
 
-Pending: round-3 USSD mocks to be cut and presented for the owner's signature.
+13 round-3 states **owner-signed 2026-12-25** in `documents/mock-claims/ussd.json` (9) and
+`documents/mock-claims/v2-events.json` (4); §10a ACCEPT by peak `ollama-cloud/mimo-v2.6-pro`
+(`ussd.json` REWORK→ACCEPT `fc8b28c9…`; `v2-events.json` ACCEPT `d63550d9…`). Image folders:
+`mockups/ussd/`, `mockups/v2-events/`, `mockups/notifications/` (tracked in origin).
 
-Mock coverage: pending
+| Surface      | Mock                                                      | Capture                                 | sha256                                                             | Signer | Date       | Verdict |
+| ------------ | --------------------------------------------------------- | --------------------------------------- | ------------------------------------------------------------------ | ------ | ---------- | ------- |
+| USSD handset | `mockups/ussd/10-activity-detail.png`                     | n/a — mock catalogue (no live baseline) | `1c6d08bf362c794d978f2305e7bc551eb1cb2c0fe321fca3d70cbc92f96191a5` | owner  | 2026-12-25 | signed  |
+| USSD handset | `mockups/ussd/10b-activity-detail-no-media.png`           | n/a — mock catalogue                    | `3cd108024e6ac55d0e6b5a88da9d4f766ef9d5b1cfe8cb96cdfe58615a07964b` | owner  | 2026-12-25 | signed  |
+| USSD handset | `mockups/ussd/10c-activities-media.png`                   | n/a — mock catalogue                    | `76793a080f2cede85ec50acbdd609bc229b4987d447c938ebf68f6142732c364` | owner  | 2026-12-25 | signed  |
+| USSD handset | `mockups/ussd/10d-activities-media-nalo.png`              | n/a — mock catalogue                    | `f9983b447a1a361ea177e1259f1507b89c8143f23a221819447a076b30b8d2ec` | owner  | 2026-12-25 | signed  |
+| USSD handset | `mockups/ussd/48-inbox.png`                               | n/a — mock catalogue                    | `b1cb7bcfb4d6e73ae89dfe7837460e6a33fcfd6eea85b8795cea99c9387a0e32` | owner  | 2026-12-25 | signed  |
+| USSD handset | `mockups/ussd/50-item-summary.png`                        | n/a — mock catalogue                    | `b2e10d92655375125e31ef4570ddf1dddf72d355439109beb6c08d24ecc86c3f` | owner  | 2026-12-25 | signed  |
+| USSD handset | `mockups/ussd/51-item-body.png`                           | n/a — mock catalogue                    | `a9b08c77adcff66d7b9c7982546367a0884a7beba4db849a28eb99c241dc27cd` | owner  | 2026-12-25 | signed  |
+| USSD handset | `mockups/ussd/51b-item-body-nalo.png`                     | n/a — mock catalogue                    | `66d5474b7b93500c81b466bf121049f1ef7a3c8f6ee1a83ba706daa02fb33263` | owner  | 2026-12-25 | signed  |
+| USSD handset | `mockups/ussd/54-mute-confirm.png`                        | n/a — mock catalogue                    | `fa37a9d728b197bf40a618bb72aa24567913bb25358b44bbfd9593a92fe66ee2` | owner  | 2026-12-25 | signed  |
+| Portal copy  | `mockups/v2-events/49-media-post.png`                     | baseline recapture in worker build      | `c6e3297f49850ba759164466b2f229357083344e3cb051f8abdd433e89f5c698` | owner  | 2026-12-25 | signed  |
+| Portal copy  | `mockups/v2-events/50-media-post-no-notice.png`           | baseline recapture in worker build      | `17052a29da7f0d7f5b68043231c9427dc17a11480eb2618ede0e4cea4fa23b94` | owner  | 2026-12-25 | signed  |
+| Portal copy  | `mockups/notifications/81-template-trigger-variables.png` | baseline recapture in worker build      | `e2ea95c88151ac89104387bd943a0195d4f3d4748901b87e6baad16bdd484465` | owner  | 2026-12-25 | signed  |
+| Portal copy  | `mockups/notifications/83-template-trigger-preview.png`   | baseline recapture in worker build      | `db3ca0bf8853bd75c2c370d53d0043b459ac220631cd6898509dd25dab43aab4` | owner  | 2026-12-25 | signed  |
+
+Mock coverage: claimed 3 · e2e-only 1 · deferred 0 · prose 2 (ussd set; `v2-events` line: claimed 37 · e2e-only 2 · deferred 2 · prose 3)
 
 ## Mock parity
 
-Pending: states not yet cut.
+USSD handset states are mock-catalogue signed (no Playwright baseline for the handset mock set). Portal states 49/50/81/83 have signed mocks re-cut for the shortened link; their live-build baselines and UI copy/fixtures update in the worker build phase (round 3), so parity comparison follows that build. `80`/`82` images are byte-identical (hidden variables-pane copy updated only). USSD budgets: `10c` 155/182, `10d` 98/120, `51` 93/182, `51b` 75/120.
 
 ## Plan
 
@@ -173,3 +195,13 @@ Seat: consistent (placeholder — independent Tier 2 Standards + Spec review pen
 - Round opened on the owner's "go to round 3" (2026-12-24) after PR #394 merged; off-peak window
   (22:5x local). Docker `TEST_DATABASE_URL` frontier remains on hold and the testing grill Q1–Q16
   remains dropped.
+- Peak window noted 12:26 local 2026-12-25 for model selection (protected-writer `cline-pass 1017`, reviewer `mimo-v2.6-pro`).
+- Shortened first-party media link settled through three grills and three owner-approved spec amendments:
+  Q1 first-party short host / Q2-Q8 surfaces; reopened 12-hex/48-bit + rate limiter; reopened alphanumeric
+  **10-char Crockford base32 (50 bits)** (`bit.ly/9c1e4a7b2d` placeholder, lowercase canonical, input
+  case-insensitive with I/L→1/O→0 and hyphens ignored, host cap 19, strict short-host matcher, legacy
+  `/m/{token}` + `/m/<16-hex>` live, IP limiter 60/min/IP). Gates named: wire-contract + security/abuse
+  review; no migration, no external data processor.
+- Pre-existing catalogue gap: AC-20/N-11 in `member-registrations-event-notifications.md` say "latest three
+  (two at Nalo's 120)" while the owner-signed `48-inbox` drawing shows five (four pending). Left outside
+  this round's catalogue diff (UN-20-INBOX restored byte-identical to HEAD); logged in `documents/backlog.md`.

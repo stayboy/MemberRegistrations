@@ -52,6 +52,9 @@ const shots = [
   ['08-activities-today', 'member', 'activities-today', {}],
   ['09-activities-week', 'member', 'activities-week', {}],
   ['10-activity-detail', 'member', 'activity-detail', {}],
+  ['10b-activity-detail-no-media', 'member', 'activity-detail', { media: false }],
+  ['10c-activities-media', 'member', 'activities-media', {}],
+  ['10d-activities-media-nalo', 'member', 'activities-media-nalo', {}],
   ['11-welfare-list', 'member', 'welfare-list', {}],
   ['12-welfare-list-all', 'member', 'welfare-list-all', {}],
   ['13-give-events', 'member', 'give-event', {}],
@@ -103,6 +106,7 @@ for (const [name, persona, state, stateCtx] of shots) {
 // frame to UCS-2, so the guard fails on it instead of silently accepting a 80-character frame.
 const REFERENCE_BUDGET = 182;
 const FRAME_BUDGET = new Map([
+  ['10d-activities-media-nalo', 120],
   ['51b-item-body-nalo', 120],
   ['55b-settings-nalo', 120]
 ]);
@@ -226,7 +230,10 @@ for (const [name, persona, state, stateCtx] of verifyShots) {
 // 182 frames plus the two Nalo-120 variants. `60` (the cadence picker) was retired by round
 // `ussd-cadence-retire`; `61`-`62` are the two item details the `ussd-notification-code` round drew,
 // and `57` was re-cut there so every block row is selectable. The drawing `48` continues the set's
-// numbering at 48.
+// numbering at 48. Round `occurrence-media-ussd` re-cut `48`, `50`, `51`, `51b` and `54` to the
+// posted-media notice of the Harvest Service occurrence (the pending row names the event whose media
+// was posted; the body carries the settled `bit.ly/<10-char>` shortened link, and `10d` is the Nalo
+// 120 cut of the media list, one item a page with `0 More`).
 const notificationShots = [
   ['48-inbox', 'member', 'inbox', {}],
   ['49-inbox-empty', 'member', 'inbox-empty', {}],

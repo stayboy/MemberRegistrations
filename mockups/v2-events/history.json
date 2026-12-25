@@ -4110,7 +4110,28 @@
           "version": 13,
           "at": "2026-12-24",
           "sha256": "9327269d87c5ff39a11d3d7410be6df4796e0f8c0db4f8e7dac69c26d82379be",
-          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; Post becomes Post live in the row, the dialog title and its primary verb"
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; Post becomes Post live in the row, the dialog title and its primary verb",
+          "archived": "mockups/_archive/v2-events/49-media-post-v13.png"
+        },
+        {
+          "version": 14,
+          "at": "2026-12-25",
+          "sha256": "9e832e0b08c5e4a3ff447af3d86e4db49d7f0c90cc383b0ece72adf1c39c59f6",
+          "change": "re-cut 2026-12-25 (settled shortened-link form, spec 6f79c75): the hint names the shortened first-party link bit.ly/9c1e4a7b2d8f3c60 — host and path — in email, SMS, inbox and the USSD body, notes that email and SMS carry the absolute https:// form, and keeps WhatsApp title-only with no file attached; the dialog is otherwise the 2026-12-24 cut’s",
+          "archived": "mockups/_archive/v2-events/49-media-post-v14.png"
+        },
+        {
+          "version": 15,
+          "at": "2026-12-25",
+          "sha256": "ea64f10d54b88caf3ecbb674f5c3aebdb9bd75c214ab6c45a63237dcf267079c",
+          "change": "re-cut 2026-12-25 (short-code amendment, spec cddd980): the hint names the settled 12-hex (48-bit) link bit.ly/9c1e4a7b2d8f — host and path — in email, SMS, inbox and the USSD body, keeps the absolute https:// form noted for email and SMS, and keeps WhatsApp title-only with no file attached; the dialog is otherwise the 2026-12-24 cut’s",
+          "archived": "mockups/_archive/v2-events/49-media-post-v15.png"
+        },
+        {
+          "version": 16,
+          "at": "2026-12-25",
+          "sha256": "c6e3297f49850ba759164466b2f229357083344e3cb051f8abdd433e89f5c698",
+          "change": "re-cut 2026-12-25 (alphanumeric short-code amendment, spec b5a4411): the hint names the settled 10-character Crockford base32 link bit.ly/9c1e4a7b2d — host and path — in email, SMS, inbox and the USSD body, keeps the absolute https:// form noted for email and SMS, and keeps WhatsApp title-only with no file attached; the dialog is otherwise the 2026-12-24 cut’s"
         }
       ],
       "corrections": [
@@ -4222,7 +4243,28 @@
           "version": 14,
           "at": "2026-12-24",
           "sha256": "05ff13f2a2944249563dc9c9fa6129f4a0473af929108e575eb63930c12d15c2",
-          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; Post live with the frozen revision carrying no media_posted content"
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; Post live with the frozen revision carrying no media_posted content",
+          "archived": "mockups/_archive/v2-events/50-media-post-no-notice-v14.png"
+        },
+        {
+          "version": 15,
+          "at": "2026-12-25",
+          "sha256": "9418bdcfacc90c561b6e0ca6927a72d88c7a5f2071b900a0dc8eb196b9fb5ab3",
+          "change": "re-cut 2026-12-25 (settled shortened-link form, spec 6f79c75): the hint names bit.ly/9c1e4a7b2d8f3c60 with the https:// form in email and SMS, beside the frozen revision that carries no media_posted content; the dialog is otherwise the 2026-12-24 cut’s",
+          "archived": "mockups/_archive/v2-events/50-media-post-no-notice-v15.png"
+        },
+        {
+          "version": 16,
+          "at": "2026-12-25",
+          "sha256": "b8d847c02221834ddd1a78fafdc902905bf79566d13ea1973860d1ef8f9e1109",
+          "change": "re-cut 2026-12-25 (short-code amendment, spec cddd980): the hint names the 12-hex link bit.ly/9c1e4a7b2d8f with the https:// form in email and SMS, beside the frozen revision that carries no media_posted content; the dialog is otherwise the 2026-12-24 cut’s",
+          "archived": "mockups/_archive/v2-events/50-media-post-no-notice-v16.png"
+        },
+        {
+          "version": 17,
+          "at": "2026-12-25",
+          "sha256": "17052a29da7f0d7f5b68043231c9427dc17a11480eb2618ede0e4cea4fa23b94",
+          "change": "re-cut 2026-12-25 (alphanumeric short-code amendment, spec b5a4411): the hint names the 10-character link bit.ly/9c1e4a7b2d with the https:// form in email and SMS, beside the frozen revision that carries no media_posted content; the dialog is otherwise the 2026-12-24 cut’s"
         }
       ],
       "corrections": [
