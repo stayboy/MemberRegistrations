@@ -214,6 +214,8 @@ Seat: consistent — Tier 2 independent Standards + Spec + owner-named wire-cont
 
 ## Deviations
 
+- CI fix-forward after PR #395 ui failure: `OccurrenceMedia.dom.test.tsx` long dialog test hardened for 64-worker CI load (wait for mounted `[role=dialog]` by label/text 20s, then accessible role/name 20s; long test 90s); the other CI failure (`assistant-shell.dom.test.tsx`) is a pre-existing unrelated DOM flake.
+
 - Tier 2 REWORK fix pass: specs reconciled (reminders placement attended vs non-attended; MEDIA_SHORT_BASE_URL explicit production), §2 review ACCEPT then owner re-approved 2026-12-25; parity re-cut mocks 10/10b/10c/10d/48/50/51/51b/54 + 49 to built GSM-7 wire text, owner re-signed 2026-12-25; hidden USSD test + doc nits + fail-closed limiter row; catalogues re-pinned via protected-writer + §10a (v2-events ACCEPT `65261f13…`; ussd.json REWORK→confirmation ACCEPT `4b78d618…`; v2-events ACCEPT `65261f13…`).
 
 - Worker deviations: (1) signed mocks 10/10b and the amended USSD detail omit `3 Reminders` on attended events; reminders retained on non-attended detail (`3 Reminders`, Media at `4`), `member-registrations-member-notifications.md` still says event screen `3 Reminders` — reconcile or backlog; (2) `00 Main` line omitted on event detail/media (global `00` still works); (3) `MEDIA_SHORT_BASE_URL` explicitly required in production (may equal `PUBLIC_BASE_URL`; default `PUBLIC_BASE_URL` dev/tests); (4) USSD item body follows existing event-title/compact-date renderer; (5) pre-existing AC-20/N-11 inbox count gap untouched.

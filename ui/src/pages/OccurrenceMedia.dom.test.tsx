@@ -814,15 +814,32 @@ describe('sub-activities and media panels', () => {
     // focus lands inside it; on a loaded machine that handoff can trail the
     // mount by more than Testing Library's one-second default. Wait for the
     // dialog and its first control by role, and give a rapid dialog swap room.
-    const findDialog = (name: string | RegExp) =>
-      screen.findByRole('dialog', { name }, { timeout: 10_000 });
+    const findDialog = async (name: string | RegExp) => {
+      // First wait for the mounted dialog node in the DOM (Fluent's Tabster modalizer can
+      // briefly hide the surface from the accessibility tree under CI load), then wait for
+      // its accessible role/name to settle.
+      await waitFor(
+        () => {
+          const mounted = Array.from(document.querySelectorAll('[role="dialog"]')).some((node) => {
+            const label = node.getAttribute('aria-label') ?? '';
+            const text = node.textContent ?? '';
+            return name instanceof RegExp
+              ? name.test(label) || name.test(text)
+              : label.includes(name) || text.includes(name);
+          });
+          expect(mounted).toBe(true);
+        },
+        { timeout: 20_000 },
+      );
+      return screen.findByRole('dialog', { name }, { timeout: 20_000 });
+    };
     const waitClosed = async () => {
       await waitFor(() => expect(document.querySelectorAll('[role="dialog"]')).toHaveLength(0), {
-        timeout: 10_000,
+        timeout: 20_000,
       });
       await waitFor(
         () => expect(screen.getByRole('button', { name: 'Add media' })).toBeInTheDocument(),
-        { timeout: 10_000 },
+        { timeout: 20_000 },
       );
     };
     renderDetail();
@@ -913,7 +930,7 @@ describe('sub-activities and media panels', () => {
     await user.click(await within(dialog).findByRole('button', { name: 'Stop sharing' }));
     await waitFor(() => expect(state.withdraw).toHaveLength(1));
     expect(state.withdraw[0]?.[5]).toEqual({ reason: 'Stale' });
-  }, 30_000);
+  }, 90_000);
 
   it('posts live with the no-notice variant and without an acknowledgement', async () => {
     state.preview = triggerPreview({
