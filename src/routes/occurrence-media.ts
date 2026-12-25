@@ -20,15 +20,21 @@ import {
   triggerPreviewQuerySchema,
   voidOccurrenceOpenInputSchema,
 } from '../schemas/occurrence-media.js';
+import {
+  accessCodeIssueInputSchema,
+  accessCodeVoidInputSchema,
+} from '../schemas/occurrence-access.js';
 import type { OccurrenceOpenRepository } from '../repos/occurrence-openings.js';
 import type { OccurrenceSubActivityRepository } from '../repos/occurrence-sub-activities.js';
 import type { OccurrenceMediaRepository } from '../repos/occurrence-media.js';
+import type { OccurrenceAccessCodeRepository } from '../repos/occurrence-access-codes.js';
 import { previewTrigger } from '../repos/occurrence-triggers.js';
 
 const eventIdSchema = z.string().uuid();
 const occurrenceIdSchema = z.string().uuid();
 const subActivityIdSchema = z.string().uuid();
 const mediaIdSchema = z.string().uuid();
+const codeIdSchema = z.string().uuid();
 
 const pdfParser = express.raw({ type: 'application/pdf', limit: MEDIA_PDF_MAX_BYTES });
 
@@ -74,6 +80,7 @@ export function occurrenceMediaRouter(dependencies: {
   openings: OccurrenceOpenRepository;
   subActivities: OccurrenceSubActivityRepository;
   media: OccurrenceMediaRepository;
+  accessCodes: OccurrenceAccessCodeRepository;
   /** Preview reads the same database; the openings/media repos share it. */
   preview: (
     eventId: string,
@@ -324,6 +331,31 @@ export function occurrenceMediaRouter(dependencies: {
     res.json(
       await dependencies.media.withdraw(eventId, occurrenceId, mediaId, input, actorOf(req)),
     );
+  });
+
+  // -- occurrence access codes ----------------------------------------------
+  router.get('/:eventId/occurrences/:occurrenceId/access-codes', async (req, res) => {
+    const eventId = eventIdSchema.parse(req.params.eventId);
+    const occurrenceId = occurrenceIdSchema.parse(req.params.occurrenceId);
+    res.json({ items: await dependencies.accessCodes.list(eventId, occurrenceId) });
+  });
+
+  router.post('/:eventId/occurrences/:occurrenceId/access-codes', async (req, res) => {
+    const eventId = eventIdSchema.parse(req.params.eventId);
+    const occurrenceId = occurrenceIdSchema.parse(req.params.occurrenceId);
+    const input = accessCodeIssueInputSchema.parse(req.body ?? {});
+    const actor = actorOf(req);
+    const result = await dependencies.accessCodes.issue(eventId, occurrenceId, input, actor);
+    res.status(201).json(result);
+  });
+
+  router.post('/:eventId/occurrences/:occurrenceId/access-codes/:codeId/void', async (req, res) => {
+    const eventId = eventIdSchema.parse(req.params.eventId);
+    const occurrenceId = occurrenceIdSchema.parse(req.params.occurrenceId);
+    const codeId = codeIdSchema.parse(req.params.codeId);
+    const input = accessCodeVoidInputSchema.parse(req.body ?? {});
+    const actor = actorOf(req);
+    res.json(await dependencies.accessCodes.void(eventId, occurrenceId, codeId, input, actor));
   });
 
   return router;

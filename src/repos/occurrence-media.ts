@@ -34,10 +34,12 @@ import type {
 } from '../schemas/occurrence-media.js';
 import {
   assertAuthorableOccurrence,
+  assertOccurrenceEligible,
   eventToday,
   loadOccurrenceContext,
   type OccurrenceContextRow,
 } from './occurrence-shared.js';
+import { appendAccessEvent } from './occurrence-access-codes.js';
 import { enqueueTriggerInstance, fireTrigger, previewTrigger } from './occurrence-triggers.js';
 import { occurrenceVisibleToMember, memberViewer } from './occurrence-visibility.js';
 
@@ -49,9 +51,9 @@ import { occurrenceVisibleToMember, memberViewer } from './occurrence-visibility
 
 const COLUMNS = `
   i.id, i.occurrence_id, i.sub_activity_id, s.name as sub_activity_name, i.kind, i.title,
-  i.description, i.status, i.visible_until, i.token, i.posted_at, i.posted_by,
-  i.withdrawn_at, i.withdrawn_by, i.withdraw_reason, i.copied_from_item_id,
-  i.created_by, i.created_at, i.updated_by, i.updated_at,
+  i.description, i.status, i.visible_until, i.allow_verified_anonymous, i.token,
+  i.posted_at, i.posted_by, i.withdrawn_at, i.withdrawn_by, i.withdraw_reason,
+  i.copied_from_item_id, i.created_by, i.created_at, i.updated_by, i.updated_at,
   r.id as revision_id, r.revision, r.link_url, r.content_type, r.byte_size, r.sha256,
   r.storage, r.storage_key, r.bytes`;
 
@@ -65,6 +67,7 @@ interface ItemRow extends DbRow {
   description: string | null;
   status: 'draft' | 'published' | 'withdrawn';
   visible_until: Date | string | null;
+  allow_verified_anonymous: boolean;
   token: string;
   posted_at: Date | string | null;
   posted_by: string | null;
@@ -132,6 +135,7 @@ function toItem(row: ItemRow, mediaShortBaseUrl: string): OccurrenceMediaItem {
     description: row.description,
     status: row.status,
     visibleUntil: iso(row.visible_until),
+    allowVerifiedAnonymous: row.allow_verified_anonymous === true,
     token: row.token,
     shortToken: short,
     url: mediaUrlPath(row.token),
@@ -412,6 +416,9 @@ export class OccurrenceMediaRepository {
     }
     const result = await this.db.transaction(async (tx) => {
       const context = await loadOccurrenceContext(tx, eventId, occurrenceId);
+      // A non-shared (member-scoped) or member-date occurrence is ineligible on
+      // the flag PATCH (422) ahead of the archived/cancelled write gates.
+      assertOccurrenceEligible(context);
       assertAuthorableOccurrence(context);
       const existing = await loadItem(tx, occurrenceId, itemId);
       if (existing.status === 'withdrawn') {
@@ -426,13 +433,43 @@ export class OccurrenceMediaRepository {
       const subActivityId =
         input.subActivityId !== undefined ? input.subActivityId : existing.sub_activity_id;
       const visible = visibleUntil !== undefined ? visibleUntil : existing.visible_until;
-      await tx.query(
-        `update occurrence_media_items
-            set title = $2, description = $3, sub_activity_id = $4, visible_until = $5,
-                updated_by = $6, updated_at = $7
-          where id = $1`,
-        [itemId, title, description, subActivityId, visible, actor, now],
-      );
+      const flagChanged =
+        input.allowVerifiedAnonymous !== undefined &&
+        input.allowVerifiedAnonymous !== existing.allow_verified_anonymous;
+      if (flagChanged) {
+        await tx.query(
+          `update occurrence_media_items
+              set title = $2, description = $3, sub_activity_id = $4, visible_until = $5,
+                  allow_verified_anonymous = $6, allow_verified_anonymous_by = $7,
+                  allow_verified_anonymous_at = $8, updated_by = $7, updated_at = $8
+            where id = $1`,
+          [
+            itemId,
+            title,
+            description,
+            subActivityId,
+            visible,
+            input.allowVerifiedAnonymous,
+            actor,
+            now,
+          ],
+        );
+        await appendAccessEvent(tx, {
+          occurrenceId,
+          mediaItemId: itemId,
+          action: input.allowVerifiedAnonymous ? 'media_flag_set' : 'media_flag_cleared',
+          actor,
+          at: now,
+        });
+      } else {
+        await tx.query(
+          `update occurrence_media_items
+              set title = $2, description = $3, sub_activity_id = $4, visible_until = $5,
+                  updated_by = $6, updated_at = $7
+            where id = $1`,
+          [itemId, title, description, subActivityId, visible, actor, now],
+        );
+      }
       const copied =
         input.copyToFutureOccurrences === true
           ? await this.copyToFuture(tx, itemId, occurrenceId, context, actor, now)

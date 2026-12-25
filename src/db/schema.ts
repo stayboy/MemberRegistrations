@@ -1457,6 +1457,9 @@ export const occurrenceMediaItems = pgTable(
     withdrawnBy: text('withdrawn_by'),
     withdrawReason: text('withdraw_reason'),
     copiedFromItemId: uuid('copied_from_item_id'),
+    allowVerifiedAnonymous: boolean('allow_verified_anonymous').notNull().default(false),
+    allowVerifiedAnonymousBy: text('allow_verified_anonymous_by'),
+    allowVerifiedAnonymousAt: timestamp('allow_verified_anonymous_at', { withTimezone: true }),
     createdBy: text('created_by').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedBy: text('updated_by').notNull(),
@@ -1492,6 +1495,10 @@ export const occurrenceMediaItems = pgTable(
       'occurrence_media_items_withdrawn_shape_check',
       sql`(${table.status} = 'withdrawn') = (${table.withdrawnAt} is not null) and (${table.status} = 'withdrawn') = (${table.withdrawnBy} is not null)`,
     ),
+    check(
+      'occurrence_media_items_allow_verified_anonymous_shape_check',
+      sql`(${table.allowVerifiedAnonymousBy} is null) = (${table.allowVerifiedAnonymousAt} is null) and (${table.allowVerifiedAnonymous} = false or (${table.allowVerifiedAnonymousBy} is not null and ${table.allowVerifiedAnonymousAt} is not null))`,
+    ),
   ],
 );
 
@@ -1525,6 +1532,85 @@ export const occurrenceMediaRevisions = pgTable(
     check(
       'occurrence_media_revisions_kind_payload_check',
       sql`(${table.kind} = 'link' and ${table.linkUrl} is not null and ${table.linkUrl} ~* '^https://' and char_length(${table.linkUrl}) <= 2048 and ${table.storage} is null and ${table.storageKey} is null and ${table.bytes} is null and ${table.contentType} is null and ${table.byteSize} is null and ${table.sha256} is null) or (${table.kind} = 'pdf' and ${table.linkUrl} is null and ${table.storage} in ('s3', 'db') and ${table.contentType} = 'application/pdf' and ${table.byteSize} is not null and ${table.byteSize} > 0 and ${table.byteSize} <= 10485760 and ${table.sha256} is not null and ((${table.storage} = 'db') = (${table.bytes} is not null)) and ((${table.storage} = 's3') = (${table.storageKey} is not null)))`,
+    ),
+  ],
+);
+
+/**
+ * 0051: occurrence-scoped event access codes. Only the domain-separated
+ * HMAC-SHA-256 hash is stored; the plaintext six-digit code is returned once at
+ * issue and never stored or listed. At most one active code per occurrence is
+ * enforced transactionally by the issue operation; expired rows stay as history.
+ */
+export const occurrenceAccessCodes = pgTable(
+  'occurrence_access_codes',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    occurrenceId: uuid('occurrence_id')
+      .notNull()
+      .references(() => eventOccurrences.id, { onDelete: 'restrict' }),
+    codeHash: text('code_hash').notNull(),
+    issuedBy: text('issued_by').notNull(),
+    issuedAt: timestamp('issued_at', { withTimezone: true }).notNull().defaultNow(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    voidedAt: timestamp('voided_at', { withTimezone: true }),
+    voidedBy: text('voided_by'),
+    voidReason: text('void_reason'),
+    redemptionCount: integer('redemption_count').notNull().default(0),
+    lastRedeemedAt: timestamp('last_redeemed_at', { withTimezone: true }),
+  },
+  (table) => [
+    unique('occurrence_access_codes_code_hash_key').on(table.codeHash),
+    index('occurrence_access_codes_occurrence').on(
+      table.occurrenceId,
+      table.issuedAt.desc(),
+      table.id,
+    ),
+    check('occurrence_access_codes_code_hash_check', sql`${table.codeHash} ~ '^[a-f0-9]{64}$'`),
+    check(
+      'occurrence_access_codes_expires_after_issued_check',
+      sql`${table.expiresAt} > ${table.issuedAt}`,
+    ),
+    check('occurrence_access_codes_redemption_count_check', sql`${table.redemptionCount} >= 0`),
+    check(
+      'occurrence_access_codes_void_pair_check',
+      sql`(${table.voidedAt} is null) = (${table.voidedBy} is null)`,
+    ),
+    check(
+      'occurrence_access_codes_void_reason_check',
+      sql`${table.voidReason} is null or ${table.voidedAt} is not null`,
+    ),
+  ],
+);
+
+/** 0051: append-only audit of media flag changes and access-code issue/void/supersede. */
+export const occurrenceAccessEvents = pgTable(
+  'occurrence_access_events',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    occurrenceId: uuid('occurrence_id')
+      .notNull()
+      .references(() => eventOccurrences.id, { onDelete: 'restrict' }),
+    mediaItemId: uuid('media_item_id').references(() => occurrenceMediaItems.id, {
+      onDelete: 'restrict',
+    }),
+    accessCodeId: uuid('access_code_id').references(() => occurrenceAccessCodes.id, {
+      onDelete: 'restrict',
+    }),
+    action: text('action').notNull(),
+    actor: text('actor').notNull(),
+    at: timestamp('at', { withTimezone: true }).notNull().defaultNow(),
+    reason: text('reason'),
+  },
+  (table) => [
+    index('occurrence_access_events_occurrence').on(
+      table.occurrenceId,
+      table.at.desc(),
+      table.id.desc(),
+    ),
+    check(
+      'occurrence_access_events_action_check',
+      sql`${table.action} in ('media_flag_set', 'media_flag_cleared', 'code_issued', 'code_voided', 'code_superseded')`,
     ),
   ],
 );

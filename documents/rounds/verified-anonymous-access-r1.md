@@ -1,17 +1,17 @@
 # Round - verified-anonymous-access-r1 (Round A: migration + engine/API for verified anonymous access)
 
-|                        |                                                                                                                                                                   |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN - Round A dispatched; worker implementation in progress                                                                                                      |
-| Tier                   | 2 - migration, bearer wire contract, authentication/visibility and security review                                                                                |
-| Mode                   | `attended`                                                                                                                                                        |
-| Base                   | `b46f08f` (approved spec package; PR #396 open)                                                                                                                   |
-| Review rounds          | 0                                                                                                                                                                 |
-| Gate runs in parent    | 0                                                                                                                                                                 |
-| Spec                   | `documents/specs/member-registrations-verified-anonymous-access.md` (APPROVED 2026-12-25) + occurrence-media/USSD/event-audience/API amendments                   |
-| Workers                | `single`                                                                                                                                                          |
-| Implementer            | worker cline-pass/cline-pass/deepseek-v4.1-flash-1214 (Round A engine/API, pending dispatch); parent cline-pass/cline-pass/deepseek-v4.1-flash-1214 (integration) |
-| Verbs this round needs | `branch, commit` (round open; owner dispatched Round A); integration verbs `push, pr, merge` await owner words                                                    |
+|                        |                                                                                                                                                 |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Status                 | OPEN - Tier 2 ACCEPT; parent gates green; owner authorised merge chain 2026-12-25 ("merge round a & pr #396")                                   |
+| Tier                   | 2 - migration, bearer wire contract, authentication/visibility and security review                                                              |
+| Mode                   | `attended`                                                                                                                                      |
+| Base                   | `b46f08f` (approved spec package; PR #396 open)                                                                                                 |
+| Review rounds          | 1 (Tier 2 ACCEPT by off-peak `ollama-cloud/mistral-large-4`; P2 test fixes applied)                                                             |
+| Gate runs in parent    | 4 (fast x3 incl one ENOBUFS flake isolated; smoke)                                                                                              |
+| Spec                   | `documents/specs/member-registrations-verified-anonymous-access.md` (APPROVED 2026-12-25) + occurrence-media/USSD/event-audience/API amendments |
+| Workers                | `single`                                                                                                                                        |
+| Implementer            | worker cline-pass/cline-pass/deepseek-v4.1-flash-1214 (Round A engine/API); parent cline-pass/cline-pass/deepseek-v4.1-flash-1214 (integration) |
+| Verbs this round needs | `branch, commit, push, pr, merge` (owner said "merge round a & pr #396": merge chain commit -> push -> PR -> checks -> squash merge -> pull)    |
 
 Worktree `wt-verify-anon`, branch `feat/verified-anonymous-access-r1`, base `b46f08f8` (the approved spec commit; PR #396 `chore/verified-anonymous-access` -> `main` is open separately). No other worktree has this branch checked out.
 
@@ -36,10 +36,10 @@ Owner-named gates for Round A (2026-12-25): **migration, wire-contract, auth/sec
 
 ## Seats
 
-| Seat         | Picked (local) | Window | Class          | Candidate probed                                                    | Basis                                                                            |
-| ------------ | -------------- | ------ | -------------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| worker-flash | `2026-12-25`   | peak   | `worker-flash` | `cline-pass/cline-pass/deepseek-v4.1-flash-1214` (dispatch pending) | peak paid 1214 rung after free OpenCode rung exhausted today; Round A engine/API |
-| reviewer-pro | `2026-12-25`   | peak   | `reviewer-pro` | `ollama-cloud/mimo-v2.6-pro` (pending)                              | peak reviewer-pro lead; worker on 1214 so reviewer is reviewer-pro               |
+| Seat         | Picked (local) | Window   | Class          | Candidate probed                                            | Basis                                                                                                           |
+| ------------ | -------------- | -------- | -------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| worker-flash | `2026-12-25`   | off-peak | `worker-flash` | `cline-pass/cline-pass/deepseek-v4.1-flash-1214` — answered | 1214 build (provider window drift from off-peak ollama-cloud serving; same model build, recorded in Deviations) |
+| reviewer-pro | `2026-12-25`   | off-peak | `reviewer-pro` | `ollama-cloud/mistral-large-4` — ACCEPT                     | off-peak reviewer-pro lead; worker ran on 1214 so reviewer is reviewer-pro                                      |
 
 ## Plan
 
@@ -66,14 +66,15 @@ Acceptance criteria:
 
 ## Verification
 
-| Gate        | Command                        | Result |
-| ----------- | ------------------------------ | ------ |
-| skill       | `node scripts/verify.mjs docs` | PASS   |
-| check-round | `node scripts/verify.mjs docs` | PASS   |
-| format      | `node scripts/verify.mjs docs` | PASS   |
-| meta        | `node scripts/verify.mjs docs` | PASS   |
+| Gate            | Command                         | Result                                                                                                                            |
+| --------------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| fast (pre-fix)  | `npm run verify:fast`           | PASS 4/4 — `gate-run 2026-12-25T19:53:57.138Z profile=fast steps=4/4 lines=4 bytes=713`                                           |
+| smoke           | `npm run smoke`                 | PASS                                                                                                                              |
+| fast re-run 1   | `npm run verify:fast`           | FAIL 3/4 — `tests/api/members-guardians.test.ts` `connect ENOBUFS 127.0.0.1` (unrelated); isolated rerun PASS 24 passed/2 skipped |
+| fast re-run 2   | `npm run verify:fast`           | PASS 4/4 — `gate-run 2026-12-25T20:09:49.942Z profile=fast steps=4/4 lines=4 bytes=713`                                           |
+| worker targeted | `npx vitest run ...` (10 files) | PASS 77 tests; P2-fix rerun `tests/db/occurrence-access-codes.test.ts tests/api/openapi-snapshot.test.ts` PASS 17 tests           |
 
-gate-run 2026-12-25T19:30:02.719Z profile=docs steps=4/4 lines=4 bytes=733
+gate-run 2026-12-25T20:09:49.942Z profile=fast steps=4/4 lines=4 bytes=713
 
 ## Git writes
 
@@ -84,22 +85,26 @@ gate-run 2026-12-25T19:30:02.719Z profile=docs steps=4/4 lines=4 bytes=733
 
 ## Acceptance
 
-| Criterion | Met     | Evidence | Verdict |
-| --------- | ------- | -------- | ------- |
-| AC1       | pending | -        | OPEN    |
-| AC2       | pending | -        | OPEN    |
-| AC3       | pending | -        | OPEN    |
-| AC4       | pending | -        | OPEN    |
-| AC5       | pending | -        | OPEN    |
-| AC6       | pending | -        | OPEN    |
-| AC7       | pending | -        | OPEN    |
-| AC8       | pending | -        | OPEN    |
+| Criterion | Met | Evidence                                                                                                                                         | Verdict  |
+| --------- | --- | ------------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
+| AC1       | yes | `src/db/migrations.ts` 0051 + `src/db/schema.ts`; `tests/db/schema-drift.test.ts`; `tests/db/occurrence-access-migration.test.ts` (both drivers) | ACCEPTED |
+| AC2       | yes | `src/domain/occurrence-access.ts`; `src/repos/occurrence-access-codes.ts` issue/mint/supersede; expiry tests incl DST fall-back                  | ACCEPTED |
+| AC3       | yes | repo list/void + router no-store; `tests/api/occurrence-access-codes.test.ts` list/void/404/409/`code_not_active`/archived-cancelled history     | ACCEPTED |
+| AC4       | yes | `assertOccurrenceEligible`/route error convention + actor/audit; API + DB tests for 404/422/409/draft/archived/cancelled/withdrawn               | ACCEPTED |
+| AC5       | yes | flag PATCH/item response/replacement/copy-off/audit; API flag tests and verified-list exclusion tests                                            | ACCEPTED |
+| AC6       | yes | `redeem`/`readVerified` live checks, Q10 restricted audience, scheduled sub-activities, flagged live media, aggregate idempotency, 5/15m limit   | ACCEPTED |
+| AC7       | yes | OpenAPI schema/routes regenerated + `/m` and short-host pin test; no dependency/secret; no raw code/phone/PII in DB/list/log                     | ACCEPTED |
+| AC8       | yes | `verify:fast` PASS 4/4 (`20:09:49.942Z`) after one unrelated ENOBUFS flake isolated and rerun; `smoke` PASS; no UI/USSD/mock/spec files touched  | ACCEPTED |
 
 ## Deviations
 
 - Round A runs in the existing `wt-verify-anon` worktree after the approved spec commit was pushed on `chore/verified-anonymous-access` (PR #396); the worktree was switched to new branch `feat/verified-anonymous-access-r1` at `b46f08f8` so it keeps the installed dependencies. The PR for Round A, when authorised, must exclude the spec-only PR merge dependency or be based on `b46f08f` until PR #396 lands.
 - Owner instructed "Push to pr. After dispatch round a" and "Or mock round"; Round A is dispatched now; the mock round is tracked as the next slice before Round B.
+- Worker dispatch used `cline-pass/cline-pass/deepseek-v4.1-flash-1214` at 19:33 UTC (off-peak window): same 1214 build as the off-peak ollama-cloud serving, provider window drift only; recorded for the seat audit.
+- Tier 2 P2 test-coverage fixes applied after ACCEPT: added a `America/New_York` DST fall-back end-of-day expiry case to `tests/db/occurrence-access-codes.test.ts` (both-driver suite) and an explicit `/m/{token}` + `/{code}` OpenAPI pin to `tests/api/openapi-snapshot.test.ts`; removed unused `accessCodeParamsSchema`; neutralised `assertOccurrenceEligible` wording; cross-referenced the two `event-access:` prefixes.
+- Reviewer out-of-scope note logged to `documents/backlog.md`: occurrence deletion guards in `events.ts`/`members.ts` do not yet name `occurrence_access_codes`/`occurrence_access_events`; the `on delete restrict` FK already blocks deletion of history-bearing occurrences.
+- Flake record (AGENTS §8): `verify:fast` run at 20:06:10Z failed 3/4 on unrelated `tests/api/members-guardians.test.ts` (`connect ENOBUFS 127.0.0.1`); isolated rerun passed 24 passed/2 skipped; automatic full re-run 2 passed 4/4 at 20:09:49.942Z (one re-run used).
 
 ## Review
 
-Seat: consistent - the Implementer row records the Round A worker dispatch (pending) as `worker cline-pass/cline-pass/deepseek-v4.1-flash-1214` and the parent integration on the same 1214 build; the Tier 2 reviewer gate (`ollama-cloud/mimo-v2.6-pro`) follows worker delivery, so no review verdict is claimed yet.
+Seat: consistent - Tier 2 independent Standards + Spec + migration/wire-contract/auth-security-visibility review by off-peak `reviewer-pro` `ollama-cloud/mistral-large-4` returned **ACCEPT** with no P1 findings; the two P2 test-coverage findings (DST expiry case, explicit `/m` OpenAPI pin) and P3 cleanups were applied by the parent and the targeted tests plus `verify:fast` re-ran green. The Implementer row records the worker `cline-pass/cline-pass/deepseek-v4.1-flash-1214` and parent integration on the same 1214 build.

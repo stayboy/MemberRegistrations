@@ -91,6 +91,7 @@ import { publicMediaRouter, publicShortMediaRouter } from './routes/public-media
 import { OccurrenceOpenRepository } from './repos/occurrence-openings.js';
 import { OccurrenceSubActivityRepository } from './repos/occurrence-sub-activities.js';
 import { OccurrenceMediaRepository } from './repos/occurrence-media.js';
+import { OccurrenceAccessCodeRepository } from './repos/occurrence-access-codes.js';
 import { loadOccurrenceContext } from './repos/occurrence-shared.js';
 import { previewTrigger } from './repos/occurrence-triggers.js';
 import { NotificationPlanRepository } from './repos/notification-plans.js';
@@ -370,6 +371,9 @@ export function createApp(options: AppOptions): Express {
       options.ussd?.naloMaxMsgChars ??
       Number(process.env.USSD_NALO_MAX_MSG_CHARS ?? DEFAULT_USSD_NALO_MAX_MSG_CHARS),
   };
+  const occurrenceAccessCodes = new OccurrenceAccessCodeRepository(options.db, ussd.codePepper, {
+    mediaShortBaseUrl,
+  });
   const attendanceCodes = new AttendanceCodeRepository(options.db, ussd.codePepper);
   const registrationRequests = new RegistrationRequestRepository(
     options.db,
@@ -519,6 +523,7 @@ export function createApp(options: AppOptions): Express {
       openings: occurrenceOpenings,
       subActivities: occurrenceSubActivities,
       media: occurrenceMedia,
+      accessCodes: occurrenceAccessCodes,
       preview: async (eventId, occurrenceId, kind) => {
         await loadOccurrenceContext(options.db, eventId, occurrenceId);
         return previewTrigger(options.db, occurrenceId, kind);

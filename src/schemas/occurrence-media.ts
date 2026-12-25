@@ -147,6 +147,10 @@ export const occurrenceMediaPatchSchema = z
     subActivityId: uuidSchema.nullable().optional(),
     visibleUntil: instantSchema.nullable().optional(),
     copyToFutureOccurrences: z.boolean().optional(),
+    allowVerifiedAnonymous: z
+      .boolean()
+      .optional()
+      .describe('Per-item opt-in for verified anonymous access; default off.'),
   })
   .strict();
 export type OccurrenceMediaPatchInput = z.infer<typeof occurrenceMediaPatchSchema>;
@@ -201,6 +205,9 @@ export const occurrenceMediaItemSchema = z
     description: z.string().nullable(),
     status: occurrenceMediaStatusSchema,
     visibleUntil: z.string().nullable(),
+    allowVerifiedAnonymous: z
+      .boolean()
+      .describe('Whether verified anonymous access may list and show this item; default false.'),
     token: z.string().describe('The stable 64-hex capability token.'),
     shortToken: z
       .string()

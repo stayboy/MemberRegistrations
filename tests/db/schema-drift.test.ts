@@ -25,6 +25,8 @@ import {
   members,
   ministries,
   ministryPositions,
+  occurrenceAccessCodes,
+  occurrenceAccessEvents,
   occurrenceMediaItems,
   occurrenceMediaRevisions,
   occurrenceOpenFacts,
@@ -201,6 +203,8 @@ describe('ORM schema drift', () => {
     ['occurrence_sub_activities', occurrenceSubActivities],
     ['occurrence_media_items', occurrenceMediaItems],
     ['occurrence_media_revisions', occurrenceMediaRevisions],
+    ['occurrence_access_codes', occurrenceAccessCodes],
+    ['occurrence_access_events', occurrenceAccessEvents],
     ['occurrence_trigger_sources', occurrenceTriggerSources],
     ['member_status_events', memberStatusEvents],
     ['first_time_visitor_identities', firstTimeVisitorIdentities],
@@ -399,11 +403,32 @@ describe('ORM schema drift', () => {
       ['occurrence_sub_activities', occurrenceSubActivities],
       ['occurrence_media_items', occurrenceMediaItems],
       ['occurrence_media_revisions', occurrenceMediaRevisions],
+      ['occurrence_access_codes', occurrenceAccessCodes],
+      ['occurrence_access_events', occurrenceAccessEvents],
       ['occurrence_trigger_sources', occurrenceTriggerSources],
     ] as Array<[string, PgTable]>) {
       expect(await dbForeignKeys(db, name)).toEqual(schemaForeignKeys(table));
       expect(await dbCheckNames(db, name)).toEqual(schemaCheckNames(table));
     }
+  });
+
+  it('matches the verified anonymous access indexes', async () => {
+    const codeIndexes = await dbIndexes(db, 'occurrence_access_codes');
+    expect(codeIndexes).toContainEqual({
+      name: 'occurrence_access_codes_code_hash_key',
+      unique: true,
+      columns: ['code_hash'],
+    });
+    expect(codeIndexes).toContainEqual({
+      name: 'occurrence_access_codes_occurrence',
+      unique: false,
+      columns: ['occurrence_id', 'issued_at', 'id'],
+    });
+    expect(await dbIndexes(db, 'occurrence_access_events')).toContainEqual({
+      name: 'occurrence_access_events_occurrence',
+      unique: false,
+      columns: ['occurrence_id', 'at', 'id'],
+    });
   });
 
   it('fails on a deliberate column mismatch', async () => {
