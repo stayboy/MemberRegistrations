@@ -2,7 +2,7 @@
 
 |                        |                                                                                                                                       |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN — amended specs owner-approved + wire gate named 2026-12-25; mocks re-cut/signature then worker dispatch                         |
+| Status                 | OPEN — reopened short-code amendment (12-hex + limiter) owner-approved; mocks re-cut/signature then worker                            |
 | Tier                   | 2 — multi-file USSD behaviour + mocks/baselines + independent review                                                                  |
 | Mode                   | `attended` (mocks signed by owner; verbs wait for explicit words)                                                                     |
 | Base                   | `322972c` (merged `main` after PR #394)                                                                                               |
@@ -46,10 +46,12 @@ screen key is a string). If a contract/schema gap appears, stop and bring the ga
 
 ## Gates §17 must name
 
-**Owner named gate 2026-12-25: wire-contract** (member-scoped API `shortUrl` + OpenAPI `/m` and
-member-read descriptions; USSD response shape unchanged). No migration gate (deterministic 16-hex
+**Owner named gates 2026-12-25: wire-contract** (member-scoped API `shortUrl`/`shortToken` + OpenAPI
+`/m` and member-read descriptions; USSD response shape unchanged) and **security/abuse review**
+(shorter 12-hex code + `/m`/short-host per-IP rate limiter). No migration gate (deterministic 12-hex
 prefix, no alias table) and no external data-processor gate (first-party short host; literal
-`tinyurl.com`/`bit.ly` not adopted). The amended occurrence-media + USSD specs passed §2 review
+`tinyurl.com`/`bit.ly` not adopted). **Reopened short-code amendment: §2 ACCEPT (`mistral-large-4`
+off-peak) and explicit owner approval 2026-12-25.** The amended occurrence-media + USSD specs passed §2 review
 ACCEPT (`mistral-large-4` off-peak, after one REWORK pass closed) and the owner **approved** the
 amended specs 2026-12-25. The owner's mock signature is still required before the worker builds
 against the re-cut USSD/portal states.
@@ -74,6 +76,19 @@ Frontier `documents/rounds/occurrence-media-tinyurl-grill.md` (8 questions, reco
   amended first, §2 review and owner re-approval, then mock re-cuts (USSD + Nalo-120 `10c` + portal
   preview/Post mocks showing the short link), protected catalogue/§10a, wire gate named by the owner
   (no migration; no external data processor).
+
+Second grill (reopened short-code length): `documents/rounds/occurrence-media-shortcode-grill.md`
+(12 questions, recommendation and cost each). **Owner answers 2026-12-25: all yes as recommended** —
+12-hex code (48 bits) on lowercase hex after the first-party short host (`<short-host>/<12-hex>`,
+mock placeholder `bit.ly/9c1e4a7b2d8f`); one per-client-IP fixed-window rate limiter (60/min/IP,
+Postgres-backed, counting 200/302/404/410, `429 rate_limited` no-store, never echoing the token) on
+`/m/*` and the short host; mint-time prefix-uniqueness check with token regeneration + resolver guard;
+deterministic derivation from the token prefix (no alias table/migration); keep `/m/{token}`, legacy
+`/m/<16-hex>` and the short host on one resolver; short host capped at 17 characters so `10c` keeps two
+items in 182; `shortUrl` absolute `https://<short-host>/<12-hex>` and `shortToken` the 12-hex code;
+owner named the **wire-contract** and **security/abuse review** gates (no migration, no external data
+processor); spec amended before worker dispatch and mocks re-cut/re-signed to the 12-hex placeholder.
+Amendment approved by the owner 2026-12-25 after §2 ACCEPT.
 
 ## Seats
 

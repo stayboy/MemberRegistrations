@@ -8,7 +8,9 @@ The GSM 7-bit amendment is applied 2026-12-09 and awaits the reviewer seat; the 
 auto-accepted under section 17.
 The occurrence-media USSD amendment (Media action on the occurrence detail and `activities.media` with
 the shortened first-party link, pageSize and glossary keys) is applied 2026-12-25 and awaits the
-reviewer seat and the owner's explicit re-approval.
+reviewer seat and the owner's explicit re-approval; the reopened short-code amendment (12-hex code /
+48 bits + `/m` rate limiter, owner answers Q1–Q12 to `occurrence-media-shortcode-grill`) is applied
+2026-12-25 and awaits §2 review and explicit owner re-approval.
 Ticket 24 expands into
 24a-24d. Supersedes the narrow USSD bullets in `member-registrations-events-offerings.md` (FR-31,
 FR-41); the offering, contribution and pledge contracts there still govern the money paths.
@@ -520,8 +522,9 @@ specialised entry neither reads nor writes that memory, because it is counted at
 non-expired media item for the caller adds `3 Media` after `2 Give to an offering`; with none the
 detail carries no Media action. The context lines are minimal (event, date/time, venue only — no
 offerings count or expected headcount). `activities.media` shows the occurrence context then each item
-as its title, its type (`PDF`/`Link`) and the shortened first-party link `<short-host>/<16-hex>`
-(drawn as `bit.ly/<16-hex>` in the mock placeholder; no scheme on the handset) within the screen
+as its title, its type (`PDF`/`Link`) and the shortened first-party link `<short-host>/<12-hex>`
+(drawn as `bit.ly/9c1e4a7b2d8f` in the mock placeholder — `bit.ly` is a synthetic placeholder for the
+configured first-party host, never called; no scheme on the handset) within the screen
 budget; the list pages with the adapter's `media` pageSize key (two items at 182, one item at Nalo
 120, `0 More` when more remain); `activities.media_link_sms` ("Link sent by SMS" / "Link by SMS") is the edge
 fallback where a URL genuinely cannot be shown; read-only, no authoring keys, `9 Back` to the detail.
@@ -981,11 +984,19 @@ remains a review artifact.
 
 ## Change log
 
+- 2026-12-25: **occurrence-media short-code reopening** (grill `occurrence-media-shortcode-grill`, owner
+  answers Q1–Q12 all yes). The shortened first-party link uses a **12-hex code (48 bits)** on lowercase
+  hex (`<short-host>/<12-hex>`, mock placeholder `bit.ly/9c1e4a7b2d8f`) instead of 16 hex; `/m/*` and
+  the short host sit behind one per-IP fixed-window rate limiter (60/min/IP, Postgres-backed,
+  `429 rate_limited` no-store); mint-time prefix uniqueness; legacy `/m/<16-hex>` and `/m/{token}` stay
+  live; short host capped at 17 characters so `10c` keeps two items within 182; pageSize and glossary
+  keys unchanged. Status: amendment applied — awaits §2 review and owner re-approval.
 - 2026-12-25: **occurrence-media USSD amendment** (grill `occurrence-media-tinyurl-grill`, owner answers
   Q1–Q8). The activity detail gains `3 Media` only when the occurrence has a published non-expired media
   item, with minimal context lines (the offerings/expected count line is removed); the new
   `activities.media` screen lists titles, types and the shortened first-party link
-  (`<short-host>/<16-hex>`, drawn as `bit.ly/<16-hex>` placeholder; no scheme on the handset), with its
+  (`<short-host>/<16-hex>`, drawn as `bit.ly/<16-hex>` placeholder; no scheme on the handset; superseded
+  by the short-code reopening entry above — 12-hex), with its
   own pageSize (one item at Nalo 120, two items at 182, `0 More`), read-only, and the
   `activities.media_link_sms` edge fallback. The display glossary gains `activities.media`,
   `activities.media_pdf`, `activities.media_link` and `activities.media_link_sms`. Inbox/SMS/email carry

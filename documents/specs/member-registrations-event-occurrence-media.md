@@ -4,8 +4,11 @@
 four fixes confirmed (DRAFT 2026-12-23 captured by the `interview` verb with the `to-spec` skill;
 grill round `event-occurrence-media-grill` answered by the owner 2026-12-23 — Q1–Q26 all yes, Q4
 with the scheduled-trigger delta). **Amended 2026-12-25** (shortened first-party link — owner answers
-Q1–Q8 to `occurrence-media-tinyurl-grill`; awaiting §2 review and explicit owner re-approval, with the
-wire-contract gate to be named by the owner). Build follows in three chained rounds; each opens under
+Q1–Q8 to `occurrence-media-tinyurl-grill`; **reopened short-code amendment 2026-12-25** — owner answers
+Q1–Q12 to `occurrence-media-shortcode-grill`: 12-hex code (48 bits), lowercase hex, `/m` + short-host
+per-IP rate limiter, mint-time prefix uniqueness, legacy routes live, `bit.ly/<12-hex>` mock placeholder;
+owner named the wire-contract and security/abuse review gates; awaiting §2 review and explicit owner
+re-approval). Build follows in three chained rounds; each opens under
 its own named §17 gates.
 
 **Source:** Owner brief (2026-12-23), captured by the `interview` verb with the `to-spec` skill in round
@@ -26,7 +29,8 @@ contract, schema and error conventions), `member-registrations-ussd.md` (member 
 `member-registrations-member-record.md` (guardians, contacts, purge), `member-registrations-service-plans.md`
 (SP-FR-4 admission and metering), `documents/rounds/event-occurrence-media-grill.md` (the answered
 2026-12-23 frontier), and `documents/rounds/occurrence-media-tinyurl-grill.md` (the answered 2026-12-25
-shortened-link frontier).
+shortened-link frontier), and `documents/rounds/occurrence-media-shortcode-grill.md` (the answered
+2026-12-25 short-code-length frontier).
 
 ## Vocabulary
 
@@ -55,7 +59,8 @@ shortened-link frontier).
   10 MiB).
 - **Member access** — an identified member (or, for an under-18 member, a direct guardian per A-4)
   reaching occurrence media through USSD, the member-scoped API or a notification link; the public
-  `/m/{token}` capability URL and the configured first-party short link are the only public surfaces.
+  `/m/{token}` capability URL (with its legacy `/m/<16-hex>` prefix path) and the configured first-party
+  short link are the only public surfaces.
 - **Interview conversation** — process-only: the owner's `interview` verb (`to-spec` then `grill-me`),
   not a product feature, schema, route, attachment kind or mock.
 
@@ -94,7 +99,7 @@ attached to that occurrence:
    children with a start time; their start fires on the tick.
 3. **Occurrence media.** HTTPS links and PDFs attached to one occurrence or sub-activity, prepared in
    draft, published by **Post**, served via the canonical capability URL `/m/{token}` and a shortened
-   first-party link on the configured short host (`<short-host>/<16-hex>`), listed in USSD from the
+   first-party link on the configured short host (`<short-host>/<12-hex>`), listed in USSD from the
    occurrence detail (Media action), carried in inbox/text-channel messages via `{{mediaUrl}}`.
 4. **One notification engine.** Trigger notices are slot-less instances of the existing plan engine
    (template revision defines trigger content, fan-out/gates/inbox/deliveries/retry/digest/metering as
@@ -256,8 +261,8 @@ attached to that occurrence:
 - **Template content and channels (Q14; owner delta).** Templates for triggers define the message
   content per channel (email subject/body, SMS, inbox/USSD, WhatsApp approved template) in the frozen
   revision with closed variables `{{subActivityName}}`, `{{mediaTitle}}` and `{{mediaUrl}}`.
-  `mediaUrl` renders the canonical shortened first-party link `https://<short-host>/<16-hex>` (the
-  configured short host; USSD/inbox display `<short-host>/<16-hex>` without the scheme) and is allowed
+  `mediaUrl` renders the canonical shortened first-party link `https://<short-host>/<12-hex>` (the
+  configured short host; USSD/inbox display `<short-host>/<12-hex>` without the scheme) and is allowed
   in email body/text, SMS, derived inbox and authored USSD body; refused in WhatsApp parameters
   (WhatsApp carries title/sub-activity name only — no URL-button template in v1).
   `flierUrl`/`flierImage` stay slot-only; no file is attached to any channel in v1. Preview renders
@@ -277,19 +282,24 @@ attached to that occurrence:
   plus a shared asset-store port and adapters (extracting `FlierStore`'s s3/db adapters with a
   `media/` key namespace). Both PDF and link items get one unguessable first-party canonical URL
   `/m/{token}` outside `/v1` and a **canonical shortened first-party link** on the configured short host
-  (`<short-host>/<16-hex>`, derived deterministically from the existing stable token's 16-hex prefix
-  (64 bits) - no alias table, no backfill, prefix format frozen once links are sent): PDFs stream with
+  (`<short-host>/<12-hex>`, derived deterministically from the existing stable token's first 12 hex
+  characters (48 bits, lowercase hex) - no alias table, no backfill, code format frozen once links are
+  sent; a mint-time prefix-uniqueness check regenerates the token on a prefix collision and the resolver
+  keeps its not-found guard when a prefix matches more than one row): PDFs stream with
   `Content-Type: application/pdf`, `Content-Disposition: attachment`, `X-Content-Type-Options: nosniff`
   and `Cache-Control: private, no-store`; links answer `302` to the stored HTTPS target (no
   user-supplied redirect; token row checked live) with `Cache-Control: no-store`; withdrawn/expired/
   cancelled tokens answer 404/410. The shortened host serves the same live resolver directly (same
-  statuses, headers and `no-store`); no external shortener or alias cache sits in front, and both the
-  short host and `/m/{token}` remain live permanently for sent links, and the legacy `/m/<16-hex>`
-  prefix path on `PUBLIC_BASE_URL` stays live through the same resolver for already-sent links. The
-  short host is configured by a validated `MEDIA_SHORT_BASE_URL` setting (default `PUBLIC_BASE_URL` in
-  development/tests; required in production when distinct), with owner-side DNS/custom-domain/TLS
-  routed to the same deployment; rollback changes only which base new links mint from, never removes
-  the old host or route. The public route exposes only the capability token,
+  statuses, headers and `no-store`); no external shortener or alias cache sits in front, and the short
+  host, `/m/{token}` and the legacy `/m/<16-hex>` prefix path on `PUBLIC_BASE_URL` remain live
+  permanently through the same resolver for already-sent links. Both `/m/*` and the short-host route sit
+  behind one per-client-IP fixed-window rate limiter (60 requests/min/IP, Postgres-backed through the
+  shared `auth_rate_limits` table with key `m:<ip>`, counting 200/302/404/410 equally, `429
+rate_limited` with `Cache-Control: no-store`, never echoing the token). The short host is configured by a validated `MEDIA_SHORT_BASE_URL` setting (default
+  `PUBLIC_BASE_URL` in development/tests; required in production when distinct; maximum host length 17
+  characters with the 12-hex code so USSD `10c` keeps two items inside 182), with owner-side
+  DNS/custom-domain/TLS routed to the same deployment; rollback changes only which base new links mint
+  from, never removes the old host or route. The public route exposes only the capability token,
   never member data; member listing stays authenticated/member-scoped and `no-store`; the upload dialog
   warns documents are shareable by link and must not contain member personal data.
 - **Member access (Q19).** Media listing and reads evaluate the occurrence audience at its date for
@@ -302,18 +312,19 @@ attached to that occurrence:
 - **Discovery surfaces (Q20; shortened-link amendment 2026-12-25).** USSD `Activities -> event` gains a
   **Media** action only when that occurrence has at least one published non-expired item, opening a
   new `activities.media` screen listing titles/types and the shortened first-party link
-  (`<short-host>/<16-hex>` without the scheme, e.g. the mock's `bit.ly/<16-hex>` placeholder for the
-  configured short host) or "link sent by SMS" as an edge fallback where a URL genuinely cannot be
-  shown; `activities.media` has its own `pageSize` (two items at 182, one item at Nalo 120,
-  `0 More` when more remain) and is read-only. Inbox body, SMS and email carry the rendered title plus
-  the canonical shortened link (absolute `https://<short-host>/<16-hex>`; USSD/inbox show host/path
-  without the scheme); WhatsApp carries title only. A member-scoped
-  `GET /v1/members/{memberNo}/occurrences/{occurrenceId}/media` (no-store) serves a future app the same
-  metadata, keeping `url` as the full `/m/{token}` path and `shortUrl` as the absolute shortened link
-  `https://<short-host>/<16-hex>`; hidden occurrence gives 404. `/m/{token}` and the first-party short host are the only public surfaces, both
-  backed by the same live resolver; literal external shorteners (`tinyurl.com`/`bit.ly`) are not
-  adopted (data-processor boundary). A basic-phone member reads the shortened link from USSD or SMS
-  and opens it in a browser, or asks the office.
+  (`<short-host>/<12-hex>` without the scheme, e.g. the mock's `bit.ly/9c1e4a7b2d8f` placeholder for the
+  configured short host; `bit.ly` is a synthetic placeholder, never called) or "link sent by SMS" as an
+  edge fallback where a URL genuinely cannot be shown; `activities.media` has its own `pageSize` (two
+  items at 182, one item at Nalo 120, `0 More` when more remain) and is read-only. Inbox body, SMS and
+  email carry the rendered title plus the canonical shortened link (absolute
+  `https://<short-host>/<12-hex>`; USSD/inbox show host/path without the scheme); WhatsApp carries title
+  only. A member-scoped `GET /v1/members/{memberNo}/occurrences/{occurrenceId}/media` (no-store) serves a
+  future app the same metadata, keeping `url` as the full `/m/{token}` path and `shortUrl` as the
+  absolute shortened link `https://<short-host>/<12-hex>` (and `shortToken` the 12-hex code); hidden
+  occurrence gives 404. `/m/{token}`, legacy `/m/<16-hex>`, and the first-party short host are the only
+  public surfaces, all backed by the same live resolver and rate limiter; literal external shorteners
+  (`tinyurl.com`/`bit.ly`) are not adopted (data-processor boundary). A basic-phone member reads the
+  shortened link from USSD or SMS and opens it in a browser, or asks the office.
 - **Authoring surface and permissions (Q21).** Sub-activities and occurrence media are authored in
   the portal event detail (occurrence-row actions/panels); trigger content is authored in the existing
   template editor; nothing is authored in USSD. Any authenticated officer may write (V2 has no
@@ -379,11 +390,12 @@ attached to that occurrence:
 - **Occurrence media.** Assert draft→Post one-shot `media_posted`, no retrigger on edit/replace,
   post allowed before/after occurrence end on active non-cancelled occurrence, read-only archived/
   cancelled; HTTPS-link and PDF validation (size, sniff, scheme, never fetched); stable-token
-  replacement; withdraw/expiry 404/410; capability URL headers (`nosniff`, disposition, no-store, 302) on the canonical `/m/{token}` route and the shortened first-party `<short-host>/<16-hex>` route
-  (same live resolver, 16-hex prefix derived from the token, both routes resolving the same item);
-  list/read 404 for hidden occurrences; `url` full `/m/{token}` and `shortUrl` shortened link in the
-  member-scoped read; guardian media access for a minor per A-4; purge leaves shared media while
-  erasing member data.
+  replacement; withdraw/expiry 404/410; capability URL headers (`nosniff`, disposition, no-store, 302) on the canonical `/m/{token}` route, the legacy `/m/<16-hex>` path and the shortened first-party `<short-host>/<12-hex>` route
+  (same live resolver and per-IP rate limiter, 12-hex prefix derived from the token, all routes
+  resolving the same item, 429 `rate_limited` no-store on abuse, mint-time prefix-uniqueness retry);
+  list/read 404 for hidden occurrences; `url` full `/m/{token}` and `shortUrl` absolute
+  `https://<short-host>/<12-hex>` + `shortToken` in the member-scoped read; guardian media access for
+  a minor per A-4; purge leaves shared media while erasing member data.
 - **Engine and gates.** Assert slot-less trigger instances with frozen template content and variables
   (`subActivityName`, `mediaTitle`, `mediaUrl`; WhatsApp refuses URL), plan-in-force requirement,
   immediate vs tick timing, quiet-hours bypass for opened/activity-start and hold for media-posted,
@@ -398,14 +410,18 @@ attached to that occurrence:
   `sms_confirm_threshold` for projected SMS unless suppressed/no SMS body, "no trigger notice will
   send" state when no plan/content, no per-member list.
 - **USSD and UI.** Assert `activities.media` Media action only with published non-expired items,
-  listing titles/types + the shortened link (`<short-host>/<16-hex>`) at 182 and Nalo 120 with the
+  listing titles/types + the shortened link (`<short-host>/<12-hex>`) at 182 and Nalo 120 with the
   media pageSize (one item at 120, two at 182, `0 More` when more remain), "link sent by SMS"
   edge fallback, inbox/SMS/email link rendering (absolute shortened link; WhatsApp title only),
   inert/read-only boundaries; portal landing/dialog/editor surfaces per signed mocks (preview/Post
   copy updated to the shortened link).
-- **Short-link config.** Assert `MEDIA_SHORT_BASE_URL` validation, default `PUBLIC_BASE_URL` in
-  development/tests, the production-required-when-distinct rule, and the short-host route serving the
-  same live resolver (statuses, headers, `no-store`).
+- **Short-link config and code.** Assert `MEDIA_SHORT_BASE_URL` validation, default `PUBLIC_BASE_URL`
+  in development/tests, the production-required-when-distinct rule, the 17-character short-host cap,
+  and the short-host route serving the same live resolver (statuses, headers, `no-store`); assert the
+  12-hex code derives from the token prefix (48 bits), the `/m/*` pattern keeps legacy 16–64 hex live,
+  the per-IP rate limiter answers `429 rate_limited` no-store without echoing the token, a mint-time
+  prefix collision regenerates the token (both drivers), and `10c` with two items at the 17-character
+  maximum host fits 182 (and the Nalo-120 cut fits 120).
 - **Schema tests on both drivers.** Any migration or repository change is tested against both PGlite
   and pg, per AGENTS §12; tests assert persisted rows and API responses, not private helpers.
 
@@ -459,6 +475,21 @@ the unauthenticated capability (brute-force/collision privacy risk); a dedicated
 table and backfill migration (deterministic 16-hex token prefix suffices); keeping only `/m/<16-hex>`
 without a configured short host; leaving inbox/SMS/email on different URL forms; and relying on
 external alias deletion for withdrawal (the live resolver stays authoritative).
+**2026-12-25 short-code-length grill** (`occurrence-media-shortcode-grill`, Q1–Q12; owner answers **all
+yes** as recommended): shorten the code after the short host to **12 hex characters (48 bits)** on
+lowercase hex — no base32/base62 and no 7-char/8-hex code; add one per-client-IP fixed-window rate
+limiter (60/min/IP, Postgres-backed, 200/302/404/410 counted, `429 rate_limited` no-store) in front of
+`/m/*` and the short host; add a mint-time prefix-uniqueness check with token regeneration and keep the
+resolver's not-found guard; keep deterministic derivation from the token prefix (no alias table, no
+migration); keep `/m/{token}`, legacy `/m/<16-hex>` and the short host on one resolver; cap the
+configured short host at 17 characters so `10c` keeps two items inside 182; `shortUrl` absolute
+`https://<short-host>/<12-hex>` and `shortToken` the 12-hex code; owner named the wire-contract and
+security/abuse review gates (no migration, no external data processor); settle the spec before worker
+dispatch and re-cut/re-sign mocks to `bit.ly/<12-hex>` placeholder. Rejected alternatives: 16-hex kept
+(owner's length concern), 10-hex/40-bit (borderline), 8-hex/32-bit (weak without limiter), 7-char
+base62 / 8-char base32 (below 48/64-bit baseline; case-sensitive/extra codec), persisted code/alias
+table and backfill (migration, rotation), external shortener (data processor), and declining the
+limiter (would force keeping 16 hex).
 
 ### Where the brief rubs against today's specs — resolved
 
@@ -472,13 +503,23 @@ external alias deletion for withdrawal (the live resolver stays authoritative).
 
 ### Open questions for the grill seat
 
-None: the 2026-12-23 frontier is empty (Q1–Q26 answered) and the 2026-12-25 shortened-link frontier is
-empty (tinyurl grill Q1–Q8 answered); this amended text awaits §2 confirmation and explicit owner
-re-approval.
+None: the 2026-12-23 frontier is empty (Q1–Q26 answered), the 2026-12-25 shortened-link frontier is
+empty (tinyurl grill Q1–Q8 answered), and the reopened short-code frontier is empty (shortcode grill
+Q1–Q12 answered); this amended text awaits §2 confirmation and explicit owner re-approval.
 
 ## Change log
 
-- **2026-12-25 (shortened-link amendment; grill `occurrence-media-tinyurl-grill`, owner answers Q1–Q8).**
+- **2026-12-25 (short-code-length reopening; grill `occurrence-media-shortcode-grill`, owner answers
+  Q1–Q12 all yes as recommended).** Shortens the `<short-host>/<code>` path from 16 hex to **12 hex
+  (48 bits)**, lowercase hex; adds one per-client-IP fixed-window rate limiter (60/min/IP,
+  Postgres-backed, `429 rate_limited` no-store, never echoing the token) on both `/m/*` and the short
+  host; adds a mint-time prefix-uniqueness check with token regeneration and keeps the resolver's
+  not-found guard; keeps deterministic derivation (no alias table/migration), all legacy routes
+  (`/m/{token}`, `/m/<16-hex>`) live on one resolver, short host capped at 17 characters for the 182
+  `10c` two-item screen, `shortUrl` absolute `https://<short-host>/<12-hex>` and `shortToken` the
+  12-hex code; mock placeholder `bit.ly/<12-hex>`; owner named the wire-contract and security/abuse
+  review gates. Status: amended — awaiting §2 review and owner re-approval.
+- **2026-12-25 (shortened-link amendment; grill `occurrence-media-tinyurl-grill`, owner answers Q1-Q8).**
   Owner answers: Q1 first-party short host adopted (tinyurl-style; literal `tinyurl.com`/`bit.ly` not
   adopted — data-processor boundary; the mock shows `bit.ly/<16-hex>` as a short-host placeholder);
   Q2–Q8 yes. Amendment settles: canonical shortened first-party link `<short-host>/<16-hex>` derived
