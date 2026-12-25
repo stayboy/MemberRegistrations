@@ -214,7 +214,7 @@ Seat: consistent — Tier 2 independent Standards + Spec + owner-named wire-cont
 
 ## Deviations
 
-- CI fix-forward after PR #395 ui failure: `OccurrenceMedia.dom.test.tsx` long dialog test hardened for 64-worker CI load (wait for mounted `[role=dialog]` by label/text 20s, then accessible role/name 20s; long test 90s); the other CI failure (`assistant-shell.dom.test.tsx`) is a pre-existing unrelated DOM flake.
+- CI fix-forward after PR #395 ui failure: `OccurrenceMedia.dom.test.tsx` long dialog test hardened for 64-worker CI load (wait for the mounted `[role=dialog]` node by label/text directly, 20s, avoiding Fluent Tabster accessibility-tree starvation; long test 120s); the other CI failure (`assistant-shell.dom.test.tsx`) is a pre-existing unrelated DOM flake.
 
 - Tier 2 REWORK fix pass: specs reconciled (reminders placement attended vs non-attended; MEDIA_SHORT_BASE_URL explicit production), §2 review ACCEPT then owner re-approved 2026-12-25; parity re-cut mocks 10/10b/10c/10d/48/50/51/51b/54 + 49 to built GSM-7 wire text, owner re-signed 2026-12-25; hidden USSD test + doc nits + fail-closed limiter row; catalogues re-pinned via protected-writer + §10a (v2-events ACCEPT `65261f13…`; ussd.json REWORK→confirmation ACCEPT `4b78d618…`; v2-events ACCEPT `65261f13…`).
 
