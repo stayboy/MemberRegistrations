@@ -10,7 +10,10 @@ The occurrence-media USSD amendment (Media action on the occurrence detail and `
 the shortened first-party link, pageSize and glossary keys) is applied 2026-12-25 and awaits the
 reviewer seat and the owner's explicit re-approval; the reopened short-code amendment (12-hex code /
 48 bits + `/m` rate limiter, owner answers Q1–Q12 to `occurrence-media-shortcode-grill`) is applied
-2026-12-25 and awaits §2 review and explicit owner re-approval.
+2026-12-25 and awaits §2 review and explicit owner re-approval; the alphanumeric amendment
+(10-character Crockford base32 code / 50 bits, lowercase display, case-insensitive input with
+I/L→1/O→0 and hyphens ignored, owner answers Q1–Q10 to `occurrence-media-alphanumeric-code-grill`) is
+applied 2026-12-25 and awaits §2 review and explicit owner re-approval.
 Ticket 24 expands into
 24a-24d. Supersedes the narrow USSD bullets in `member-registrations-events-offerings.md` (FR-31,
 FR-41); the offering, contribution and pledge contracts there still govern the money paths.
@@ -522,8 +525,8 @@ specialised entry neither reads nor writes that memory, because it is counted at
 non-expired media item for the caller adds `3 Media` after `2 Give to an offering`; with none the
 detail carries no Media action. The context lines are minimal (event, date/time, venue only — no
 offerings count or expected headcount). `activities.media` shows the occurrence context then each item
-as its title, its type (`PDF`/`Link`) and the shortened first-party link `<short-host>/<12-hex>`
-(drawn as `bit.ly/9c1e4a7b2d8f` in the mock placeholder — `bit.ly` is a synthetic placeholder for the
+as its title, its type (`PDF`/`Link`) and the shortened first-party link `<short-host>/<10-char Crockford base32>`
+(drawn as `bit.ly/9c1e4a7b2d` in the mock placeholder — `bit.ly` is a synthetic placeholder for the
 configured first-party host, never called; no scheme on the handset) within the screen
 budget; the list pages with the adapter's `media` pageSize key (two items at 182, one item at Nalo
 120, `0 More` when more remain); `activities.media_link_sms` ("Link sent by SMS" / "Link by SMS") is the edge
@@ -984,6 +987,14 @@ remains a review artifact.
 
 ## Change log
 
+- 2026-12-25: **occurrence-media alphanumeric-code amendment** (grill
+  `occurrence-media-alphanumeric-code-grill`, owner answers Q1–Q10 all yes, Q3 agreed). The shortened
+  first-party link uses a **10-character Crockford base32 code (50 bits)** — alphanumeric 0–9 + letters
+  excluding I/L/O/U, canonical lowercase display, case-insensitive input with I/L→1, O→0 and hyphens
+  ignored (mock placeholder `bit.ly/9c1e4a7b2d`), replacing 12-hex; the short code has its own strict
+  short-host matcher (legacy `/m/{token}` and `/m/<16-hex>` stay live); host cap 19 so `10c` keeps two
+  items inside 182; 5-char and sub-48-bit codes rejected. Status: amendment applied — awaits §2 review
+  and owner re-approval.
 - 2026-12-25: **occurrence-media short-code reopening** (grill `occurrence-media-shortcode-grill`, owner
   answers Q1–Q12 all yes). The shortened first-party link uses a **12-hex code (48 bits)** on lowercase
   hex (`<short-host>/<12-hex>`, mock placeholder `bit.ly/9c1e4a7b2d8f`) instead of 16 hex; `/m/*` and

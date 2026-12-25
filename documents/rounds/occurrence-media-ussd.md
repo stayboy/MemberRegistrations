@@ -2,7 +2,7 @@
 
 |                        |                                                                                                                                       |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN — reopened short-code amendment (12-hex + limiter) owner-approved; mocks re-cut/signature then worker                            |
+| Status                 | OPEN — alphanumeric-code amendment (10-char Crockford base32) owner-approved; mocks re-cut/signature then worker                      |
 | Tier                   | 2 — multi-file USSD behaviour + mocks/baselines + independent review                                                                  |
 | Mode                   | `attended` (mocks signed by owner; verbs wait for explicit words)                                                                     |
 | Base                   | `322972c` (merged `main` after PR #394)                                                                                               |
@@ -51,7 +51,8 @@ screen key is a string). If a contract/schema gap appears, stop and bring the ga
 (shorter 12-hex code + `/m`/short-host per-IP rate limiter). No migration gate (deterministic 12-hex
 prefix, no alias table) and no external data-processor gate (first-party short host; literal
 `tinyurl.com`/`bit.ly` not adopted). **Reopened short-code amendment: §2 ACCEPT (`mistral-large-4`
-off-peak) and explicit owner approval 2026-12-25.** The amended occurrence-media + USSD specs passed §2 review
+off-peak) and explicit owner approval 2026-12-25.** **Alphanumeric amendment (10-char Crockford base32):
+§2 ACCEPT (`mistral-large-4` off-peak) and explicit owner approval 2026-12-25; gates reconfirmed.** The amended occurrence-media + USSD specs passed §2 review
 ACCEPT (`mistral-large-4` off-peak, after one REWORK pass closed) and the owner **approved** the
 amended specs 2026-12-25. The owner's mock signature is still required before the worker builds
 against the re-cut USSD/portal states.
@@ -89,6 +90,20 @@ items in 182; `shortUrl` absolute `https://<short-host>/<12-hex>` and `shortToke
 owner named the **wire-contract** and **security/abuse review** gates (no migration, no external data
 processor); spec amended before worker dispatch and mocks re-cut/re-signed to the 12-hex placeholder.
 Amendment approved by the owner 2026-12-25 after §2 ACCEPT.
+
+Third grill (alphanumeric code): `documents/rounds/occurrence-media-alphanumeric-code-grill.md`
+(10 questions, recommendation and cost each). **Owner answers 2026-12-25: all yes, Q3 agreed** — 5-char
+codes rejected; adopt **10-character Crockford base32 (50 bits)** on the first-party short host
+(alphanumeric 0–9 + letters excluding I/L/O/U; canonical lowercase display; case-insensitive input with
+I/L→1, O→0 and hyphens ignored, B/8, S/5, Z/2, G/6 distinct; other special symbols excluded), derived
+from the first 50 token bits via 12-hex prefix lookup + full-code verification, no alias/migration;
+`/m/*` keeps legacy 16–64 hex and the short code has its own strict short-host matcher (never under
+`/m`); host cap 19; `shortUrl` absolute `https://<short-host>/<10-char code>` and `shortToken` the
+10-char code; `bit.ly/9c1e4a7b2d` placeholder; owner's wire-contract + security/abuse review gates
+reconfirmed as covering this alphabet/length change. Owner asked whether only alphabets were allowed
+and no digits/hyphens — clarified Crockford base32 is alphanumeric (digits + letters) and hyphens are
+ignored on input, not displayed. **Alphanumeric amendment §2 ACCEPT (`mistral-large-4` off-peak) and
+explicit owner approval 2026-12-25; wire + security/abuse gates reconfirmed.**
 
 ## Seats
 
