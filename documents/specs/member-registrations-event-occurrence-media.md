@@ -11,8 +11,16 @@ owner named the wire-contract and security/abuse review gates; **alphanumeric am
 owner answers Q1–Q10 to `occurrence-media-alphanumeric-code-grill` (Q1–Q10 yes; Q3 agreed): 10-character
 Crockford base32 code (50 bits, alphanumeric 0–9 + letters excluding I/L/O/U; lowercase canonical,
 case-insensitive input with I/L→1, O→0 and hyphens ignored; `bit.ly/9c1e4a7b2d` mock placeholder);
-awaiting §2 review and explicit owner re-approval). Build follows in three chained rounds; each opens under
-its own named §17 gates.
+awaiting §2 review and explicit owner re-approval). **Amended 2026-12-25 (verified anonymous access,
+owner answers Q1–Q23 to `verified-anonymous-access-grill`)**: a per-item `allowVerifiedAnonymous`
+flag and occurrence access-code panel join the event detail Media tab; the ordinary anonymous
+Activities path stays without a Media action, while a separate code-gated anonymous path is owned by
+`member-registrations-verified-anonymous-access.md`; `/m/{token}`, legacy `/m/<16-hex>` and the
+short-host capability routes, their headers/statuses/limiter and OpenAPI contract stay unchanged and
+possession-based. This verified-anonymous-access amendment was **approved by the owner on
+2026-12-25** after §2 review ACCEPT (`ollama-cloud/mimo-v2.6-pro`) and diff-glance CONFIRMED. Build
+follows in three chained rounds plus the verified-anonymous-access rounds; each opens under its own
+named §17 gates.
 
 **Source:** Owner brief (2026-12-23), captured by the `interview` verb with the `to-spec` skill in round
 `event-occurrence-media`:
@@ -30,7 +38,8 @@ notifications and plan extension), `member-registrations-event-audience.md` (aud
 `member-registrations-event-headcount.md` (explicit session close), `member-registrations-api.md` (wire
 contract, schema and error conventions), `member-registrations-ussd.md` (member surfaces),
 `member-registrations-member-record.md` (guardians, contacts, purge), `member-registrations-service-plans.md`
-(SP-FR-4 admission and metering), `documents/rounds/event-occurrence-media-grill.md` (the answered
+(SP-FR-4 admission and metering), `member-registrations-verified-anonymous-access.md` (the
+2026-12-25 verified-anonymous-access amendment), `documents/rounds/event-occurrence-media-grill.md` (the answered
 2026-12-23 frontier), and `documents/rounds/occurrence-media-tinyurl-grill.md` (the answered 2026-12-25
 shortened-link frontier), and `documents/rounds/occurrence-media-shortcode-grill.md` (the answered
 2026-12-25 short-code-length frontier), and
@@ -313,13 +322,22 @@ rate_limited` with `Cache-Control: no-store`, never echoing the token). The shor
   from, never removes the old host or route. The public route exposes only the capability token,
   never member data; member listing stays authenticated/member-scoped and `no-store`; the upload dialog
   warns documents are shareable by link and must not contain member personal data.
+  **2026-12-25 verified-anonymous-access amendment (Q11):** these `/m/{token}`, legacy `/m/<16-hex>`
+  and short-host routes, their headers/statuses, the 60/min/IP limiter and their OpenAPI contract stay
+  unchanged and possession-based. An occurrence access code gates only the anonymous USSD
+  discovery/listing and display of the shortened link in
+  `member-registrations-verified-anonymous-access.md`, never the bytes or redirect; a forwarded link
+  still opens by possession and the portal warning states that residual shareability.
 - **Member access (Q19).** Media listing and reads evaluate the occurrence audience at its date for
   an identified member (owned phone/WhatsApp in USSD; member-number-scoped API for a future app),
   returning 404 for hidden occurrences, with no public listing or directory. A direct guardian of an
   under-18 member sees the child's occurrence media under A-4 (only a direct `guardian` edge; chained
   guardians out of scope), while guardian-routed trigger deliveries follow N-4. Anonymous USSD
-  callers get no media list or read. The existing USSD guardian visibility gap is reconciled in
-  build round 1 under the auth/visibility gate.
+  callers get no media list or read through the ordinary Activities flow; the separate
+  verification-code-gated anonymous path is owned by
+  `member-registrations-verified-anonymous-access.md` and does not change member or A-4
+  direct-guardian visibility (2026-12-25 Q10/Q19 amendment). The existing USSD guardian visibility
+  gap is reconciled in build round 1 under the auth/visibility gate.
 - **Discovery surfaces (Q20; shortened-link amendment 2026-12-25).** USSD `Activities -> event` gains a
   **Media** action only when that occurrence has at least one published non-expired item, opening a
   new `activities.media` screen listing titles/types and the shortened first-party link
@@ -327,7 +345,9 @@ rate_limited` with `Cache-Control: no-store`, never echoing the token). The shor
   placeholder for the configured short host; `bit.ly` is a synthetic placeholder, never called) or
   "link sent by SMS" as an edge fallback where a URL genuinely cannot be shown; `activities.media` has
   its own `pageSize` (two items at 182, one item at Nalo 120, `0 More` when more remain) and is
-  read-only. Inbox body, SMS and email carry the rendered title plus the canonical shortened link
+  read-only. The ordinary anonymous Activities detail still carries no Media action; the anonymous
+  `Event access` flow, its sub-activity and media screens and its truthful fallback are owned by
+  `member-registrations-verified-anonymous-access.md` (Q2/Q12/Q20, 2026-12-25). Inbox body, SMS and email carry the rendered title plus the canonical shortened link
   (absolute `https://<short-host>/<10-char code>`; USSD/inbox show host/path without the scheme);
   WhatsApp carries title only. A member-scoped
   `GET /v1/members/{memberNo}/occurrences/{occurrenceId}/media` (no-store) serves a future app the same
@@ -347,7 +367,11 @@ rate_limited` with `Cache-Control: no-store`, never echoing the token). The shor
   actor/time/reason audit rows; draft events allow preparation, active events allow occurrence-level
   sub-activity/media/open writes as an explicit exception to events FR-39's active-event edit lock,
   and archived events/cancelled occurrences are read-only. Confirmation copy states the
-  occurrence/date and whether a trigger will notify.
+  occurrence/date and whether a trigger will notify. The 2026-12-25 verified-anonymous-access
+  amendment adds the per-item `allowVerifiedAnonymous` flag and the occurrence `Event access code`
+  issue/list/void panel to this same event detail Media tab; any authenticated officer may write,
+  `X-Actor-Id` is required and flag/issue/void changes are audited
+  (`member-registrations-verified-anonymous-access.md` Q15/Q19).
 - **Preview and acknowledgement (Q22).** Before **Mark opened** or **Post**, the dialog shows
   server-computed projected recipient and channel counts at the occurrence date (and the
   template/plan preview shows each trigger kind per channel with sample values), and requires the
@@ -380,7 +404,9 @@ rate_limited` with `Cache-Control: no-store`, never echoing the token). The shor
   N-10/FR-36 and the member-record spec require. Officer actor identifiers on audit rows remain audit
   history (not erased as member PII); the upload dialog warns against personal data in shareable
   PDFs; withdrawn/expired/cancelled bytes are retained (not deleted) for history with no automatic
-  retention or purge job in v1.
+  retention or purge job in v1. Occurrence access codes and their append-only audit rows are
+  church-owned audit history, not member-owned; member purge leaves them and the occurrence media
+  intact while erasing the member's own data (2026-12-25 verified-anonymous-access Q17 amendment).
 - **Delivery rounds and gates (Q26).** Three chained build rounds after §2 review and owner approval:
   (1) data, API, shared fan-out/metering, member-scoped read and public `/m` capability route (trigger/
   media/sub-activity engine); (2) portal event detail and template editor/plan preview (Fluent UI,
@@ -388,7 +414,9 @@ rate_limited` with `Cache-Control: no-store`, never echoing the token). The shor
   and glossary). The owner names each §17 hard gate per build round: migration, wire-contract change,
   auth/visibility (public media route and member-scoped audience/guardian access) and security review
   of PDF serving/redirect. No new direct dependency is planned; any UI mock or baseline is committed
-  in the round that builds that surface.
+  in the round that builds that surface. The 2026-12-25 verified-anonymous-access feature follows its
+  own two build rounds and owner-named gates in `member-registrations-verified-anonymous-access.md`
+  and changes none of this spec's delivered behaviour except the amendments above.
 
 ## Testing Decisions
 
@@ -443,6 +471,11 @@ rate_limited` with `Cache-Control: no-store`, never echoing the token). The shor
   fits 120).
 - **Schema tests on both drivers.** Any migration or repository change is tested against both PGlite
   and pg, per AGENTS §12; tests assert persisted rows and API responses, not private helpers.
+- **Verified anonymous access (2026-12-25).** The new flag, occurrence access-code routes, USSD
+  `Event access` flow and restricted-occurrence visibility exception are tested at their own seams in
+  `member-registrations-verified-anonymous-access.md`; assert the public `/m/{token}`, legacy
+  `/m/<16-hex>` and short-host routes, headers, statuses, limiter and OpenAPI are unchanged (Q11) and
+  the ordinary anonymous Activities detail still has no Media action.
 
 ## Out of Scope
 
@@ -461,7 +494,9 @@ rate_limited` with `Cache-Control: no-store`, never echoing the token). The shor
   poster path; renaming/backfilling `event_occurrences`, `event_fliers` or
   `notification_slot_instances`.
 - Per-officer authorization, USSD authoring, member-created events, non-member recipients, public
-  media directories or anonymous media listing, automatic asset deletion/retention jobs.
+  media directories or anonymous media listing outside the officer-flagged verification-code-gated
+  path in `member-registrations-verified-anonymous-access.md`, automatic asset deletion/retention
+  jobs.
 
 ## Further Notes
 
@@ -539,11 +574,22 @@ grouping displayed (URL/typing cost, no entropy gain; hyphens ignored on input o
 
 None: the 2026-12-23 frontier is empty (Q1–Q26 answered), the 2026-12-25 shortened-link frontier is
 empty (tinyurl grill Q1–Q8 answered), the reopened short-code frontier is empty (shortcode grill
-Q1–Q12 answered), and the alphanumeric frontier is empty (alphanumeric-code grill Q1–Q10 answered);
-this amended text awaits §2 confirmation and explicit owner re-approval.
+Q1–Q12 answered), the alphanumeric frontier is empty (alphanumeric-code grill Q1–Q10 answered), and
+the verified-anonymous-access frontier is empty (Q1–Q23 answered 2026-12-25); this amended text
+awaits §2 confirmation and explicit owner re-approval.
 
 ## Change log
 
+- **2026-12-25 (verified-anonymous-access amendment; grill `verified-anonymous-access-grill`, owner
+  answers Q1–Q23: Q1 sub-activities scope, Q4 six-digit code, Q6 agreed + future presentation canvas
+  backlogged, all other yes).** Adds the per-item `allowVerifiedAnonymous` flag and occurrence
+  `Event access code` issue/list/void panel to the event detail Media tab; the ordinary anonymous
+  activities/USSD path keeps no Media action and no anonymous listing except through the separate
+  officer-flagged verification-code-gated path owned by
+  `member-registrations-verified-anonymous-access.md`; `/m/{token}`, legacy `/m/<16-hex>` and the
+  short-host capability routes/headers/limiter/OpenAPI stay unchanged and possession-based; access
+  codes/audit rows are church-owned and survive member purge. Status: approved 2026-12-25 after §2
+  ACCEPT and diff-glance CONFIRMED.
 - **2026-12-25 (Tier 2 round-3 reconciliation).** `MEDIA_SHORT_BASE_URL` production rule clarified:
   required explicitly in production, where it may equal `PUBLIC_BASE_URL` (development/tests default
   `PUBLIC_BASE_URL`); matches the implemented config and the P2 reconciliation. Awaits §2 review and
