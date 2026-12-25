@@ -1,6 +1,6 @@
 # Spec — event audience, membership status and visitor identity
 
-**Status:** **Approved 2026-11-22** (owner) - spec review 2026-11-22: `deepseek-v4-pro:0813` **ACCEPT** (base `a71a50e`). Amended 2026-11-22; **amended 2026-11-24** ("all as recommended", audience-predicate round): the regularity window moves onto the predicate, an unauthenticated caller sees `Everyone` only, `?ministry=` resolves through the legacy projection, and A-7 step 5 is all-or-nothing. (clarifying, migration round): the migration seeds **six** fixed system audiences, not seven — the A-2 table is the count of record (`Everyone`, `Presbyters`, `Children 0-12`, `Youth 13-17`, `Adults 18+`, `Visitors only`) plus one per ministry. **Amended 2026-11-27** (cross-spec, adds no behaviour of its own): A-6 names the notifications lock — a write to an `active` event's audience is refused `409 event_locked` before this spec's rules are evaluated (`FR-39` of `member-registrations-event-notifications.md`). **Amended 2026-11-30** (clarifying, adds no behaviour): the event-form citation names `mockups/v2-events/10-event-create.html` instead of the retired `11-series-create.png`.
+**Status:** **Approved 2026-11-22** (owner) - spec review 2026-11-22: `deepseek-v4-pro:0813` **ACCEPT** (base `a71a50e`). Amended 2026-11-22; **amended 2026-11-24** ("all as recommended", audience-predicate round): the regularity window moves onto the predicate, an unauthenticated caller sees `Everyone` only, `?ministry=` resolves through the legacy projection, and A-7 step 5 is all-or-nothing. (clarifying, migration round): the migration seeds **six** fixed system audiences, not seven — the A-2 table is the count of record (`Everyone`, `Presbyters`, `Children 0-12`, `Youth 13-17`, `Adults 18+`, `Visitors only`) plus one per ministry. **Amended 2026-11-27** (cross-spec, adds no behaviour of its own): A-6 names the notifications lock — a write to an `active` event's audience is refused `409 event_locked` before this spec's rules are evaluated (`FR-39` of `member-registrations-event-notifications.md`). **Amended 2026-11-30** (clarifying, adds no behaviour): the event-form citation names `mockups/v2-events/10-event-create.html` instead of the retired `11-series-create.png`. **Amended 2026-12-25 (verified anonymous access, owner answers Q1–Q23 to `verified-anonymous-access-grill`)**: A-4 records the one-occurrence exception for a valid officer-issued occurrence access code entered in the anonymous USSD `Event access` flow, even when the occurrence's audience is restricted; the anonymous Activities list remains seeded `Everyone` only and member/A-4 direct-guardian visibility is unchanged. This verified-anonymous-access amendment was **approved by the owner on 2026-12-25** after §2 review ACCEPT (`ollama-cloud/mimo-v2.6-pro`) and diff-glance CONFIRMED; see `member-registrations-verified-anonymous-access.md`.
 
 **Author:** Solomon Owoo
 
@@ -8,7 +8,8 @@
 
 **Related:** `member-registrations-api.md`, `member-registrations-ui.md`,
 `member-registrations-events-offerings.md`, `member-registrations-session-offerings.md`,
-`member-registrations-ussd.md` (the member-facing list it governs).
+`member-registrations-ussd.md` (the member-facing list it governs),
+`member-registrations-verified-anonymous-access.md` (the Q10 exception).
 
 **Provenance.** Settled by the owner on 2026-11-22 in the event-as-parent grill round (recorded in
 `documents/rounds/event-parent.md`), including the Q5 amendment that introduced the three person
@@ -292,6 +293,19 @@ which orders the set and mirrors into the shim; it carries no meaning of its own
   derived an age-band event to general, and is not used for this.
 - A `Presbyters` audience is therefore hidden from non-presbyters by the ordinary rule; the
   `presbyter_only` special case is retired.
+- **Verified anonymous access exception (2026-12-25, owner Q10 option b).** The anonymous Activities
+  list and the ordinary anonymous occurrence detail remain seeded `Everyone`-only as above. Separately,
+  an anonymous USSD caller who enters a valid, live, officer-issued occurrence access code in the
+  `Event access` flow may read that one occurrence's context, its currently scheduled sub-activities
+  and its currently published, non-expired, non-withdrawn media items flagged
+  `allowVerifiedAnonymous`, even when the occurrence's audience set is not `Everyone` (for example a
+  ministry, `Presbyters`, age-band or custom audience). This is an authorization by the officer flag
+  plus the shared code, not a change to audience evaluation: it exposes no other occurrence, no event
+  list entry, no member-scoped route and no member PII. Ineligible occurrences — non-shared
+  (member-scoped) occurrences, `member_date` occurrences, cancelled occurrences and occurrences of
+  draft or archived events — stay excluded; audience-restricted occurrences are explicitly reachable
+  by the code (Q10). Member visibility and A-4 direct-guardian visibility are unchanged.
+  `member-registrations-verified-anonymous-access.md` owns the rules (Q7, Q10, Q14).
 - **Guardian.** An occurrence visible to a member under 18 at its date is also visible to that member's
   **direct guardian** (a `guardian` relationship edge), so a parent sees a child's youth event. A
   chained guardian (the member-record spec allows a chain of three) is out of scope this round; only the
@@ -504,6 +518,12 @@ member-facing surface is unchanged.
   audience is hidden from a non-presbyter, a guardian sees a minor's occurrence, and a hidden
   member-scoped route answers `404` rather than `403`. Headcount-only events keep visibility and report
   no roster.
+- **Verified anonymous access exception (2026-12-25).** Drive the anonymous USSD `Event access` flow
+  and assert the anonymous Activities list is still seeded `Everyone`-only; a valid occurrence access
+  code opens only the flagged occurrence's context, scheduled sub-activities and flagged live media
+  even for a restricted audience; ineligible occurrences (non-shared (member-scoped), `member_date`,
+  cancelled, draft/archived events) remain excluded; member and A-4 direct-guardian reads are
+  unchanged. The cases live in `member-registrations-verified-anonymous-access.md`.
 - **Member status and visitors.** The `tests/api/members-crud.test.ts` pattern for the create status,
   the `visitor` filter and the promotion (`409 not_a_visitor`, the status event row); a new
   `tests/api/visitors.test.ts` for registration: a matching gift is linked, the history follows the

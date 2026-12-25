@@ -13,7 +13,14 @@ reviewer seat and the owner's explicit re-approval; the reopened short-code amen
 2026-12-25 and awaits §2 review and explicit owner re-approval; the alphanumeric amendment
 (10-character Crockford base32 code / 50 bits, lowercase display, case-insensitive input with
 I/L→1/O→0 and hyphens ignored, owner answers Q1–Q10 to `occurrence-media-alphanumeric-code-grill`) is
-applied 2026-12-25 and awaits §2 review and explicit owner re-approval.
+applied 2026-12-25 and awaits §2 review and explicit owner re-approval. **Verified-anonymous-access
+amendment 2026-12-25** (owner answers Q1–Q23 to `verified-anonymous-access-grill`: Q1 sub-activities,
+Q4 six-digit code, Q6 agreed + future presentation canvas backlogged, all other yes): the anonymous
+main menu gains `5 Event access` before `6 Exit`, the host sub-flow `access.code` / `access.event` /
+`access.activities` / `access.media` is added with a small glossary, and the ordinary anonymous
+Activities path still has no Media action. This verified-anonymous-access amendment was **approved
+by the owner on 2026-12-25** after §2 review ACCEPT (`ollama-cloud/mimo-v2.6-pro`) and diff-glance
+CONFIRMED; the standalone rules live in `member-registrations-verified-anonymous-access.md`.
 Ticket 24 expands into
 24a-24d. Supersedes the narrow USSD bullets in `member-registrations-events-offerings.md` (FR-31,
 FR-41); the offering, contribution and pledge contracts there still govern the money paths.
@@ -178,8 +185,12 @@ code. No raw phone number is stored or logged.
   extra actions sit on that screen. On the Attendance status screen the extra actions are `1` a specific
   day, `2` period summary, `3` I was present (code) and, for presbyters, `4` clocking. There is one
   top-level entry per domain — no duplicate "my ..." item beside its action. The anonymous main menu is
-  Register, Offerings, Activities, Attendance, Exit; the member menu replaces Register with Welfare &
-  Services and gains **Notifications** immediately before My Profile. `My Profile` gains `1 Verify contact` for an identified member (an owned phone or WhatsApp)
+  Register, Offerings, Activities, Attendance, Event access, Exit (`1`–`6`; 2026-12-25
+  verified-anonymous-access amendment adds `5 Event access` before `6 Exit`); the member menu
+  replaces Register with Welfare & Services and gains **Notifications** immediately before My
+  Profile (no member Event access entry). The anonymous `Event access` flow (`access.code` →
+  `access.event` → `access.activities` / `access.media`) is a host sub-flow specified under
+  **Verified anonymous access** below and in `member-registrations-verified-anonymous-access.md`. `My Profile` gains `1 Verify contact` for an identified member (an owned phone or WhatsApp)
   with any owned contact unproven and no officer confirmation; the `verify.sent` notice renders the `status.verification_sent`
   copy ("A code was sent to <mask>. Open the link we sent."), parents to `profile` and accepts no
   six-digit code entry (only `9 Back`).
@@ -188,7 +199,8 @@ code. No raw phone number is stored or logged.
 - **Navigation keys.** `9` goes back one level (and exits at the main menu, `done: true`); `0` means
   **More** — the next page, or the next window where the screen offers one (Activities: this week) — and
   never elsewhere; `00` returns to the main menu from any prompt. The main menu renders a numbered Exit entry,
-  whose number follows its list (`5` anonymous, `6` member today and `7` once Notifications ships); `9` at main
+  whose number follows its list (`6` anonymous with the `5 Event access` entry; `7` on the member
+  menu's six domains before Exit, unchanged); `9` at main
   still exits as a silent fallback, and no `9` line is drawn.
 - The final commit is idempotent by session id: a repeated keypress or gateway retry returns the same
   confirmation code and never creates a second gift.
@@ -230,6 +242,7 @@ fits.
 | `menu.notifications`             | Notifications                                                | Notifications   |
 | `menu.profile`                   | My Profile                                                   | Profile         |
 | `menu.register`                  | Register                                                     | Register        |
+| `menu.event_access`              | Event access                                                 | Event access    |
 | `menu.exit`                      | Exit                                                         | Exit            |
 | `action.verify_contact`          | Verify contact                                               | Verify          |
 | `status.verification_sent`       | A code was sent to <mask>. Open the link we sent.            | Code sent       |
@@ -255,6 +268,7 @@ fits.
 | `prompt.expected_date`           | Expected date                                                | Due date        |
 | `prompt.phone`                   | Enter phone number                                           | Phone           |
 | `prompt.code`                    | Enter code                                                   | Code            |
+| `prompt.event_code`              | Enter event code                                             | Event code      |
 | `prompt.name`                    | Enter name                                                   | Name            |
 | `label.total`                    | Total                                                        | Total           |
 | `label.last_paid`                | Last paid                                                    | Last paid       |
@@ -275,6 +289,8 @@ fits.
 | `activities.media_pdf`           | PDF                                                          | PDF             |
 | `activities.media_link`          | Link                                                         | Link            |
 | `activities.media_link_sms`      | Link sent by SMS                                             | Link by SMS     |
+| `access.empty`                   | No media or activities                                       | No items        |
+| `access.link_fallback`           | Ask the office for the link                                  | Ask office      |
 | `attendance.day`                 | A specific day                                               | Day             |
 | `attendance.period`              | Period summary                                               | Period          |
 | `attendance.present`             | I was present                                                | Present         |
@@ -539,11 +555,49 @@ budget; the list pages with the adapter's `media` pageSize key (two items at 182
 120, `0 More` when more remain); `activities.media_link_sms` ("Link sent by SMS" / "Link by SMS") is the edge
 fallback where a URL genuinely cannot be shown; read-only, no authoring keys, `9 Back` to the detail.
 Visibility follows the member-scoped audience at the occurrence date and A-4 direct guardian for a
-minor; anonymous callers get no Media action. My Profile renders the
+minor; ordinary anonymous callers get no Media action (the separate `Event access` flow below is
+the only anonymous media/sub-activity read). My Profile renders the
 shared identity label, member number, up to three ministries, the
 attendance line and the shepherd. The anonymous Register entry prompts code, first name, last name and
-returns the request reference. Registration approval and code issuance are portal actions (24d), not
-USSD.
+returns the request reference. Registration approval and code issuance (attendance codes and the
+event access code) are portal actions (24d), not USSD.
+
+**Verified anonymous access (2026-12-25; owner Q1–Q23).** This host sub-flow is owned by
+`member-registrations-verified-anonymous-access.md`; the USSD-specific screens, keys and guard are
+recorded here. The anonymous main menu adds `5 Event access` (`menu.event_access`) before
+`6 Exit`; the member menu gains no entry. `Event access` opens `access.code` — or `access.event`
+directly when the current session's verified state still passes the live check — and is always
+shown with no global existence check. `access.code` renders `Event access` plus the prompt
+`Enter event code` (`prompt.event_code`), accepts a six-digit numeric code after trimming and
+ignoring ASCII whitespace/hyphens (other input is invalid), and returns generic
+`error.code_invalid` (`Invalid code`) for unknown/expired/voided/superseded/occurrence-ineligible
+codes or `error.too_many_tries`
+(`Too many attempts`) after five attempts per phone hash in 15 minutes; `9 Back` returns to the main
+menu and `00 Main` returns to main. A valid code stores the verified code/occurrence ids in the
+session context only (new call re-enters; no cookie or persistent grant), increments the code's
+aggregate redemption count/last-redeemed timestamp once per verification, and opens `access.event`.
+`access.event` is a read-only verified occurrence hub showing event, date/time and venue (venue
+dropped at Nalo 120) with fixed-key actions `1 Activities` (`menu.activities`, only when at least
+one scheduled sub-activity exists) and `2 Media` (`activities.media`, only when at least one allowed
+live media item exists), or `access.empty` (`No media or activities` / `No items`) when neither
+exists; `9 Back` returns to the anonymous main menu. `access.activities` lists the occurrence's
+currently scheduled (non-cancelled) sub-activities — name truncated to the 24-character event-name
+width, start time and optional end time in the event timezone — read-only, paged with the adapter's
+existing `media` pageSize key (two rows at 182, one at 120, `0 More`), `9 Back` to `access.event`.
+`access.media` mirrors `activities.media`: occurrence context then each allowed item's title, type
+(`activities.media_pdf`/`activities.media_link`) and shortened first-party link
+`<short-host>/<10-char Crockford base32>` without scheme; read-only, `media` pageSize (two at 182,
+one at 120, `0 More`), `9 Back` to `access.event`; a link that genuinely cannot fit shows the
+truthful `access.link_fallback` (`Ask the office for the link` / `Ask office`) and never
+`activities.media_link_sms` (no SMS is sent to anonymous callers). Every render re-runs the live
+code/occurrence/sub-activity/media/flag checks; if the code or occurrence becomes ineligible the
+verified context is cleared and `access.code` shows generic `error.code_invalid` without naming
+removed items, while removing one item/flag simply drops it from the list (`access.empty` if
+nothing remains). The four `access.*` states are a host sub-flow, not a new blockable member domain;
+no new `pageSize` key is added (the verified lists reuse `media`). Every screen must fit 182/120 in
+basic GSM 03.38 and pass the guard. The anonymous Activities list/detail still shows seeded
+`Everyone`-only occurrences with no Media action, sub-activity schedule or code entry; an identified
+member cannot reach `access.*`.
 
 ### Subscriptions and claims
 
@@ -698,9 +752,10 @@ provider C repeats is the adapter, the registry line and the wiring priced above
 - `maxMsgChars` — the provider's published per-message character cap, overridable in configuration.
   It is also the **budget** the machine renders that provider's screens to (see "Message limits and
   truncation").
-- `pageSize` — how many paged rows the channel renders, per list: `{ events, offerings, notifications, media }`
+- `pageSize` - how many paged rows the channel renders, per list: `{ events, offerings, notifications, media }`
   is `{ 3, 5, 3, 2 }` for the 182 reference and `{ 2, 3, 2, 1 }` for Nalo's 120. The machine renders
-  exactly the supplied size; it never inspects a message cap.
+  exactly the supplied size; it never inspects a message cap. The verified anonymous `access.activities`
+  and `access.media` lists reuse the existing `media` key (no new key).
 
 **The two adapters.** Two adapters ship: the **Nalo** adapter (below) and the existing **HMAC reference
 adapter** — the current `POST /ussd/session` entry, which authenticates with the HMAC-SHA-256 signature
@@ -947,6 +1002,14 @@ remains a review artifact.
 - **Prior art.** Route-level Supertest + PGlite tests like `tests/api/attendances`,
   `contributions` and `offerings`: one app instance, real migrations, real rows asserted by query.
   The USSD tests drive the menu as a sequence of input frames and assert the prompts.
+- **Verified anonymous access (2026-12-25).** Drive the anonymous `5 Event access` flow through
+  `POST /ussd/session` and assert the main-menu keys (`5 Event access`/`6 Exit`), code prompt and
+  normalisation, generic errors/attempt limit, session-only verified state and live loss, the
+  `access.event` hub, `access.activities` sub-activity list and `access.media` list at 182 and Nalo
+  120 (basic GSM 03.38, glossary completeness, `media` pageSize, `0 More`, truthful fallback never
+  `activities.media_link_sms`, no member/authoring keys), and that the ordinary anonymous Activities
+  path remains `Everyone`-only with no Media action. The standalone rules are in
+  `member-registrations-verified-anonymous-access.md`.
 - **Mocks are not tests.** The simulator in `mockups/` is a review artifact.
 
 ## Out of Scope
@@ -994,6 +1057,17 @@ remains a review artifact.
 
 ## Change log
 
+- 2026-12-25: **verified-anonymous-access amendment** (owner answers Q1–Q23 to
+  `verified-anonymous-access-grill`: Q1 sub-activities, Q4 six-digit code, Q6 agreed + future
+  presentation canvas backlogged, all other yes). The anonymous main menu gains `5 Event access`
+  before `6 Exit`; new host-sub-flow states `access.code` / `access.event` / `access.activities` /
+  `access.media` render a six-digit code prompt, verified occurrence hub, scheduled sub-activity
+  list and media list reusing the `media` pageSize key and `activities.media*` copy, with truthful
+  `access.link_fallback` (never `activities.media_link_sms` for anonymous callers) and honest
+  `access.empty`; glossary adds `menu.event_access`, `prompt.event_code`, `access.empty` and
+  `access.link_fallback`; the ordinary anonymous Activities path stays `Everyone`-only with no
+  Media action. Standalone rules are in `member-registrations-verified-anonymous-access.md`. Status:
+  approved 2026-12-25 after §2 ACCEPT and diff-glance CONFIRMED.
 - 2026-12-25: **non-attended occurrence-detail numbering and reminders placement reconciled** (Tier 2
   round-3 P1). Attended detail carries `1 Attendance summary`, `2 Give to an offering`, conditional
   `3 Media`, `9 Back` and no Reminders entry; non-attended detail keeps `2 Give to an offering`,

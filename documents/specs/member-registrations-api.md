@@ -20,6 +20,14 @@ downstream round. No migration or code lands in the spec round.
 
 ## Change log
 
+- 2026-12-25 (verified anonymous access; owner answers Q1–Q23 to
+  `verified-anonymous-access-grill`): adds the occurrence-media `allowVerifiedAnonymous` PATCH field
+  and response field, the occurrence access-code issue/list/void bearer routes and the stable
+  `code_not_active` (`409`) error; plaintext code shown once, hash only stored, `no-store` on
+  access-code reads and issue/void responses; `/m/{token}`, legacy `/m/<16-hex>` and short-host
+  routes/OpenAPI stay unchanged. This verified-anonymous-access amendment was **approved by the
+  owner on 2026-12-25** after §2 review ACCEPT (`ollama-cloud/mimo-v2.6-pro`) and diff-glance
+  CONFIRMED; see `member-registrations-verified-anonymous-access.md`.
 - 2026-12-19 (required create-member fields; owner, 2026-12-19, wire-contract hard gate approved by
   name for R3): `POST /v1/members` (`createMemberSchema`) requires `dob` (real calendar date, not in
   the future), `gender` (an explicit `male | female | other | undisclosed` choice; `undisclosed`
@@ -1956,6 +1964,25 @@ gains those routes:
 - The summary and the cross-event grid are computed live from the deliveries — no rollup table — and the
   grid's search is a server-side join over the event name and the member number.
 
+### Occurrence verified anonymous access (2026-12-25)
+
+The full rules are in `member-registrations-verified-anonymous-access.md` (owner answers Q1–Q23).
+The bearer routes extend the existing occurrence-media surface; every bearer write requires
+`X-Actor-Id` (no per-officer authorization), and the access-code reads/issue/void responses carry
+`Cache-Control: no-store`.
+
+| Method  | Path                                                                         | Result                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| ------- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PATCH` | `/v1/events/{eventId}/occurrences/{occurrenceId}/media/{mediaId}`            | Existing metadata edit gains optional `allowVerifiedAnonymous: boolean`; every response item gains `allowVerifiedAnonymous: boolean`. Withdrawn `409 media_withdrawn`; archived/cancelled `409 event_archived`/`409 occurrence_cancelled`; non-shared (member-scoped) or `member_date` occurrence `422 occurrence_not_eligible`; flag change audited.                                                                                                                                                                                                                                                                                                       |
+| `GET`   | `/v1/events/{eventId}/occurrences/{occurrenceId}/access-codes`               | List occurrence access codes newest first, `Cache-Control: no-store`: `{ items: AccessCode[] }` with `id`, `occurrenceId`, derived `status` (`active`/`expired`/`voided`), `issuedBy`, `issuedAt`, `expiresAt`, `voidedAt`, `voidedBy`, `voidReason`, `redemptionCount`, `lastRedeemedAt`; never the plaintext code or hash. Unknown/mismatched occurrence `404 not_found`; non-shared (member-scoped) or `member_date` occurrence `422 occurrence_not_eligible`; draft/active/archived/cancelled occurrences return their readable code history.                                                                                                           |
+| `POST`  | `/v1/events/{eventId}/occurrences/{occurrenceId}/access-codes`               | Issue one occurrence-scoped six-digit code; body `{ expiresAt?: ISO-8601 instant with offset }`; `201` `{ code: "NNNNNN", item: AccessCode }`, plaintext shown once and never stored/listed/logged; default expiry occurrence end in the event timezone, override ≤ occurrence end + 7 days, explicit future expiry required after occurrence end; atomically voids any active code with `void_reason='superseded'`; shared (not member-scoped) non-member-date non-cancelled occurrence of an active event only (`409 event_archived`/`409 occurrence_cancelled`/`409 event_not_active`/`422 occurrence_not_eligible`), bad expiry `422 validation_error`. |
+| `POST`  | `/v1/events/{eventId}/occurrences/{occurrenceId}/access-codes/{codeId}/void` | Void an active code; body `{ reason?: string (1–500 trimmed) }`; records `voidedAt`/`voidedBy`/`voidReason`, appends `code_voided`, returns `AccessCode`; allowed on archived/cancelled history as safe revocation; already voided or expired `409 code_not_active`; unknown/wrong-occurrence code `404 not_found`.                                                                                                                                                                                                                                                                                                                                         |
+
+The OpenAPI snapshot and descriptions are regenerated for these routes and the extended media item/
+patch schema. The public `/m/{token}`, legacy `/m/<16-hex>` and short-host capability routes,
+headers, statuses, limiter and OpenAPI contract are unchanged. No public HTTP read route is added
+for verified anonymous access in v1; redemption is the anonymous USSD session only.
+
 ### Errors
 
 RFC 9457 `application/problem+json` with a stable `code`: `validation_error`, `not_found`, `conflict`,
@@ -1966,7 +1993,9 @@ RFC 9457 `application/problem+json` with a stable `code`: `validation_error`, `n
 `idempotency_conflict`, `invalid_amount`, `invalid_expected_date`, `invalid_reminder_date`,
 `officer_required`, `pledge_already_terminal`, `payment_failed`, `contact_in_use` (`409`),
 `already_verified` (`409`), `ussd_disabled` (`503`), `code_invalid`, `code_expired`,
-`code_used`, `code_voided`, `code_wrong_session`, `too_many_tries`, `already_clocked`,
+`code_used`, `code_voided`, `code_wrong_session`, `too_many_tries`, `code_not_active` (`409`),
+`event_archived` (`409`), `occurrence_cancelled` (`409`), `occurrence_not_eligible` (`422`),
+`media_withdrawn` (`409`), `already_clocked`,
 `registration_not_pending`, `not_shepherd`, `not_presbyter`, `not_senior_presbyter`,
 `delegate_required`, `delegation_exists`, `not_eligible`, `subscription_not_active`,
 `period_already_paid`, `not_covered`, `claim_not_pending`, `card_in_use`, `cors_rejected`,
