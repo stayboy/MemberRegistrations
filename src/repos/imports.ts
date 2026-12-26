@@ -11,7 +11,7 @@ import { assertDate, normalizeContactValue, type ContactKind } from '../domain/c
 import { isSessionLive } from '../domain/capture.js';
 import { sessionIsClosed } from './captures.js';
 import { GENDERS, type Gender } from './members.js';
-import type { Db, DbClient } from '../db/sql.js';
+import type { Db, DbClient, ReadDb } from '../db/sql.js';
 
 export interface MemberImportRow {
   memberNo: string;
@@ -426,7 +426,10 @@ type ExistingMember = {
 };
 
 export class ImportRepository {
-  constructor(private readonly db: Db) {}
+  constructor(
+    private readonly db: Db,
+    private readonly readDb: ReadDb = db,
+  ) {}
 
   async importMembers(rows: MemberImportRow[], actor: string): Promise<ImportBatchDto> {
     assertRows(rows, 'rows');
@@ -662,7 +665,7 @@ export class ImportRepository {
   }
 
   async getBatch(id: string): Promise<ImportBatchDto> {
-    const [row] = await this.db.query<{
+    const [row] = await this.readDb.query<{
       id: string;
       kind: 'members' | 'attendance' | 'events';
       actor: string;
@@ -686,7 +689,7 @@ export class ImportRepository {
 
     let eventInstanceId: string | null = null;
     if (row.occurrence_id) {
-      const [occurrence] = await this.db.query<{ event_id: string }>(
+      const [occurrence] = await this.readDb.query<{ event_id: string }>(
         'select event_id from event_occurrences where id = $1',
         [row.occurrence_id],
       );

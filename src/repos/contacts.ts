@@ -1,5 +1,5 @@
 import type { ContactKind } from '../domain/contacts.js';
-import type { DbClient, Row } from '../db/sql.js';
+import type { ReadDb, Row } from '../db/sql.js';
 
 export interface ContactDto {
   id: string;
@@ -16,7 +16,7 @@ export interface ContactDto {
  * member record shows.
  */
 export async function loadContacts(
-  db: DbClient,
+  db: ReadDb,
   memberIds: string[],
 ): Promise<Map<string, ContactDto[]>> {
   if (memberIds.length === 0) return new Map();

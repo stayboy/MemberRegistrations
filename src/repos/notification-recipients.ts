@@ -1,4 +1,4 @@
-import type { DbClient, Row } from '../db/sql.js';
+import type { ReadDb, Row } from '../db/sql.js';
 import { audienceRegister, type RegisterMember } from './audience-members.js';
 import { audienceRules, eventAudiences } from './event-audiences.js';
 import { memberMatchesEventAudiences } from '../domain/event-audiences.js';
@@ -58,7 +58,7 @@ function toContact(row: ContactRow): ContactFact {
 
 /** The event's audience intersection at `at`, deduplicated (N-4, FR-6). */
 export async function recipientsAt(
-  db: DbClient,
+  db: ReadDb,
   eventId: string,
   at: string,
 ): Promise<RegisterMember[]> {
@@ -73,7 +73,7 @@ export async function recipientsAt(
   });
 }
 
-export async function eventPeriodId(db: DbClient, eventId: string): Promise<string | null> {
+export async function eventPeriodId(db: ReadDb, eventId: string): Promise<string | null> {
   const [row] = await db.query<{ period_id: string | null }>(
     'select period_id from events where id = $1',
     [eventId],
@@ -82,7 +82,7 @@ export async function eventPeriodId(db: DbClient, eventId: string): Promise<stri
 }
 
 async function contactsFor(
-  db: DbClient,
+  db: ReadDb,
   memberIds: readonly string[],
 ): Promise<Map<string, ContactFact[]>> {
   const result = new Map<string, ContactFact[]>(memberIds.map((id) => [id, []]));
@@ -110,7 +110,7 @@ interface GuardianEdge extends Row {
  * guardian's; the resolver picks own-first.
  */
 async function guardianGraph(
-  db: DbClient,
+  db: ReadDb,
   memberIds: readonly string[],
 ): Promise<{
   guardianOf: Map<string, string>;
@@ -157,7 +157,7 @@ export interface ResolvedRecipients {
  * first, then the guardian chain.
  */
 export async function resolveRecipients(
-  db: DbClient,
+  db: ReadDb,
   memberIds: readonly string[],
   now: Date,
 ): Promise<ResolvedRecipients> {
@@ -187,7 +187,7 @@ export async function resolveRecipients(
  * An expired or revoked row is invisible even between maintenance sweeps.
  */
 export async function preferenceStates(
-  db: DbClient,
+  db: ReadDb,
   memberIds: readonly string[],
   eventId: string,
   periodId: string | null,

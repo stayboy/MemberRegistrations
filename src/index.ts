@@ -1,12 +1,15 @@
+import pino from 'pino';
 import { loadEnv } from './config/env.js';
 import { createMailer } from './authn/mailer.js';
 import { createSenders } from './messaging/senders.js';
 import { createApp } from './create-app.js';
 import { migrate } from './db/migrate.js';
 import { createPgDb } from './db/pg.js';
+import { openReadDb } from './db/read.js';
 import type { Db } from './db/sql.js';
 
 const env = loadEnv();
+const logger = pino({ level: env.LOG_LEVEL });
 
 let db: Db;
 if (env.DATABASE_URL) {
@@ -19,8 +22,15 @@ if (env.DATABASE_URL) {
   await migrate(db);
 }
 
+// Optional read replica: unset aliases the write handle and creates no pool;
+// set builds a separate bounded pool with write fallback.
+const read = openReadDb({ writeDb: db, readUrl: env.DATABASE_READ_URL, logger });
+logger.info({ readMode: read.mode }, `database read mode: ${read.mode}`);
+
 const app = createApp({
   db,
+  readDb: read.readDb,
+  logger,
   bearerToken: env.API_BEARER_TOKEN,
   logLevel: env.LOG_LEVEL,
   mailer: createMailer(env),

@@ -1,4 +1,4 @@
-import type { Db, Row } from '../db/sql.js';
+import type { Db, ReadDb, Row } from '../db/sql.js';
 import {
   ConflictError,
   DelegateRequiredError,
@@ -53,7 +53,10 @@ function displayName(row: MemberRef): string {
 export class ClockingRepository {
   private readonly events: EventRepository;
 
-  constructor(private readonly db: Db) {
+  constructor(
+    private readonly db: Db,
+    private readonly readDb: ReadDb = db,
+  ) {
     this.events = new EventRepository(db);
   }
 
@@ -125,7 +128,7 @@ export class ClockingRepository {
     sessionDate: string,
   ): Promise<{ items: DelegationItem[] }> {
     await this.requireSession(eventId, sessionDate);
-    const rows = await this.db.query<{
+    const rows = await this.readDb.query<{
       id: string;
       from_member_no: string;
       from_first: string | null;

@@ -1,4 +1,4 @@
-import type { Db, DbClient, Row } from '../db/sql.js';
+import type { Db, DbClient, ReadDb, Row } from '../db/sql.js';
 import { renderAudienceSummary } from '../domain/audiences.js';
 import { evaluateAudience } from '../domain/audience-evaluator.js';
 import { audienceMembers } from './audience-members.js';
@@ -72,7 +72,10 @@ async function assertMinistryCodes(db: DbClient, rule: AudienceRule): Promise<vo
 
 /** Reference-data reads and the custom-audience writes (A-6); system rows are read-only. */
 export class AudienceRepository {
-  constructor(private readonly db: Db) {}
+  constructor(
+    private readonly db: Db,
+    private readonly readDb: ReadDb = db,
+  ) {}
 
   /**
    * Reference data, ordered by name. `countAt` evaluates each audience's own
@@ -81,7 +84,7 @@ export class AudienceRepository {
    * on its own and do not sum to an event's roster, which is the intersection.
    */
   async list(includeArchived = false, countAt?: string): Promise<Audience[]> {
-    const rows = await this.db.query<AudienceRow>(
+    const rows = await this.readDb.query<AudienceRow>(
       `select ${COLUMNS}
          from audiences
         where ($1::boolean or active)
@@ -91,7 +94,7 @@ export class AudienceRepository {
     const items = rows.map(toAudience);
     if (!countAt) return items;
 
-    const register = await audienceMembers(this.db, countAt);
+    const register = await audienceMembers(this.readDb, countAt);
     return items.map((item) => ({
       ...item,
       memberCount: evaluateAudience(item.rule, register, countAt),
@@ -99,10 +102,13 @@ export class AudienceRepository {
   }
 
   async get(id: string): Promise<Audience | null> {
-    const [row] = await this.db.query<AudienceRow>(
-      `select ${COLUMNS} from audiences where id = $1`,
-      [id],
-    );
+    return this.getOn(this.readDb, id);
+  }
+
+  private async getOn(db: ReadDb, id: string): Promise<Audience | null> {
+    const [row] = await db.query<AudienceRow>(`select ${COLUMNS} from audiences where id = $1`, [
+      id,
+    ]);
     return row ? toAudience(row) : null;
   }
 
@@ -141,7 +147,7 @@ export class AudienceRepository {
    * delete.
    */
   async update(id: string, input: UpdateAudienceInput, actor: string): Promise<Audience> {
-    const current = await this.get(id);
+    const current = await this.getOn(this.db, id);
     if (!current) throw new NotFoundError(`Audience ${id} was not found`);
     if (current.system) {
       throw new ConflictError('A system audience is read-only', 'audience_system');

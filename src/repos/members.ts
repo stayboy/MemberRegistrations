@@ -35,7 +35,7 @@ import type { AudienceRule } from '../schemas/audiences.js';
 import { audienceMember } from './audience-members.js';
 import { audienceRules, eventAudiencesFor } from './event-audiences.js';
 import { sessionIsClosed } from './captures.js';
-import type { Db, DbClient, OrmClient, Row } from '../db/sql.js';
+import type { Db, DbClient, OrmClient, ReadDb, Row } from '../db/sql.js';
 import {
   memberContactLinks,
   memberContacts,
@@ -616,6 +616,7 @@ export class MemberRepository {
      * verification dialog and the USSD message mask it (MR-24, MR-34).
      */
     private readonly countryCode: string,
+    private readonly readDb: ReadDb = db,
   ) {}
 
   async list(query: ListQuery): Promise<{ items: MemberSummary[]; nextCursor?: string }> {
@@ -779,7 +780,7 @@ export class MemberRepository {
     await this.requireRow(memberNo);
     const today = todayIn('UTC');
 
-    const [row] = await this.db.query<{
+    const [row] = await this.readDb.query<{
       week_from: unknown;
       quarter_from: unknown;
       year_from: unknown;
@@ -911,7 +912,7 @@ export class MemberRepository {
     const toDate = assertDate(to, 'to');
     if (fromDate > toDate) throw new ValidationError('from must not be after to');
 
-    const sessions = await this.scopedSessions(row.id, fromDate, toDate, null);
+    const sessions = await this.scopedSessions(this.readDb, row.id, fromDate, toDate, null);
     const attended = sessions
       .filter((session) => session.attended)
       .sort(
@@ -941,8 +942,10 @@ export class MemberRepository {
   async profile(memberNo: string): Promise<MemberProfile> {
     const row = await this.requireRow(memberNo);
 
-    const ministries = (await this.ministriesFor(row.id)).slice(0, 3).map((item) => item.name);
-    const sessions = await this.scopedSessions(row.id, null, null, 5);
+    const ministries = (await this.ministriesFor(row.id, this.readDb))
+      .slice(0, 3)
+      .map((item) => item.name);
+    const sessions = await this.scopedSessions(this.readDb, row.id, null, null, 5);
     const attended = sessions.filter((session) => session.attended);
     const lastAttendedOn = attended.length
       ? attended
@@ -957,7 +960,7 @@ export class MemberRepository {
           ? 'regular'
           : 'non_regular';
 
-    const [shepherd] = await this.db.query<{
+    const [shepherd] = await this.readDb.query<{
       member_no: string;
       first_name: string | null;
       last_name: string | null;
@@ -1014,6 +1017,7 @@ export class MemberRepository {
    * sessions are found.
    */
   private async scopedSessions(
+    db: ReadDb,
     memberId: string,
     from: string | null,
     to: string | null,
@@ -1052,7 +1056,7 @@ export class MemberRepository {
     let offset = 0;
 
     for (;;) {
-      const rows = await this.db.query<ScopedSessionRow>(sql, [
+      const rows = await db.query<ScopedSessionRow>(sql, [
         memberId,
         from,
         to,
@@ -1062,14 +1066,14 @@ export class MemberRepository {
       if (rows.length === 0) return scoped;
 
       if (!register) {
-        register = await audienceMember(this.db, memberId, isoDate(rows[0]!.session_date)!);
+        register = await audienceMember(db, memberId, isoDate(rows[0]!.session_date)!);
         if (!register) return [];
       }
       const member = register;
       const rulesByEvent = new Map(
         [
           ...(await eventAudiencesFor(
-            this.db,
+            db,
             rows.map((row) => row.event_id),
           )),
         ].map(([eventId, audiences]) => [eventId, audienceRules(audiences)] as const),
@@ -1915,10 +1919,10 @@ export class MemberRepository {
     const excluded = new Set<string>();
     if (subject) {
       excluded.add(subject.id);
-      for (const id of await this.descendantIds(this.db, subject.id)) excluded.add(id);
+      for (const id of await this.descendantIds(this.readDb, subject.id)) excluded.add(id);
     }
 
-    const rows = await this.db.query<GuardianMemberRow>(
+    const rows = await this.readDb.query<GuardianMemberRow>(
       `select id, member_no, first_name, last_name, other_names, dob
          from members
         where archived_at is null and purged_at is null and dob is not null
@@ -1931,7 +1935,7 @@ export class MemberRepository {
       const age = ageInYears(isoDate(row.dob));
       if (age === null || age < 18) continue;
 
-      const chain = await this.resolveChain(this.db, row.id, GUARDIAN_CHAIN_LIMIT - 1);
+      const chain = await this.resolveChain(this.readDb, row.id, GUARDIAN_CHAIN_LIMIT - 1);
       if (!chain.reachable) continue;
 
       candidates.push({
@@ -1948,7 +1952,7 @@ export class MemberRepository {
 
   /** The member's own contacts in resolution order: WhatsApp, email, then phone. */
   private async primaryOwnContact(
-    client: DbClient,
+    client: ReadDb,
     memberId: string,
   ): Promise<{ kind: ContactKind; value: string } | null> {
     const [row] = await client.query<{ kind: ContactKind; value: string }>(
@@ -1966,7 +1970,7 @@ export class MemberRepository {
    * A member's first guardian by creation order. The row's `member_id` is the
    * dependent and `related_member_id` the guardian, whoever opened the link.
    */
-  private async guardianRow(client: DbClient, memberId: string): Promise<GuardianMemberRow | null> {
+  private async guardianRow(client: ReadDb, memberId: string): Promise<GuardianMemberRow | null> {
     const [row] = await client.query<GuardianMemberRow>(
       `select g.id, g.member_no, g.first_name, g.last_name, g.other_names, g.dob
          from member_relationships r
@@ -1980,7 +1984,7 @@ export class MemberRepository {
   }
 
   /** Every member whose guardian chain runs through this one, transitively. */
-  private async descendantIds(client: DbClient, ancestorId: string): Promise<string[]> {
+  private async descendantIds(client: ReadDb, ancestorId: string): Promise<string[]> {
     const rows = await client.query<{ id: string }>(
       `with recursive descendants as (
          select r.member_id as id
@@ -2005,7 +2009,7 @@ export class MemberRepository {
    * candidate passes one fewer than the member's total allowance.
    */
   private async resolveChain(
-    client: DbClient,
+    client: ReadDb,
     startId: string,
     limit: number,
   ): Promise<GuardianChain> {
@@ -2145,7 +2149,7 @@ export class MemberRepository {
 
   async getAttendance(memberNo: string): Promise<AttendanceSeriesDto[]> {
     const row = await this.requireRow(memberNo);
-    return this.attendanceFor(row);
+    return this.attendanceFor(row, this.readDb);
   }
 
   async recordAttendance(
@@ -2651,12 +2655,15 @@ export class MemberRepository {
     return loadContacts(this.db, memberIds);
   }
 
-  private async ministriesFor(memberId: string): Promise<MinistryDto[]> {
-    return (await this.ministriesForMany([memberId])).get(memberId) ?? [];
+  private async ministriesFor(memberId: string, db: ReadDb = this.db): Promise<MinistryDto[]> {
+    return (await this.ministriesForMany([memberId], db)).get(memberId) ?? [];
   }
 
-  private async ministriesForMany(memberIds: string[]): Promise<Map<string, MinistryDto[]>> {
-    const rows = await this.db.query<{
+  private async ministriesForMany(
+    memberIds: string[],
+    db: ReadDb = this.db,
+  ): Promise<Map<string, MinistryDto[]>> {
+    const rows = await db.query<{
       member_id: string;
       code: string;
       name: string;
@@ -2727,9 +2734,12 @@ export class MemberRepository {
     }));
   }
 
-  private async attendanceFor(row: MemberRow): Promise<AttendanceSeriesDto[]> {
+  private async attendanceFor(
+    row: MemberRow,
+    db: ReadDb = this.db,
+  ): Promise<AttendanceSeriesDto[]> {
     const joinedOn = isoDate(row.joined_on) ?? isoDate(row.created_at)!;
-    const series = await this.db.query<{
+    const series = await db.query<{
       id: string;
       name: string;
       timezone: string;
@@ -2760,14 +2770,14 @@ export class MemberRepository {
     );
 
     const audiencesByEvent = await eventAudiencesFor(
-      this.db,
+      db,
       series.map((item) => item.id),
     );
 
     // The label a projected ministry code renders as, read once for the page.
     const ministryNames = new Map<string, string>();
     if (series.length > 0) {
-      const ministries = await this.db.query<{ code: string; name: string }>(
+      const ministries = await db.query<{ code: string; name: string }>(
         'select code, name from ministries',
       );
       for (const ministry of ministries) {
@@ -2775,7 +2785,7 @@ export class MemberRepository {
       }
     }
 
-    const attended = await this.db.query<{
+    const attended = await db.query<{
       id: string;
       series_id: string | null;
       event_id: string;
@@ -2822,7 +2832,7 @@ export class MemberRepository {
     // per occurrence, but the member is the same throughout).
     const windows: SeriesAttendanceWindow[] = [];
     for (const item of series) {
-      const calendar = await loadCalendar(this.db, item.id);
+      const calendar = await loadCalendar(db, item.id);
       const start = seriesStart(calendar.schedules);
       if (!start) continue;
 
@@ -2849,7 +2859,7 @@ export class MemberRepository {
     const register =
       windows.length > 0
         ? await audienceMember(
-            this.db,
+            db,
             row.id,
             windows.reduce(
               (latest, window) => (window.windowEnd > latest ? window.windowEnd : latest),
@@ -2863,7 +2873,7 @@ export class MemberRepository {
       if (!register) break;
 
       const occurrences = await resolveSeriesOccurrences(
-        this.db,
+        db,
         window.id,
         window.windowStart,
         window.windowEnd,
@@ -2905,7 +2915,7 @@ export class MemberRepository {
     // vanish from the detail and the list. One row per event instance, its
     // entries grouped under that `eventId`, is the same shape a series row has
     // with the series half null.
-    const standalone = await this.db.query<{
+    const standalone = await db.query<{
       event_id: string;
       event_name: string;
       timezone: string;
@@ -2930,7 +2940,7 @@ export class MemberRepository {
     const standaloneSessions =
       standalone.length === 0
         ? []
-        : await this.db.query<{ event_id: string; session_date: string | Date }>(
+        : await db.query<{ event_id: string; session_date: string | Date }>(
             `select o.event_id, o.date as session_date
                from event_occurrences o
               where o.event_id = any($1::uuid[])

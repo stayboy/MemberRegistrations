@@ -4,7 +4,7 @@ import { memberMatchesEventAudiences } from '../domain/event-audiences.js';
 import { shiftDate, todayIn, validateRrule } from '../domain/series.js';
 import type { SeriesSummary } from '../schemas/reference.js';
 import type { NotificationOpenedPlan } from '../schemas/notifications.js';
-import type { Db, DbClient, Row } from '../db/sql.js';
+import type { Db, DbClient, ReadDb, Row } from '../db/sql.js';
 import { sqlState } from '../errors/sqlstate.js';
 import {
   cancelPendingMemberEventRemindersForEvent,
@@ -284,7 +284,7 @@ select coalesce((
  * has no recurrence, so its next occurrence is read from its own rows.
  */
 export async function parentWindowSummary(
-  db: Db,
+  db: ReadDb,
   event: { id: string; timezone: string },
   from: string,
   to: string,
@@ -385,10 +385,11 @@ export class SeriesRepository {
     private readonly db: Db,
     /** The publish opening's seam (FR-98); the series unarchive path takes it too. */
     private readonly plans?: PlanOpener,
+    private readonly readDb: ReadDb = db,
   ) {}
 
   async list(includeArchived = false): Promise<SeriesDto[]> {
-    const rows = await this.db.query<{ id: string }>(
+    const rows = await this.readDb.query<{ id: string }>(
       `select e.id
          from events e
         where exists (
@@ -400,18 +401,22 @@ export class SeriesRepository {
     );
     const result: SeriesDto[] = [];
     for (const row of rows) {
-      const series = await this.load(row.id);
+      const series = await this.loadOn(this.readDb, row.id);
       if (series) result.push(series);
     }
     return result;
   }
 
   async get(id: string): Promise<SeriesDto | null> {
-    return this.load(id);
+    return this.loadOn(this.readDb, id);
   }
 
   async require(id: string): Promise<SeriesDto> {
-    const series = await this.load(id);
+    return this.requireOn(this.readDb, id);
+  }
+
+  private async requireOn(db: ReadDb, id: string): Promise<SeriesDto> {
+    const series = await this.loadOn(db, id);
     if (!series) throw new NotFoundError(`Series ${id} was not found`);
     return series;
   }
@@ -482,7 +487,7 @@ export class SeriesRepository {
         return event!.id;
       });
 
-      return (await this.load(id))!;
+      return (await this.loadOn(this.db, id))!;
     } catch (error) {
       if (sqlState(error) === '23505') {
         throw new ConflictError('A series with this name already exists for that audience');
@@ -492,7 +497,7 @@ export class SeriesRepository {
   }
 
   async update(id: string, input: UpdateSeriesInput, actor: string): Promise<SeriesWriteResult> {
-    const current = await this.require(id);
+    const current = await this.requireOn(this.db, id);
     const sets: string[] = [];
     const params: unknown[] = [id];
     let changed = false;
@@ -601,7 +606,7 @@ export class SeriesRepository {
       throw error;
     }
 
-    return { ...(await this.require(id)), openedPlan };
+    return { ...(await this.requireOn(this.db, id)), openedPlan };
   }
 
   async addSchedule(
@@ -609,7 +614,7 @@ export class SeriesRepository {
     input: { effectiveFrom: string; rrule: string; endsOn?: string | null },
     actor: string,
   ): Promise<SeriesDto> {
-    await this.require(id);
+    await this.requireOn(this.db, id);
     const effectiveFrom = assertDate(input.effectiveFrom, 'effectiveFrom');
     const endsOn = input.endsOn ? assertDate(input.endsOn, 'endsOn') : null;
     if (endsOn && endsOn < effectiveFrom) {
@@ -631,7 +636,7 @@ export class SeriesRepository {
       throw error;
     }
 
-    return this.require(id);
+    return this.requireOn(this.db, id);
   }
 
   async setException(
@@ -639,7 +644,7 @@ export class SeriesRepository {
     input: { date: string; kind: 'cancelled' | 'extra'; note?: string | null },
     actor: string,
   ): Promise<SeriesDto> {
-    await this.require(id);
+    await this.requireOn(this.db, id);
     const note = input.note?.trim() || null;
     if (input.kind === 'cancelled' && note === null) {
       throw new ValidationError('A cancelled exception needs a reason', 'reason_required');
@@ -650,7 +655,7 @@ export class SeriesRepository {
        values ($1,$2,$3,$4,$5)`,
       [id, date, input.kind, note, actor],
     );
-    return this.require(id);
+    return this.requireOn(this.db, id);
   }
 
   async removeException(id: string, date: string): Promise<void> {
@@ -664,8 +669,8 @@ export class SeriesRepository {
   }
 
   async occurrences(id: string, from: string, to: string): Promise<string[]> {
-    await this.require(id);
-    return resolveSeriesOccurrences(this.db, id, from, to);
+    await this.requireOn(this.readDb, id);
+    return resolveSeriesOccurrences(this.readDb, id, from, to);
   }
 
   /**
@@ -674,12 +679,12 @@ export class SeriesRepository {
    * timezone; the next occurrence looks forward 90 days from today.
    */
   async summary(id: string, from: string, to: string): Promise<SeriesSummary> {
-    const series = await this.require(id);
-    return parentWindowSummary(this.db, { id, timezone: series.timezone }, from, to);
+    const series = await this.requireOn(this.readDb, id);
+    return parentWindowSummary(this.readDb, { id, timezone: series.timezone }, from, to);
   }
 
-  private async load(id: string): Promise<SeriesDto | null> {
-    const [row] = await this.db.query<{
+  private async loadOn(db: ReadDb, id: string): Promise<SeriesDto | null> {
+    const [row] = await db.query<{
       id: string;
       name: string;
       presbyter_only: boolean;
@@ -705,7 +710,7 @@ export class SeriesRepository {
     );
     if (!row) return null;
 
-    const schedules = await this.db.query<{
+    const schedules = await db.query<{
       effective_from: string;
       rrule: string;
       ends_on: string | null;
@@ -716,7 +721,7 @@ export class SeriesRepository {
         order by effective_from`,
       [id],
     );
-    const exceptions = await this.db.query<{
+    const exceptions = await db.query<{
       date: string;
       kind: 'cancelled' | 'extra';
       note: string | null;

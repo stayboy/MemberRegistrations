@@ -1,4 +1,4 @@
-import type { Db, Row } from '../db/sql.js';
+import type { Db, ReadDb, Row } from '../db/sql.js';
 import { ageInYears } from '../domain/age.js';
 import { todayIn } from '../domain/series.js';
 import {
@@ -145,10 +145,13 @@ export function isEligible(
 }
 
 export class SubscriptionProductRepository {
-  constructor(private readonly db: Db) {}
+  constructor(
+    private readonly db: Db,
+    private readonly readDb: ReadDb = db,
+  ) {}
 
   async list(options: { includeInactive?: boolean } = {}): Promise<SubscriptionProductDto[]> {
-    const rows = await this.db.query<ProductRow>(
+    const rows = await this.readDb.query<ProductRow>(
       `select * from subscription_products
         ${options.includeInactive ? '' : 'where active'}
         order by lower(code)`,
@@ -158,7 +161,7 @@ export class SubscriptionProductRepository {
 
   /** Case-insensitive; returns null rather than throwing. */
   async get(code: string): Promise<SubscriptionProductDto | null> {
-    const [row] = await this.db.query<ProductRow>(
+    const [row] = await this.readDb.query<ProductRow>(
       'select * from subscription_products where lower(code) = lower($1)',
       [code.trim()],
     );

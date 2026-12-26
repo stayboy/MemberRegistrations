@@ -3,7 +3,7 @@ import {
   type ScheduleVersion,
   type SeriesException,
 } from '../domain/series.js';
-import type { DbClient, Row } from '../db/sql.js';
+import type { ReadDb, Row } from '../db/sql.js';
 
 export interface SeriesCalendar {
   schedules: ScheduleVersion[];
@@ -16,7 +16,7 @@ function isoDate(value: unknown): string {
   return String(value);
 }
 
-export async function loadCalendar(db: DbClient, seriesId: string): Promise<SeriesCalendar> {
+export async function loadCalendar(db: ReadDb, seriesId: string): Promise<SeriesCalendar> {
   const schedules = await db.query<{
     effective_from: string;
     rrule: string;
@@ -66,7 +66,7 @@ export function resolveCalendarOccurrences(
 }
 
 export async function resolveSeriesOccurrences(
-  db: DbClient,
+  db: ReadDb,
   seriesId: string,
   from: string,
   to: string,
@@ -77,7 +77,7 @@ export async function resolveSeriesOccurrences(
 
 /** True when the series actually met on that date. */
 export async function isHeldOccurrence(
-  db: DbClient,
+  db: ReadDb,
   seriesId: string,
   date: string,
 ): Promise<boolean> {

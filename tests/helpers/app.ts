@@ -10,7 +10,7 @@ import type { PaymentGateway } from '../../src/payments/gateway.js';
 import type { FlierStore } from '../../src/storage/flier-store.js';
 import { migrate } from '../../src/db/migrate.js';
 import { createPgliteDb } from '../../src/db/pglite.js';
-import type { Db } from '../../src/db/sql.js';
+import type { Db, ReadDb } from '../../src/db/sql.js';
 import type { Queue } from '../../src/queue/port.js';
 
 // The config schema has no in-code default (N-8): a suite that boots the app
@@ -57,6 +57,11 @@ export interface TestAppOptions {
   notificationQueue?: Queue;
   /** The deployed cadence; tests default to continuous. */
   notificationTriggerMinutes?: number;
+  /**
+   * Read-handle seam for ReadDb routing tests; the factory receives the app's
+   * PGlite write handle so a spy can delegate to it. Unset aliases `db`.
+   */
+  readDb?: (db: Db) => ReadDb;
 }
 
 /** A message one of the capturing senders received; the code is in `body`. */
@@ -109,9 +114,10 @@ export function capturingSenders(): CapturingSenders {
 export async function createTestApp(options: TestAppOptions = {}): Promise<TestApp> {
   const db = await createPgliteDb();
   await migrate(db);
-  const { ussd, paymentsEnabled, senders, verification, ...rest } = options;
+  const { ussd, paymentsEnabled, senders, verification, readDb, ...rest } = options;
   const app = createApp({
     db,
+    ...(readDb ? { readDb: readDb(db) } : {}),
     bearerToken: TOKEN,
     logger: options.logger ?? pino({ level: 'silent' }),
     mailer: options.mailer ?? new NullMailer(),
