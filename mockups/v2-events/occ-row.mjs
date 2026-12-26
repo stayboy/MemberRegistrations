@@ -91,8 +91,10 @@ export const dateCell = (date, href, className = 'occ-date') =>
 /**
  * The trailing cell. `items` is one row's menu: `{ label, disabled? }` entries, and `null` for the
  * separator that opens the destructive group. An empty list draws nothing, never an empty kebab.
+ * `label` names the row in "More actions for …" - the occurrence date by default, a media title on
+ * the Media tab.
  */
-export const menuCell = ({ date, items, open = false, up = false }) => {
+export const menuCell = ({ date, label = date, items, open = false, up = false }) => {
   if (items.length === 0) return '';
   const body = items
     .map((item) =>
@@ -102,8 +104,8 @@ export const menuCell = ({ date, items, open = false, up = false }) => {
     )
     .join('\n              ');
   return `<div class="occ-actions">
-                <button class="occ-kebab" aria-haspopup="menu" aria-expanded="${open}" aria-label="More actions for ${date}">${kebabGlyph}</button>
-                <div class="occ-menu${up ? ' up' : ''}" role="menu" aria-label="More actions for ${date}"${open ? '' : ' hidden'}>
+                <button class="occ-kebab" aria-haspopup="menu" aria-expanded="${open}" aria-label="More actions for ${label}">${kebabGlyph}</button>
+                <div class="occ-menu${up ? ' up' : ''}" role="menu" aria-label="More actions for ${label}"${open ? '' : ' hidden'}>
               ${body}
                 </div>
               </div>`;

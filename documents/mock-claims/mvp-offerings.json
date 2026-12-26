@@ -18,56 +18,62 @@
     "offertory": {
       "mock": {
         "path": "mockups/mvp-offerings/02-offerings-count-offertory.png",
-        "sha256": "5f68f46e40bd31521442853a4b0cbb63576e00567b7f59d7889e40d268bd1e65",
+        "sha256": "98728431cf04bafee143ff6b39f83fdb29f1ffbb52ca4221ee88616083f5463e",
         "source": "mockups/mvp-offerings/02-offerings-count.html"
       },
       "baseline": null,
-      "coverage": "reference"
+      "coverage": "reference",
+      "note": "re-cut 2026-12-25: one sidebar label only - the USSD block's domain item reads `Events` instead of `Activities`; no offerings content changed. Reference only."
     },
     "pledge": {
       "mock": {
         "path": "mockups/mvp-offerings/02-offerings-count-pledge.png",
-        "sha256": "83790e8f81d0f937fab23885c3f34b0d9100d26c3b23babcb9f093deec073d7b",
+        "sha256": "27445f55a3e33de73d766c27c5663273a2f8cd6654fc588b60f8be5b075bcf3e",
         "source": "mockups/mvp-offerings/02-offerings-count.html"
       },
       "baseline": null,
-      "coverage": "reference"
+      "coverage": "reference",
+      "note": "re-cut 2026-12-25: one sidebar label only - the USSD block's domain item reads `Events` instead of `Activities`; no offerings content changed. Reference only."
     },
     "pledge-no-shepherd": {
       "mock": {
         "path": "mockups/mvp-offerings/02-offerings-count-pledge-no-shepherd.png",
-        "sha256": "bbd3a1b1e634abe06d4cb0c1f34786b54b412bb621e6adbd3af20f0024a0b8ce",
+        "sha256": "5a6a8fadf1f2db1d3c20910ef81f7507424bb3e6b605e6c32189b40080b23459",
         "source": "mockups/mvp-offerings/02-offerings-count.html"
       },
       "baseline": null,
-      "coverage": "reference"
+      "coverage": "reference",
+      "note": "re-cut 2026-12-25: one sidebar label only - the USSD block's domain item reads `Events` instead of `Activities`; no offerings content changed. Reference only."
     },
     "pledge-shepherd-loading": {
       "mock": {
         "path": "mockups/mvp-offerings/02-offerings-count-pledge-shepherd-loading.png",
-        "sha256": "62f85e31991bf3b314295c7e1d3ca22fa1ecc16da6125e1b145a121c3840fb4b",
+        "sha256": "2b5f774cc167c1562d5cddd097271ee3da3512df439969b4d336dd11e2f8eef7",
         "source": "mockups/mvp-offerings/02-offerings-count.html"
       },
       "baseline": null,
-      "coverage": "reference"
+      "coverage": "reference",
+      "note": "re-cut 2026-12-25: one sidebar label only - the USSD block's domain item reads `Events` instead of `Activities`; no offerings content changed. Reference only."
     },
     "pledge-shepherd-error": {
       "mock": {
         "path": "mockups/mvp-offerings/02-offerings-count-pledge-shepherd-error.png",
-        "sha256": "98f9d1bcd6887c26d7cb0a3c8d90c3cb3aedbae2a8d584add041e71640c3f51c",
+        "sha256": "f44d5940fb69a5eee55130c80a344a5f345db2bdd2598591a44deb39b022e9c5",
         "source": "mockups/mvp-offerings/02-offerings-count.html"
       },
       "baseline": null,
-      "coverage": "reference"
+      "coverage": "reference",
+      "note": "re-cut 2026-12-25: one sidebar label only - the USSD block's domain item reads `Events` instead of `Activities`; no offerings content changed. Reference only."
     },
     "pledge-officer-reason": {
       "mock": {
         "path": "mockups/mvp-offerings/02-offerings-count-pledge-officer-reason.png",
-        "sha256": "8f16b71bb97a90eb4c9b6c12aaae0ac0dd94ae3a71ef1ed59c3c0c4374ea6164",
+        "sha256": "774bb51f90e50934a8a977a2177a358259576ea7949bc961fd913b593920081b",
         "source": "mockups/mvp-offerings/02-offerings-count.html"
       },
       "baseline": null,
-      "coverage": "reference"
+      "coverage": "reference",
+      "note": "re-cut 2026-12-25: one sidebar label only - the USSD block's domain item reads `Events` instead of `Activities`; no offerings content changed. Reference only."
     },
     "page-actions": {
       "mock": {
@@ -265,5 +271,5 @@
       }
     }
   ],
-  "note": "The /ussd/offerings count entry is signed by documents/mock-claims/offering-grid.json (the single-pass grid, merged #93). These reference states draw the pre-grid page behind the same dialogs; their hashes follow the 2026-11-14 shell sweep."
+  "note": "The /ussd/offerings count entry is signed by documents/mock-claims/offering-grid.json (the single-pass grid, merged #93). These reference states draw the pre-grid page behind the same dialogs; their hashes follow the 2026-12-25 shell sweep for the sidebar Events label."
 }

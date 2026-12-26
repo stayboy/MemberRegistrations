@@ -95,7 +95,7 @@
           <button data-scenario="give-split">Split gift</button>
           <button data-scenario="give-one">Single gift</button>
           <button data-scenario="pledge">Pledge</button>
-          <button data-scenario="activities">Activities</button>
+          <button data-scenario="activities">Events</button>
           <button data-scenario="redeem">Redeem pledge</button>
           <button data-scenario="attendance">Attendance check</button>
           <button data-scenario="punch">One-time code</button>
@@ -162,6 +162,21 @@
         { title: 'Watch the service live', kind: 'link', short: 'bit.ly/4b7d2e9a0c' }
       ];
       const MEDIA_KIND = { pdf: 'PDF', link: 'Link' };
+
+      // Verified anonymous access (`access.*`, spec 2026-12-25): the occurrence one event access
+      // code opens - the Harvest Service the media states already draw, so `access.media` mirrors
+      // `10c` item for item. `anchor` carries the head the machine joins with ` - `; the "when"
+      // lines are `shortDate` + ` - ` + start time, as `activities.event`/`activities.media` do.
+      const ACCESS = {
+        event: 'Harvest Service',
+        when: '9 Nov 2026 - 09:00',
+        venue: 'Main Auditorium',
+        subs: [
+          { name: 'Welcome and notices', start: '09:00', end: '09:10' },
+          { name: 'Sermon', start: '09:45', end: '10:30' },
+          { name: 'Closing prayer', start: '10:35', end: '10:45' }
+        ]
+      };
       const PLEDGES = [
         { id: 'p-1', offering: 'Building Fund', amount: 20000, expected: '30 Nov 2026' },
         { id: 'p-2', offering: 'Welfare Fund', amount: 5000, expected: '15 Dec 2026' }
@@ -233,10 +248,10 @@
             '',
             '1 Register',
             '2 Offerings',
-            '3 Activities',
+            '3 Events',
             '4 Attendance',
-            '',
-            '9 Exit'
+            '5 Event access',
+            '6 Exit'
           ].join('\n');
         }
         return [
@@ -244,7 +259,7 @@
           persona === 'presbyter' ? 'Yaw Owusu · presbyter' : 'Ama Mensah · M-1002',
           '',
           '1 Offerings',
-          '2 Activities',
+          '2 Events',
           '3 Attendance',
           '4 Welfare & Services',
           '5 Notifications',
@@ -504,7 +519,7 @@
             break;
           case 'activities-today':
             text = [
-              'Activities · today',
+              'Events · today',
               '',
               '1 Harvest Service · 09:00',
               '2 Youth Night · 18:00',
@@ -516,7 +531,7 @@
             break;
           case 'activities-week':
             text = [
-              'Activities · this week',
+              'Events · this week',
               '',
               '1 Harvest Service · Sun 09:00',
               '2 Youth Night · Sun 18:00',
@@ -527,11 +542,11 @@
             ].join('\n');
             break;
           case 'activities-date':
-            text = 'Activities\n\nEnter date DDMMYYYY\n(example 09112026)\n\n9 Back';
+            text = 'Events\n\nEnter date DDMMYYYY\n(example 09112026)\n\n9 Back';
             break;
           case 'activities-list':
             text =
-              'Activities · ' +
+              'Events · ' +
               (ctx.when || 'today') +
               '\n\n1 Harvest Service · 09:00\n2 Youth Night · 18:00\n\n9 Back';
             break;
@@ -567,6 +582,82 @@
           case 'activities-media-nalo':
             text = mediaText({ pageSize: 1, page: ctx.mediaPage || 0, venue: false });
             break;
+          // Verified anonymous access (spec 2026-12-25, Q20): four host sub-flow states, no member
+          // domain. `access.code` is the prompt - the code itself is never drawn, because the officer
+          // announces it and a screen that echoed it would put a working code in a screenshot.
+          // `access.event` is the read-only hub: fixed keys, `1 Activities` only when a scheduled
+          // sub-activity exists and `2 Media` only when a live allowed item does, else `access.empty`.
+          case 'access-code':
+            text = ['Event access', '', 'Enter event code', '(6 digits)', '', '9 Back', '00 Main'].join('\n');
+            break;
+          case 'access-event':
+            text = [
+              'Event access',
+              ACCESS.event,
+              ACCESS.when,
+              ACCESS.venue,
+              '',
+              '1 Activities',
+              '2 Media',
+              '9 Back',
+              '00 Main'
+            ].join('\n');
+            break;
+          case 'access-empty':
+            text = [
+              'Event access',
+              ACCESS.event,
+              ACCESS.when,
+              ACCESS.venue,
+              '',
+              'No media or activities',
+              '9 Back',
+              '00 Main'
+            ].join('\n');
+            break;
+          // `access.activities`: scheduled sub-activities only, each as its name and start (and optional
+          // end) in the event timezone, paged with the existing `media` pageSize - two rows at 182, one
+          // at Nalo 120 - and `0 More` while rows remain.
+          case 'access-activities':
+          case 'access-activities-nalo': {
+            const pageSize = state === 'access-activities' ? 2 : 1;
+            const page = ctx.accessSubPage || 0;
+            const visible = ACCESS.subs.slice(page * pageSize, page * pageSize + pageSize);
+            const more = ACCESS.subs.length > (page + 1) * pageSize;
+            text = [
+              'Activities',
+              ACCESS.event,
+              ACCESS.when,
+              '',
+              ...visible.map((s) => s.name + ' ' + s.start + (s.end ? '-' + s.end : '')),
+              ...(more ? ['0 More'] : []),
+              '9 Back',
+              '00 Main'
+            ].join('\n');
+            break;
+          }
+          // `access.media` mirrors `activities.media` - the same head, date and venue at 182, title then
+          // type and the shortened first-party link - plus the verified flow's `00 Main`. Never
+          // `Link sent by SMS`: no SMS is sent to an anonymous caller.
+          case 'access-media':
+          case 'access-media-nalo': {
+            const pageSize = state === 'access-media' ? 2 : 1;
+            const page = ctx.accessMediaPage || 0;
+            const venue = state === 'access-media';
+            const visible = MEDIA.slice(page * pageSize, page * pageSize + pageSize);
+            const more = MEDIA.length > (page + 1) * pageSize;
+            text = [
+              'Media - ' + ACCESS.event,
+              ACCESS.when,
+              ...(venue ? [ACCESS.venue] : []),
+              '',
+              ...visible.flatMap((m) => [m.title, MEDIA_KIND[m.kind] + ' - ' + m.short]),
+              ...(more ? ['0 More'] : []),
+              '9 Back',
+              '00 Main'
+            ].join('\n');
+            break;
+          }
           case 'welfare-list': {
             const top = PRODUCTS.filter((p) => p.eligible).slice(0, 3);
             text = ['Welfare & Services', '']
@@ -802,7 +893,8 @@
             else if (key === '2') { state = 'give-event'; }
             else if (key === '3') { state = 'activities-today'; }
             else if (key === '4') { state = 'attendance-today'; }
-            else if (key === '9') { state = 'exit'; }
+            else if (key === '5') { state = 'access-code'; }
+            else if (key === '6') { state = 'exit'; }
           } else {
             if (key === '1') state = 'offerings-menu';
             else if (key === '2') state = 'activities-today';
@@ -916,6 +1008,48 @@
 
         if (state === 'top-events') {
           if (key === '9') state = 'my-payments';
+          else if (key === '00') state = 'main';
+          return render();
+        }
+
+        // Verified anonymous access (spec 2026-12-25, Q20): a six-digit code verifies this session for
+        // one occurrence; the hub's keys are fixed, the two lists page with the existing `media` size,
+        // and `9 Back` walks back up the sub-flow while `00 Main` always reaches the main menu. These
+        // blocks precede the shared `9 Back` handler so `9` never falls through to the main menu here.
+        if (state === 'access-code') {
+          if (/^\d{6}$/.test(key)) {
+            log('api', 'POST /ussd/session (redeem event access code)');
+            log('ok', 'verified for this occurrence · session only');
+            state = 'access-event';
+          } else if (key === '9' || key === '00') {
+            state = 'main';
+          } else {
+            log('bad', 'Invalid code');
+          }
+          return render();
+        }
+
+        if (state === 'access-event' || state === 'access-empty') {
+          if (key === '1') state = 'access-activities';
+          else if (key === '2') state = 'access-media';
+          else if (key === '9' || key === '00') state = 'main';
+          return render();
+        }
+
+        if (state === 'access-activities' || state === 'access-activities-nalo') {
+          const pageSize = state === 'access-activities' ? 2 : 1;
+          const page = ctx.accessSubPage || 0;
+          if (key === '0' && ACCESS.subs.length > (page + 1) * pageSize) ctx.accessSubPage = page + 1;
+          else if (key === '9') state = 'access-event';
+          else if (key === '00') state = 'main';
+          return render();
+        }
+
+        if (state === 'access-media' || state === 'access-media-nalo') {
+          const pageSize = state === 'access-media' ? 2 : 1;
+          const page = ctx.accessMediaPage || 0;
+          if (key === '0' && MEDIA.length > (page + 1) * pageSize) ctx.accessMediaPage = page + 1;
+          else if (key === '9') state = 'access-event';
           else if (key === '00') state = 'main';
           return render();
         }

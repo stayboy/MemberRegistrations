@@ -42,7 +42,14 @@
           "version": 6,
           "at": "2026-11-15",
           "sha256": "4f19041a6771db1737439bf0e515d910e4b6c6c40673eb47e31c3348369dbce0",
-          "change": "FR-9a: the refresh icon moves immediately before Record headcount"
+          "change": "FR-9a: the refresh icon moves immediately before Record headcount",
+          "archived": "mockups/_archive/headcount/01-read-first-v6.png"
+        },
+        {
+          "version": 7,
+          "at": "2026-12-25",
+          "sha256": "52267cd0cee853414e543ada2f15150b05ae550ea11e66bd355094b6a97d4d2d",
+          "change": "the USSD block sidebar's domain item reads Events, not Activities (owner 2026-12-25: rename all activities to event)"
         }
       ]
     },
@@ -94,7 +101,14 @@
           "version": 7,
           "at": "2026-11-15",
           "sha256": "853c097cad27897aa27cf908f88e67a0a886c642f4caec1d4631b3e3a51182af",
-          "change": "FR-9a: the refresh icon moves immediately before Record headcount"
+          "change": "FR-9a: the refresh icon moves immediately before Record headcount",
+          "archived": "mockups/_archive/headcount/02-record-adult-v7.png"
+        },
+        {
+          "version": 8,
+          "at": "2026-12-25",
+          "sha256": "ff466afcda5bd43a5bc0861ba0cb3bd0a1a4eb86f105dcad42a3b101c780e7d6",
+          "change": "the USSD block sidebar's domain item reads Events, not Activities (owner 2026-12-25: rename all activities to event)"
         }
       ]
     },
@@ -146,7 +160,14 @@
           "version": 7,
           "at": "2026-11-15",
           "sha256": "f866d1c22648c572e9ded19fc355bb7cc9521f5eb0383616f0f09e96b7e106df",
-          "change": "FR-9a: the refresh icon moves immediately before Record headcount"
+          "change": "FR-9a: the refresh icon moves immediately before Record headcount",
+          "archived": "mockups/_archive/headcount/03-record-presbyters-v7.png"
+        },
+        {
+          "version": 8,
+          "at": "2026-12-25",
+          "sha256": "5956c5ba4051bfea7f4e59931792ec9f67a8c99a52294fe0fc290e188d3809bb",
+          "change": "the USSD block sidebar's domain item reads Events, not Activities (owner 2026-12-25: rename all activities to event)"
         }
       ]
     },
@@ -198,7 +219,14 @@
           "version": 7,
           "at": "2026-11-15",
           "sha256": "75f8552611c9d6be02eba90fb1183ac92646f83db694f8371f713477e1f8fa62",
-          "change": "FR-9a: the refresh icon moves immediately before Record headcount"
+          "change": "FR-9a: the refresh icon moves immediately before Record headcount",
+          "archived": "mockups/_archive/headcount/04-correct-dialog-v7.png"
+        },
+        {
+          "version": 8,
+          "at": "2026-12-25",
+          "sha256": "ba1972cd46bcba3ce5c081b4417649837006b19ce6feaf5cdfbb7cff1d2df99b",
+          "change": "the USSD block sidebar's domain item reads Events, not Activities (owner 2026-12-25: rename all activities to event)"
         }
       ]
     },
@@ -250,7 +278,14 @@
           "version": 7,
           "at": "2026-11-15",
           "sha256": "3f2612aec4bd8c68bc111aa31230b57665e6e41ce0c79883fbfd10a64d9878b5",
-          "change": "FR-9a: the refresh icon moves immediately before Record headcount"
+          "change": "FR-9a: the refresh icon moves immediately before Record headcount",
+          "archived": "mockups/_archive/headcount/05-history-v7.png"
+        },
+        {
+          "version": 8,
+          "at": "2026-12-25",
+          "sha256": "b2b0eafd41a81aaecc7cdcd3c793428c221ff5b6afd26f4b38f5a3376647ad6a",
+          "change": "the USSD block sidebar's domain item reads Events, not Activities (owner 2026-12-25: rename all activities to event)"
         }
       ]
     },
@@ -301,7 +336,14 @@
           "version": 7,
           "at": "2026-11-15",
           "sha256": "d48a6ae90c5df5a5c273bd65999ea2778152b73b9dba135fee80ee1ceabeccc3",
-          "change": "FR-9a: the refresh icon moves immediately before Record headcount"
+          "change": "FR-9a: the refresh icon moves immediately before Record headcount",
+          "archived": "mockups/_archive/headcount/06-empty-v7.png"
+        },
+        {
+          "version": 8,
+          "at": "2026-12-25",
+          "sha256": "3553d4faaae774a06fdfcce8fb9770abc25a3793273a7ca167867c32301b8fb3",
+          "change": "the USSD block sidebar's domain item reads Events, not Activities (owner 2026-12-25: rename all activities to event)"
         }
       ]
     },
@@ -353,7 +395,14 @@
           "version": 7,
           "at": "2026-11-15",
           "sha256": "69d7621011eb7760d9405937743e9e820ee9662789eea5d849057dc9862ad80e",
-          "change": "FR-9a: the refresh icon moves immediately before Record headcount"
+          "change": "FR-9a: the refresh icon moves immediately before Record headcount",
+          "archived": "mockups/_archive/headcount/07-loading-v7.png"
+        },
+        {
+          "version": 8,
+          "at": "2026-12-25",
+          "sha256": "82a1444a6655ac31f97b6fcbfae2520cb3cd0e17359f5e1a0dfe5dacb17ff973",
+          "change": "the USSD block sidebar's domain item reads Events, not Activities (owner 2026-12-25: rename all activities to event)"
         }
       ]
     },
@@ -404,7 +453,14 @@
           "version": 7,
           "at": "2026-11-15",
           "sha256": "1dbf31a00f53ec3a1a53f650b956300dc341350d2c65e98b0efc83ec7a805a91",
-          "change": "FR-9a: the refresh icon moves immediately before Record headcount"
+          "change": "FR-9a: the refresh icon moves immediately before Record headcount",
+          "archived": "mockups/_archive/headcount/08-error-v7.png"
+        },
+        {
+          "version": 8,
+          "at": "2026-12-25",
+          "sha256": "bf9985f2b58374a8e2b9d462acae0144d7968b7b0ca5140943aadcd01bdc4f97",
+          "change": "the USSD block sidebar's domain item reads Events, not Activities (owner 2026-12-25: rename all activities to event)"
         }
       ]
     },
@@ -463,7 +519,14 @@
           "version": 8,
           "at": "2026-11-15",
           "sha256": "d759c4e7a0d1cb0cca593377890b320b1d60cc40222bc1a9538f1cdd7ccb6908",
-          "change": "FR-9a: the refresh icon moves immediately before Record headcount"
+          "change": "FR-9a: the refresh icon moves immediately before Record headcount",
+          "archived": "mockups/_archive/headcount/09-dark-v8.png"
+        },
+        {
+          "version": 9,
+          "at": "2026-12-25",
+          "sha256": "f6c5a8b6ee8eaa4828732674f5b149d9b082d5b3dfa3d95cb75aee45f1965a79",
+          "change": "the USSD block sidebar's domain item reads Events, not Activities (owner 2026-12-25: rename all activities to event)"
         }
       ]
     },
@@ -494,7 +557,14 @@
           "version": 4,
           "at": "2026-11-15",
           "sha256": "6f507845362cf25da3fa3a879c39c4f2e778c0f3f86244b14b4a2413a0687a5d",
-          "change": "current lanes show their buckets (HC-28)"
+          "change": "current lanes show their buckets (HC-28)",
+          "archived": "mockups/_archive/headcount/10-capture-state-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-12-25",
+          "sha256": "ec14faf6424e0a96ce39f3159a4291cced972e49d02b574ae335202751734d27",
+          "change": "the USSD block sidebar's domain item reads Events, not Activities (owner 2026-12-25: rename all activities to event)"
         }
       ]
     },
@@ -525,7 +595,14 @@
           "version": 4,
           "at": "2026-11-15",
           "sha256": "25bfe1e99edc703a23cbae2be44940d8ded8e23186ca67c869e86b59df06f6f1",
-          "change": "current lanes show their buckets (HC-28)"
+          "change": "current lanes show their buckets (HC-28)",
+          "archived": "mockups/_archive/headcount/11-children-service-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-12-25",
+          "sha256": "12fb4dec9abdd19b3d723de7c1b3042b25bc9feb35af41d9905c0b114cb090ed",
+          "change": "the USSD block sidebar's domain item reads Events, not Activities (owner 2026-12-25: rename all activities to event)"
         }
       ]
     },
@@ -563,7 +640,14 @@
           "version": 5,
           "at": "2026-11-15",
           "sha256": "5cf2ec556803535f04b6169085885d3913cc905a45ee7d4750cfc0d5f921a4de",
-          "change": "retired mixed observation reads in history, not as a current lane row"
+          "change": "retired mixed observation reads in history, not as a current lane row",
+          "archived": "mockups/_archive/headcount/12-mixed-service-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-12-25",
+          "sha256": "c160a4f51179d4d9c08f7d6e36d6b5a69aad92deac96722443bcec17f14d7b21",
+          "change": "the USSD block sidebar's domain item reads Events, not Activities (owner 2026-12-25: rename all activities to event)"
         }
       ]
     },
@@ -594,7 +678,14 @@
           "version": 4,
           "at": "2026-11-15",
           "sha256": "7e4bda32a6c3335e6894add7a846d7162c787b57560714fa3bafd7faa44fb8dd",
-          "change": "current lanes show their buckets (HC-28)"
+          "change": "current lanes show their buckets (HC-28)",
+          "archived": "mockups/_archive/headcount/13-headcount-ended-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-12-25",
+          "sha256": "40933e2ff3c7ccddb7caa69ba3b26554822621c1d58270b702add0b66c2e4a97",
+          "change": "the USSD block sidebar's domain item reads Events, not Activities (owner 2026-12-25: rename all activities to event)"
         }
       ]
     },
@@ -625,7 +716,14 @@
           "version": 4,
           "at": "2026-11-15",
           "sha256": "b3adef7f109ec41a3e5f4d3397ffb23f2ec9bfab4a37e743d6e8d76e4548ca51",
-          "change": "current lanes show their buckets (HC-28)"
+          "change": "current lanes show their buckets (HC-28)",
+          "archived": "mockups/_archive/headcount/14-headcount-not-live-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-12-25",
+          "sha256": "8b4ff103a9d7c124ec63032539bfb2f6e2ab67d3b4e3ecd27264c4da694a64df",
+          "change": "the USSD block sidebar's domain item reads Events, not Activities (owner 2026-12-25: rename all activities to event)"
         }
       ]
     }

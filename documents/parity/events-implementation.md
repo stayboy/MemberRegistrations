@@ -69,6 +69,11 @@ named title. A row cannot rot silently; a rename fails the gate.
 | `51-media-withdraw` | `EventDetailPage.tsx` | - | not implemented; Stop sharing confirmation drawn, build pending |
 | `52-occurrence-readonly` | `EventDetailPage.tsx` | - | not implemented; cancelled occurrence read-only panels drawn, build pending |
 | `53-occurrence-row-menu` | `EventDetailPage.tsx` | - | not implemented; open occurrence-row kebab menu drawn, build pending |
+| `54-media-verified-allowed` | `EventDetailPage.tsx` | - | not implemented; allowed verified-access badges, masked code hint and redemptions explanation drawn, build pending |
+| `55-event-access-code-issued` | `EventDetailPage.tsx` | - | not implemented; show-once event access code dialog drawn, build pending |
+| `56-event-access-code-list` | `EventDetailPage.tsx` | - | not implemented; event access code list with masked hints and redemptions explanation drawn, build pending |
+| `57-media-edit` | `EventDetailPage.tsx` | - | not implemented; edit media dialog with verified-access checkbox drawn, build pending |
+| `58-media-row-menu` | `EventDetailPage.tsx` | - | not implemented; open media-row kebab menu drawn, build pending |
 
 ## The notification states U1a built
 

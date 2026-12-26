@@ -35,7 +35,14 @@
           "version": 5,
           "at": "2026-11-15",
           "sha256": "175b3be165991bf591c81cb173657f12dbdfbf43c4d198f1b40cabde3db4afd2",
-          "change": "FR-9a: the refresh icon moves immediately before Record count"
+          "change": "FR-9a: the refresh icon moves immediately before Record count",
+          "archived": "mockups/_archive/offering-grid/01-before-quick-pick-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-12-25",
+          "sha256": "19a113ffb2c4b146f5228041e7c2ff0b980d629b1beccc4c8dca4f5ddc2fda99",
+          "change": "the USSD block sidebar's domain item reads Events, not Activities (owner 2026-12-25: rename all activities to event)"
         }
       ]
     },
@@ -73,7 +80,14 @@
           "version": 5,
           "at": "2026-11-15",
           "sha256": "dce2bfe1800c623253efb97e4792b666d55b4dd7313118157bbe1b1d3736a81d",
-          "change": "FR-9a: the refresh icon moves immediately before Record count"
+          "change": "FR-9a: the refresh icon moves immediately before Record count",
+          "archived": "mockups/_archive/offering-grid/02-grid-blank-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-12-25",
+          "sha256": "878a6f565e0ca0676382df7af4e22142d9bcafed9426d4675d11df7cc705a5dd",
+          "change": "the USSD block sidebar's domain item reads Events, not Activities (owner 2026-12-25: rename all activities to event)"
         }
       ]
     },
@@ -111,7 +125,14 @@
           "version": 5,
           "at": "2026-11-15",
           "sha256": "e9b520d19c494a063f3e180dd17cfc48b18a029c42fa97547b7aff5de6ed1fc3",
-          "change": "FR-9a: the refresh icon moves immediately before Record count"
+          "change": "FR-9a: the refresh icon moves immediately before Record count",
+          "archived": "mockups/_archive/offering-grid/03-grid-filled-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-12-25",
+          "sha256": "0572f638eb729b5e0788f0115c4a04828d91b2ce307fc22eb745439bcdf4120e",
+          "change": "the USSD block sidebar's domain item reads Events, not Activities (owner 2026-12-25: rename all activities to event)"
         }
       ]
     },
@@ -149,7 +170,14 @@
           "version": 5,
           "at": "2026-11-15",
           "sha256": "bee2cab57dd043a493ae3220d7d60741ffe5619dd3a92d4001f4b526b2c0a16a",
-          "change": "FR-9a: the refresh icon moves immediately before Record count"
+          "change": "FR-9a: the refresh icon moves immediately before Record count",
+          "archived": "mockups/_archive/offering-grid/04-grid-invalid-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-12-25",
+          "sha256": "c36b4c0746bcad6ee11dd67e0fb3ebd936f7b174cbf4c3031c0f984f8e67d9df",
+          "change": "the USSD block sidebar's domain item reads Events, not Activities (owner 2026-12-25: rename all activities to event)"
         }
       ]
     },
@@ -187,7 +215,14 @@
           "version": 5,
           "at": "2026-11-15",
           "sha256": "b727e6b2ed8c4309208f3e3d983ad1454b567506bc3560c63ea8474725826fdf",
-          "change": "FR-9a: the refresh icon moves immediately before Record count"
+          "change": "FR-9a: the refresh icon moves immediately before Record count",
+          "archived": "mockups/_archive/offering-grid/05-grid-pending-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-12-25",
+          "sha256": "162b08f20d259d166aadc68f2b5a876146fe9479693a1daa405528af5c68f22a",
+          "change": "the USSD block sidebar's domain item reads Events, not Activities (owner 2026-12-25: rename all activities to event)"
         }
       ]
     },
@@ -225,7 +260,14 @@
           "version": 5,
           "at": "2026-11-15",
           "sha256": "813c82d3db832d1512a4e568e439dd57b547f28f2fe490e3efe2c980b0593646",
-          "change": "FR-9a: the refresh icon moves immediately before Record count"
+          "change": "FR-9a: the refresh icon moves immediately before Record count",
+          "archived": "mockups/_archive/offering-grid/06-grid-error-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-12-25",
+          "sha256": "359aa7af525a13b30c0a6563ad751c008e995344096973cd340e3daf06672297",
+          "change": "the USSD block sidebar's domain item reads Events, not Activities (owner 2026-12-25: rename all activities to event)"
         }
       ]
     },
@@ -263,7 +305,14 @@
           "version": 5,
           "at": "2026-11-15",
           "sha256": "e0976b9b5fdc3a76aacde4126544a535f53c3b3f4c897a28d4301ad6c1cda9aa",
-          "change": "FR-9a: the refresh icon moves immediately before Record count"
+          "change": "FR-9a: the refresh icon moves immediately before Record count",
+          "archived": "mockups/_archive/offering-grid/07-correction-oneoff-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-12-25",
+          "sha256": "1169a0215e038d7eb117b0e9d24891272042261317307ad9f681ba26613031a4",
+          "change": "the USSD block sidebar's domain item reads Events, not Activities (owner 2026-12-25: rename all activities to event)"
         }
       ]
     },
@@ -301,7 +350,14 @@
           "version": 5,
           "at": "2026-11-15",
           "sha256": "c3a6cd8591bb5ab8d72b2a8997338374082ca19bb740b88f03ab3513e0979f58",
-          "change": "FR-9a: the refresh icon moves immediately before Record count"
+          "change": "FR-9a: the refresh icon moves immediately before Record count",
+          "archived": "mockups/_archive/offering-grid/08-custom-merge-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-12-25",
+          "sha256": "a5ff74a7d0f1b78285938fbf5eef287e07567a4cbfb4c1b507834057855a6ed2",
+          "change": "the USSD block sidebar's domain item reads Events, not Activities (owner 2026-12-25: rename all activities to event)"
         }
       ]
     },
@@ -339,7 +395,14 @@
           "version": 5,
           "at": "2026-11-15",
           "sha256": "6ec4a2dbb8c77f4382eea1d6a6d62e109c54c743c34c1628dcd118575d5229d8",
-          "change": "FR-9a: the refresh icon moves immediately before Record count"
+          "change": "FR-9a: the refresh icon moves immediately before Record count",
+          "archived": "mockups/_archive/offering-grid/09-unconfigured-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-12-25",
+          "sha256": "5b3ca200a87e24d649a00d2c1a70bb294a9717501c243a2db3fd079aa7333fb0",
+          "change": "the USSD block sidebar's domain item reads Events, not Activities (owner 2026-12-25: rename all activities to event)"
         }
       ]
     },
@@ -377,7 +440,14 @@
           "version": 5,
           "at": "2026-11-15",
           "sha256": "eefbb5628004e9d060f46b681766449f1e6da50a270f7de718b39078a6be3832",
-          "change": "FR-9a: the refresh icon moves immediately before Record count"
+          "change": "FR-9a: the refresh icon moves immediately before Record count",
+          "archived": "mockups/_archive/offering-grid/10-all-hidden-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-12-25",
+          "sha256": "27c39524e7e6b0ee3177463486fc26257c0e018c5e4648bc162c63b847d718ac",
+          "change": "the USSD block sidebar's domain item reads Events, not Activities (owner 2026-12-25: rename all activities to event)"
         }
       ]
     },
@@ -415,7 +485,14 @@
           "version": 5,
           "at": "2026-11-15",
           "sha256": "a0f5e144ec132c04710ee749749a02bcf12f77e5d169c4f72c556f0959084813",
-          "change": "FR-9a: the refresh icon moves immediately before Record count"
+          "change": "FR-9a: the refresh icon moves immediately before Record count",
+          "archived": "mockups/_archive/offering-grid/11-history-hidden-line-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-12-25",
+          "sha256": "c8e6b0f4dddfe2d32875330d936408e5f54c0c55b1c0112be5e8bf02fc5b4235",
+          "change": "the USSD block sidebar's domain item reads Events, not Activities (owner 2026-12-25: rename all activities to event)"
         }
       ]
     },

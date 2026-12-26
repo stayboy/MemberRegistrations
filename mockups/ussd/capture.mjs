@@ -2,6 +2,7 @@ import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { recordMock } from '../../scripts/mock/record.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const out = join(here);
@@ -41,7 +42,6 @@ const ctx = await page.evaluate(() => {
 });
 
 const shots = [
-  ['01-anonymous-main', 'anonymous', 'main', {}],
   ['02-member-main', 'member', 'main', {}],
   ['03-presbyter-main', 'presbyter', 'main', {}],
   ['04-offerings-menu', 'member', 'offerings-menu', {}],
@@ -89,14 +89,8 @@ const shots = [
   ['34-delegate-done', 'presbyter', 'delegate-done', { delegate: ctx.delegate, reason: ctx.reason }]
 ];
 
-for (const [name, persona, state, stateCtx] of shots) {
-  if (process.argv.length > 2 && !process.argv.slice(2).some((prefix) => name.startsWith(prefix))) continue;
-  await page.evaluate(
-    ([p, s, c]) => window.__mock.set(p, s, c),
-    [persona, state, stateCtx]
-  );
-  await page.locator('.phone').screenshot({ path: join(out, `${name}.png`) });
-}
+// The states below are captured once each by `capturePhone` (which runs the frame guard); a second,
+// unguarded pass here would overwrite a recorded PNG before `recordMock` compares it.
 
 // --- the frame guard -----------------------------------------------------------------------------
 // Every handset screen is drawn at its declared budget: 182 characters on the HMAC reference, 120 on
@@ -108,7 +102,9 @@ const REFERENCE_BUDGET = 182;
 const FRAME_BUDGET = new Map([
   ['10d-activities-media-nalo', 120],
   ['51b-item-body-nalo', 120],
-  ['55b-settings-nalo', 120]
+  ['55b-settings-nalo', 120],
+  ['65b-access-activities-nalo', 120],
+  ['66b-access-media-nalo', 120]
 ]);
 
 // --- built-frame parity -------------------------------------------------------------------------
@@ -225,6 +221,168 @@ const BUILT_FRAMES = new Map([
   ]
 ]);
 
+// --- verified anonymous access frames (spec 2026-12-25) ------------------------------------------
+// The four `access.*` states and the re-cut anonymous menu are **target** frames: the machine has no
+// renderer for them until the portal + USSD build round, so the frame is pinned to the approved spec's
+// own text (Q22/Q23: `Event access`, `Enter event code`, `No media or activities`, `menu.event_access`)
+// instead of to a build that does not exist yet. Pinning it here means the build round can either match
+// these bytes or the difference is a deliberate re-cut with its own note.
+const TARGET_FRAMES = new Map([
+  [
+    '01-anonymous-main',
+    [
+      'Welcome to Grace Chapel',
+      '',
+      '1 Register',
+      '2 Offerings',
+      '3 Events',
+      '4 Attendance',
+      '5 Event access',
+      '6 Exit'
+    ].join('\n')
+  ],
+  [
+    '63-access-code',
+    ['Event access', '', 'Enter event code', '(6 digits)', '', '9 Back', '00 Main'].join('\n')
+  ],
+  [
+    '64-access-event',
+    [
+      'Event access',
+      'Harvest Service',
+      '9 Nov 2026 - 09:00',
+      'Main Auditorium',
+      '',
+      '1 Activities',
+      '2 Media',
+      '9 Back',
+      '00 Main'
+    ].join('\n')
+  ],
+  [
+    '65-access-activities',
+    [
+      'Activities',
+      'Harvest Service',
+      '9 Nov 2026 - 09:00',
+      '',
+      'Welcome and notices 09:00-09:10',
+      'Sermon 09:45-10:30',
+      '0 More',
+      '9 Back',
+      '00 Main'
+    ].join('\n')
+  ],
+  [
+    '65b-access-activities-nalo',
+    [
+      'Activities',
+      'Harvest Service',
+      '9 Nov 2026 - 09:00',
+      '',
+      'Welcome and notices 09:00-09:10',
+      '0 More',
+      '9 Back',
+      '00 Main'
+    ].join('\n')
+  ],
+  [
+    '66-access-media',
+    [
+      'Media - Harvest Service',
+      '9 Nov 2026 - 09:00',
+      'Main Auditorium',
+      '',
+      'Order of service',
+      'PDF - bit.ly/9c1e4a7b2d',
+      'Watch the service live',
+      'Link - bit.ly/4b7d2e9a0c',
+      '9 Back',
+      '00 Main'
+    ].join('\n')
+  ],
+  [
+    '66b-access-media-nalo',
+    [
+      'Media - Harvest Service',
+      '9 Nov 2026 - 09:00',
+      '',
+      'Order of service',
+      'PDF - bit.ly/9c1e4a7b2d',
+      '0 More',
+      '9 Back',
+      '00 Main'
+    ].join('\n')
+  ],
+  [
+    '67-access-empty',
+    [
+      'Event access',
+      'Harvest Service',
+      '9 Nov 2026 - 09:00',
+      'Main Auditorium',
+      '',
+      'No media or activities',
+      '9 Back',
+      '00 Main'
+    ].join('\n')
+  ]
+]);
+
+// --- change notes for the states this round cuts -------------------------------------------------
+// A state with a note is recorded through `recordMock` (archive + history.json); every other state is
+// captured in place, so a run of the whole set cannot rewrite history for drawings nobody touched.
+const NOTES = new Map([
+  [
+    '08-activities-today',
+    're-cut 2026-12-25 (owner: "rename all activities to event"): the title reads `Events · today`; the rows, keys and ordering are unchanged'
+  ],
+  [
+    '09-activities-week',
+    're-cut 2026-12-25 (owner: "rename all activities to event"): the title reads `Events · this week`; the rows, keys and ordering are unchanged'
+  ],
+  [
+    '02-member-main',
+    're-cut 2026-12-25 (owner menu Q5): the top-level label `2 Activities` reads `2 Events`; the ordering and every other line are unchanged'
+  ],
+  [
+    '03-presbyter-main',
+    're-cut 2026-12-25 (owner menu Q5): the top-level label `2 Activities` reads `2 Events`, with `Yaw Owusu · presbyter` as its identity line; the ordering and every other line are unchanged'
+  ],
+  [
+    '01-anonymous-main',
+    're-cut 2026-12-25 (verified anonymous access + owner menu Q5): the menu reads `1 Register` / `2 Offerings` / `3 Events` / `4 Attendance` / `5 Event access` / `6 Exit` - the top-level label is Events and the new entry keeps its `5` before `6 Exit`'
+  ],
+  [
+    '63-access-code',
+    'new state, verified anonymous access: `access.code` - the `Event access` prompt `Enter event code` with the `(6 digits)` hint, no code drawn, `9 Back` and `00 Main`'
+  ],
+  [
+    '64-access-event',
+    'new state, verified anonymous access: the verified occurrence hub `Event access` with event, date/time and venue and the fixed keys `1 Activities` / `2 Media`, then `9 Back` and `00 Main`'
+  ],
+  [
+    '65-access-activities',
+    'new state, verified anonymous access: `access.activities` lists the scheduled sub-activities as name and time range, two rows at 182 with `0 More`, then `9 Back` and `00 Main`'
+  ],
+  [
+    '65b-access-activities-nalo',
+    'new state, verified anonymous access: the same sub-activity list at Nalo 120 - one row a page with `0 More`'
+  ],
+  [
+    '66-access-media',
+    'new state, verified anonymous access: `access.media` mirrors `10c` item for item - title, type and the shortened `bit.ly/<10-char>` link - and adds the verified flow\'s `00 Main`'
+  ],
+  [
+    '66b-access-media-nalo',
+    'new state, verified anonymous access: the same media list at Nalo 120, one item a page, no venue line, `0 More`, then `9 Back` and `00 Main`'
+  ],
+  [
+    '67-access-empty',
+    'new state, verified anonymous access: the hub after a valid code when nothing is allowed - `No media or activities` and no action keys, then `9 Back` and `00 Main`'
+  ]
+]);
+
 // One drawing predates the guard, exceeds the reference budget and sits outside every re-cut list so
 // far (round `ussd-notification-mocks` introduced the exception; round `ussd-payments-split` re-cut
 // `05` and deleted its entry). Its measured length is pinned so the exception stays visible: an edit
@@ -274,17 +432,41 @@ function wireForm(text) {
 
 const failures = [];
 const legacyNotes = [];
+const records = [];
 
 async function capturePhone(name, persona, state, stateCtx) {
   if (process.argv.length > 2 && !process.argv.slice(2).some((prefix) => name.startsWith(prefix))) return;
   await page.evaluate(([p, s, c]) => window.__mock.set(p, s, c), [persona, state, stateCtx]);
-  await page.locator('.phone').screenshot({ path: join(out, `${name}.png`) });
+
+  if (NOTES.has(name)) {
+    const result = await recordMock({
+      set: 'ussd',
+      state: name,
+      note: NOTES.get(name),
+      capture: async (file) => {
+        await page.locator('.phone').screenshot({ path: file });
+      }
+    });
+    records.push(
+      result.changed
+        ? `${name}.png v${result.version} sha256 ${result.sha256}`
+        : `${name}.png unchanged (sha256 ${result.sha256})`
+    );
+  } else {
+    await page.locator('.phone').screenshot({ path: join(out, `${name}.png`) });
+  }
 
   const text = await page.locator('.screen').textContent();
   const pinned = BUILT_FRAMES.get(name);
   if (pinned !== undefined && text !== pinned) {
     failures.push(
       `${name}: the drawing is not the built frame\n    drawn: ${JSON.stringify(text)}\n    built: ${JSON.stringify(pinned)}`
+    );
+  }
+  const target = TARGET_FRAMES.get(name);
+  if (target !== undefined && text !== target) {
+    failures.push(
+      `${name}: the drawing is not the pinned target frame\n    drawn: ${JSON.stringify(text)}\n    target: ${JSON.stringify(target)}`
     );
   }
   const budget = FRAME_BUDGET.get(name) ?? REFERENCE_BUDGET;
@@ -380,6 +562,23 @@ for (const [name, persona, state, stateCtx] of notificationShots) {
   await capturePhone(name, persona, state, stateCtx);
 }
 
+// Verified anonymous access (spec 2026-12-25, Q2/Q12/Q20/Q22/Q23): the anonymous menu re-cut, the code
+// prompt, the verified hub, the scheduled sub-activity list and the media list at both budgets, and the
+// honest empty hub. `63`-`67` continue the set's numbering; the `b` cuts are the Nalo-120 frames.
+const accessShots = [
+  ['01-anonymous-main', 'anonymous', 'main', {}],
+  ['63-access-code', 'anonymous', 'access-code', {}],
+  ['64-access-event', 'anonymous', 'access-event', {}],
+  ['65-access-activities', 'anonymous', 'access-activities', {}],
+  ['65b-access-activities-nalo', 'anonymous', 'access-activities-nalo', {}],
+  ['66-access-media', 'anonymous', 'access-media', {}],
+  ['66b-access-media-nalo', 'anonymous', 'access-media-nalo', {}],
+  ['67-access-empty', 'anonymous', 'access-empty', {}]
+];
+for (const [name, persona, state, stateCtx] of accessShots) {
+  await capturePhone(name, persona, state, stateCtx);
+}
+
 if (failures.length > 0) {
   await browser.close();
   console.error(`frame guard: ${failures.length} failure(s)`);
@@ -387,8 +586,9 @@ if (failures.length > 0) {
   process.exit(1);
 }
 for (const note of legacyNotes) console.log(`frame guard: ${note}`);
+for (const record of records) console.log(record);
 
 await browser.close();
 console.log(
-  `captured ${shots.length + tabs.length + verifyShots.length + notificationShots.length} screenshots in ${resolve(out)}`
+  `captured ${shots.length + tabs.length + verifyShots.length + notificationShots.length + accessShots.length} screenshots in ${resolve(out)}`
 );

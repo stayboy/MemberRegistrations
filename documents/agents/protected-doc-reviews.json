@@ -782,6 +782,61 @@
       "at": "2026-12-25T22:01:31.908Z",
       "reason": "changes: new repo skill .opencode/skills/reviewer-eval/SKILL.md describing the blind reviewer-model A/B procedure: files, when to run, sealed case-set construction, review-probe flags and commands, false-pass-first reading, recording and the calibration bar. why: the owner asked to prepare a skill so future reviewer-model comparisons are invocable from one procedure after the reviewer-eval round. rejected: a gate or automatic ranking change (the harness stays advisory; seat changes go through section 10a); restating the metric definitions from documents/research/reviewer-eval.md.",
       "attestation": "ACCEPT on the exact bytes after two P2 wording fixes: the case-schema paragraph now points provenance at the set file $comment and states the probe does not read it, and the pitfall says dry run prints a summary, no calls. Verified flags in parseArgs, case schema fields, buildMessages ignoring expected, the fail-closed catch scoring a false-pass, the calibration bar wording against documents/specs/mock-parity-screen.md section 3, and every path and command cited exists on the branch. - reviewer-pro, ollama-cloud/mistral-large-4, 2026-12-25."
+    },
+    {
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/mistral-large-4, off-peak lead, 2026-12-26)",
+      "model": "mistral-large-4",
+      "fallbackReason": "Off-peak reviewer-pro lead per AGENTS.md section 10a ranking (mistral-large-4 on ollama-cloud, owner 2026-12-22); shell hash recomputation was parent-side and tests/meta/protected-doc-review.test.ts is the tripwire.",
+      "verdict": "ACCEPT",
+      "at": "2026-12-26T06:22:15.704Z",
+      "path": "documents/mock-claims/v2-events.json",
+      "sha256": "8f9ac126ba30737ffe5894aa92464564b502ca8e81d694d27a85936a2cb94205",
+      "reason": "changes: verified-anonymous-access mock round - owner-signed 2026-12-26 states 47-53 re-pinned and notes updated for kebab menus/read-only Verified access badges/masked hints, new signed states 54-media-verified-allowed, 55-event-access-code-issued (plaintext 482911 with hint 48***1), 56-event-access-code-list (masked hints 48***1/73***6/21***9 and redemptions meaning), 57-media-edit, 58-media-row-menu, and the approved standalone spec added to specs. why: owner signed all states after the row-action and masked-hint review; the catalogue must pin exact on-disk drawings and record the owner signatures. rejected: adding invented inventory/claim mappings for the new states, upgrading reference states, or touching other states.",
+      "attestation": "ACCEPT (no P1/P2; P3 observations only on branch-base stale USSD text and pre-existing backlog pins). Read exact working-tree text; verified JSON validity/formatting, every changed/new mock.path/source exists, mock.sha256 == signed.sha256 == disk sha256, signed.by owner at 2026-12-26, coverage signed, baseline null, reference states untouched, no false claims, notes match the approved spec and amendments (2bdf2d9), and pre-existing stale pins are unchanged."
+    },
+    {
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/mistral-large-4, off-peak lead, 2026-12-26)",
+      "model": "mistral-large-4",
+      "fallbackReason": "Off-peak reviewer-pro lead per AGENTS.md section 10a ranking (mistral-large-4 on ollama-cloud, owner 2026-12-22); shell hash recomputation was parent-side and tests/meta/protected-doc-review.test.ts is the tripwire.",
+      "verdict": "ACCEPT",
+      "at": "2026-12-26T06:22:15.704Z",
+      "path": "documents/mock-claims/ussd.json",
+      "sha256": "4c697325e0c51f651132cd38c4076d26d78105a642d41cf6bf31aab5c7978a42",
+      "reason": "changes: verified-anonymous-access mock round - console/anonymous-main/member-main re-pinned with owner signatures 2026-12-26 and Events-label notes; added signed states presbyter-main, activities-today, activities-week, 63-access-code, 64-access-event, 65/65b-access-activities(-nalo), 66/66b-access-media(-nalo), 67-access-empty. why: owner signed all states after the Event access/Events/masked-hint answers; the catalogue must pin the exact USSD drawings including the new anonymous verified flow and Events top-level label. rejected: adding invented AC claims for new states, promoting target/reference states, or changing untouched entries.",
+      "attestation": "ACCEPT (no P1/P2; P3 observations only). Read exact working-tree text; verified JSON validity/formatting, every changed/new mock.path/source exists, hashes match disk, owner signature 2026-12-26 and coverage signed on changed/new states, no invented claims, notes match the approved spec/amendments (Events top-level label; verified sub-activity Activities retained; bit.ly placeholder; no SMS fallback), and untouched states remain unchanged."
+    },
+    {
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/mistral-large-4, off-peak lead, 2026-12-26)",
+      "model": "mistral-large-4",
+      "fallbackReason": "Off-peak reviewer-pro lead per AGENTS.md section 10a ranking (mistral-large-4 on ollama-cloud, owner 2026-12-22); shell hash recomputation was parent-side and tests/meta/protected-doc-review.test.ts is the tripwire.",
+      "verdict": "ACCEPT",
+      "at": "2026-12-26T06:22:15.704Z",
+      "path": "documents/mock-claims/headcount.json",
+      "sha256": "f902017c0dcedb6219dd1f0dd3a0fcb39330d2f2dc4907dd2894ca5f43fbdd2f",
+      "reason": "changes: headcount live/ended/not-live entries re-pinned to the 2026-12-26 owner-signed recut whose only change is the USSD block sidebar label Activities -> Events. why: owner directed all user-facing Activities labels be renamed to Events; the signed drawings must be pinned to the current PNGs. rejected: touching any other state or changing coverage/status.",
+      "attestation": "ACCEPT (no P1/P2). Read exact working-tree text; verified the only diff is the three state hashes/signatures/notes, hashes match disk, owner signature 2026-12-26, mock/source paths exist, one-label-only notes accurate; no other states changed."
+    },
+    {
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/mistral-large-4, off-peak lead, 2026-12-26)",
+      "model": "mistral-large-4",
+      "fallbackReason": "Off-peak reviewer-pro lead per AGENTS.md section 10a ranking (mistral-large-4 on ollama-cloud, owner 2026-12-22); shell hash recomputation was parent-side and tests/meta/protected-doc-review.test.ts is the tripwire.",
+      "verdict": "ACCEPT",
+      "at": "2026-12-26T06:22:15.704Z",
+      "path": "documents/mock-claims/mvp-offerings.json",
+      "sha256": "970d347738ef4fba301820703f43c3eb83caacea36a0e5d69ed5bbe193c9e789",
+      "reason": "changes: six catalogued 02-offerings-count reference states re-pinned to the 2026-12-26 recut sidebar label Activities -> Events, notes updated and top-level note updated to the 2026-12-25/26 shell sweep; coverage stays reference with no signed block. why: owner directed all user-facing Activities labels be renamed to Events; the reference drawings moved. rejected: upgrading reference states to signed or touching page-actions/untouched states.",
+      "attestation": "ACCEPT (no P1/P2). Read exact working-tree text; verified only the six catalogued states changed, reference coverage retained with no signed block, hashes match disk, sources exist, notes accurate, page-actions untouched."
+    },
+    {
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/mistral-large-4, off-peak lead, 2026-12-26)",
+      "model": "mistral-large-4",
+      "fallbackReason": "Off-peak reviewer-pro lead per AGENTS.md section 10a ranking (mistral-large-4 on ollama-cloud, owner 2026-12-22); shell hash recomputation was parent-side and tests/meta/protected-doc-review.test.ts is the tripwire.",
+      "verdict": "ACCEPT",
+      "at": "2026-12-26T06:22:15.704Z",
+      "path": "documents/mock-claims/offering-grid.json",
+      "sha256": "b773cf8b65922339fb49f13cfb94e4eb984f9507c3bc122335f3b3cd938c0751",
+      "reason": "changes: offering-grid states 01-11 re-pinned to the 2026-12-26 owner-signed recut sidebar label Activities -> Events with updated notes; 12-narrow left byte-identical and signed 2026-11-15. why: owner directed all user-facing Activities labels be renamed to Events; the signed drawings moved except the 360px state that hides the sidebar. rejected: touching 12-narrow or upgrading reference states.",
+      "attestation": "ACCEPT (no P1/P2). Read exact working-tree text; verified 01-11 hashes/signatures match disk and owner 2026-12-26, 12-narrow byte-identical at HEAD and still signed 2026-11-15, reference/signed coverage appropriate, notes accurate, no other states touched."
     }
   ],
   "previousWindowSeats": [
