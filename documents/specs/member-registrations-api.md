@@ -2,13 +2,13 @@
 
 **Author:** Solomon Owoo
 
-|            |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status     | **Approved 2026-11-03**, amended 2026-11-04 - v1, shepherding, and the V2/V3 amendment (events, per-session attendance, offerings, session gateway). Implementation is gated by tickets 01-24 plus 11a and 15a. **2026-11-22 amendment - the event is the parent** (owner decision, 2026-11-22), and the same day's **audience, membership-status and session-offering amendment**; both texts were approved by the owner on 2026-11-22, as recorded in `documents/rounds/event-parent.md`. The audience and the person kinds are specified in `member-registrations-event-audience.md`; the session attachment is specified in `member-registrations-session-offerings.md` |
-| Date       | 2026-11-02 (amended 2026-11-03, 2026-11-04 and 2026-11-22)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| Repo       | `MemberRegistrations` (standalone repository)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| Origin     | Conversational feature request, 2026-11-02; V2/V3 amendment 2026-11-03                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| Supersedes | The Blob/local-JSON revision of this spec (persistence replaced by Postgres)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+|            |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Status     | **Approved 2026-11-03**, amended 2026-11-04 - v1, shepherding, and the V2/V3 amendment (events, per-session attendance, offerings, session gateway). Implementation is gated by tickets 01-24 plus 11a and 15a. **2026-11-22 amendment - the event is the parent** (owner decision, 2026-11-22), and the same day's **audience, membership-status and session-offering amendment**; both texts were approved by the owner on 2026-11-22, as recorded in `documents/rounds/event-parent.md`. The audience and the person kinds are specified in `member-registrations-event-audience.md`; the session attachment is specified in `member-registrations-session-offerings.md`. **2026-12-26 mobile pre-code amendment**: records the member gateway (`/member-auth/*`, `/member-gateway/v1/*`) and the optional read-database split (`DATABASE_READ_URL`, `ReadDb`) settled in the owner-approved `member-registrations-mobile.md` (2026-12-26); no existing contract behaviour changes. |
+| Date       | 2026-11-02 (amended 2026-11-03, 2026-11-04 and 2026-11-22)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| Repo       | `MemberRegistrations` (standalone repository)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Origin     | Conversational feature request, 2026-11-02; V2/V3 amendment 2026-11-03                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| Supersedes | The Blob/local-JSON revision of this spec (persistence replaced by Postgres)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 
 **2026-11-22 amendment - the event is the parent.** The owner settled that an event owns its
 recurrence and its dates: the event is the first-class aggregate, a recurrence is its optional
@@ -20,6 +20,16 @@ downstream round. No migration or code lands in the spec round.
 
 ## Change log
 
+- 2026-12-26 (mobile pre-code amendment; `member-registrations-mobile.md` owner-approved 2026-12-26):
+  records the settled member gateway (`/member-auth/*` OTP request/verify/me/logout and
+  `/member-gateway/v1/*`: member-safe `/v1` allowlist, server-side API bearer injection, client
+  `X-Actor-Id` discarded, write actor `member:<memberNo>`, own-member scoping, allowlisted and
+  rate-limited anonymous routes) and the optional read-database split (`DATABASE_READ_URL` +
+  `ReadDb` beside `Db`: closed read allowlist with write default, per-session write pin, 2-second
+  lag budget and write-DB fallback, migrate-write-primary-only with expand/contract, `/health`
+  pass/fail on the write database), plus NFR-9, testing/deployment/layout notes and the future
+  `mobile/` workspace layout. Text only: no existing route, contract, migration or wire shape
+  changes; implementation lands in later Tier 2 rounds.
 - 2026-12-25 (verified anonymous access post-approval amendment; owner 56 A): `AccessCode` gains
   nullable `codeHint` — the masked display hint `NN***N` (for example `48***1`; `*` mask) derived at
   issue from the code and stored in new column `occurrence_access_codes.code_hint` (migration
@@ -566,6 +576,13 @@ deployed to Vercel as a single function.
 - NFR-7: A 25-row list page MUST issue a constant number of queries, independent of row count.
 - NFR-8: Event generation, imports, contributions and gateway callbacks MUST be safe to retry without
   duplicating records.
+- NFR-9: Read-database routing and freshness MUST preserve read-your-own-writes: reads use the
+  optional read-only replica only through a closed allowlist (writes, auth/session/idempotency/
+  rate-limit paths and write responses default to the write database), and fall back to the write
+  database whenever the replica is unset, unreachable, slower than the bounded timeouts or replay lag
+  exceeds the 2-second budget or cannot be determined. A write response and any read by the acting
+  session inside the lag-budget pin window MUST come from the write database; `/health` pass/fail
+  MUST stay on the write database.
 
 ## Domain Model
 
@@ -1922,6 +1939,39 @@ an HTTP hop.
 - Magic links go through a `Mailer` port: Resend in production, console/no-op in development and tests.
 - Magic-link rate limits per email and per IP are stored in Postgres.
 
+### Member gateway (2026-12-26)
+
+The member mobile app specified in `member-registrations-mobile.md` (owner-approved 2026-12-26) uses
+its own namespaces on the same Express app and Vercel function, built on the shared in-process
+rewrite helper. It never shares the officer `/auth/*` or `/gateway/v1/*` namespaces, and the app
+never calls `/v1/*` directly.
+
+| Method | Path                   | Result                                                                                                                                                                                                                                                                                         |
+| ------ | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ALL`  | `/member-auth/*`       | Member SMS OTP request and verify, member identity (`me`) and logout: matches only an owned `member_contacts` phone/WhatsApp row, single-use short-lived hashed OTP at rest, Postgres per-phone and per-IP rate limits with no account enumeration, mints/validates/revokes the member session |
+| `ALL`  | `/member-gateway/v1/*` | Validate the member session (or an explicitly allowlisted anonymous route), enforce the member-safe `/v1` route allowlist, inject the bearer and derived actor server-side, rewrite in-process to `/v1/*`                                                                                      |
+
+- **Member sessions.** A successful OTP mints a revocable server-side session credential (hashed
+  in Postgres, 30-day idle lifetime with a 90-day absolute cap, sliding on use, automatic device
+  label; SMS OTP re-authentication after expiry), stored in OS secure storage and sent as a bearer —
+  never the API bearer and never a cookie. The officer portal's member record gains an audited
+  `Sessions` panel listing live sessions (label, created, last used) with revoke-one and revoke-all;
+  logout revokes the current session. There is no self-service account creation and the app creates
+  no member rows.
+- **Allowlist and anonymous routes.** The member gateway allows only an explicit allowlist of
+  member-safe `/v1` routes; unlisted routes are refused and no arbitrary URL is forwarded. Anonymous
+  routes (anonymous Activities browsing, visitor giving and anonymous registration) are explicitly
+  allowlisted, unauthenticated where the mobile spec permits, and carry their own Postgres rate
+  limits; anonymous Attendance stays member-only. A request without a valid member session outside
+  the anonymous allowlist is rejected.
+- **Bearer and actor.** The member gateway is the only member-app holder of `API_BEARER_TOKEN`; it
+  injects the bearer server-side and never returns it. Any client-supplied `X-Actor-Id` is discarded,
+  and on every write the gateway derives `X-Actor-Id = member:<memberNo>` from the authenticated
+  session. Presbyter actions stay authorised server-side by role facts and are refused without them.
+- **Own-member scoping.** Every member-scoped path or body `memberNo` is pinned to the session's own
+  member; a mismatch is refused and writes nothing. Personal-data responses keep
+  `Cache-Control: no-store`.
+
 ### Notifications
 
 Event notifications are their own contract: the rules, the closed code sets and the field names live in
@@ -2258,27 +2308,27 @@ sessions.
 
 ## Implementation Decisions
 
-| Concern         | Choice                                                                                                                                                                                                                    |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Runtime         | Node.js 24 LTS                                                                                                                                                                                                            |
-| Language        | TypeScript 5.9, `strict`, ESM                                                                                                                                                                                             |
-| HTTP            | Express 5                                                                                                                                                                                                                 |
-| Validation      | Zod 4                                                                                                                                                                                                                     |
-| Contract        | OpenAPI 3.1 generated from Zod via `z.toJSONSchema`                                                                                                                                                                       |
-| Database        | Postgres — Neon in production, PGlite in tests                                                                                                                                                                            |
-| Access layer    | `Db` port (`query`/`exec`/`transaction`) stays the seam; Drizzle is wired by ticket 02 as the CRUD smoke, and wider adoption is gated by the Series trial (03–04); attendance, occurrence and import queries stay raw SQL |
-| Migrations      | Embedded SQL applied by a tracked runner; the ORM never owns migrations                                                                                                                                                   |
-| Events storage  | `events` (parent), `event_recurrence_versions`/`exceptions`, `event_occurrences`; attendance keyed by occurrence                                                                                                          |
-| Money           | GHS, integer minor units (`bigint`)                                                                                                                                                                                       |
-| Idempotency     | Unique key on contributions; retry-safe generation, imports and callbacks                                                                                                                                                 |
-| Visitor privacy | Name plus hashed phone; no member record; receipt or reference returned                                                                                                                                                   |
-| Browser auth    | Same Express app: magic link via Resend, Postgres session, gateway router, bearer server-side, actor derived                                                                                                              |
-| Recurrence      | `rrule` package, dates handled as calendar dates                                                                                                                                                                          |
-| Date handling   | All defaults and "today" are UTC; the event `timezone` is an optional override                                                                                                                                            |
-| Testing         | Vitest 5 + Supertest 7 + PGlite                                                                                                                                                                                           |
-| Logging         | Pino 10 (JSON)                                                                                                                                                                                                            |
-| Lint / format   | ESLint 10 flat config + Prettier 3                                                                                                                                                                                        |
-| Package manager | npm 11, lockfile committed                                                                                                                                                                                                |
+| Concern         | Choice                                                                                                                                                                                                                                                                                                                                                   |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Runtime         | Node.js 24 LTS                                                                                                                                                                                                                                                                                                                                           |
+| Language        | TypeScript 5.9, `strict`, ESM                                                                                                                                                                                                                                                                                                                            |
+| HTTP            | Express 5                                                                                                                                                                                                                                                                                                                                                |
+| Validation      | Zod 4                                                                                                                                                                                                                                                                                                                                                    |
+| Contract        | OpenAPI 3.1 generated from Zod via `z.toJSONSchema`                                                                                                                                                                                                                                                                                                      |
+| Database        | Postgres — Neon in production, PGlite in tests; optional provider-managed read-only replica of the write primary via `DATABASE_READ_URL` (unset = single database; no NoSQL read store in R1)                                                                                                                                                            |
+| Access layer    | `Db` port (`query`/`exec`/`transaction`) stays the write/transaction seam; a narrow `ReadDb` read-query port backs allowlisted reads with write as the default (closed read allowlist); Drizzle is wired by ticket 02 as the CRUD smoke, and wider adoption is gated by the Series trial (03–04); attendance, occurrence and import queries stay raw SQL |
+| Migrations      | Embedded SQL applied by a tracked runner; the ORM never owns migrations                                                                                                                                                                                                                                                                                  |
+| Events storage  | `events` (parent), `event_recurrence_versions`/`exceptions`, `event_occurrences`; attendance keyed by occurrence                                                                                                                                                                                                                                         |
+| Money           | GHS, integer minor units (`bigint`)                                                                                                                                                                                                                                                                                                                      |
+| Idempotency     | Unique key on contributions; retry-safe generation, imports and callbacks                                                                                                                                                                                                                                                                                |
+| Visitor privacy | Name plus hashed phone; no member record; receipt or reference returned                                                                                                                                                                                                                                                                                  |
+| Browser auth    | Same Express app: magic link via Resend, Postgres session, gateway router, bearer server-side, actor derived                                                                                                                                                                                                                                             |
+| Recurrence      | `rrule` package, dates handled as calendar dates                                                                                                                                                                                                                                                                                                         |
+| Date handling   | All defaults and "today" are UTC; the event `timezone` is an optional override                                                                                                                                                                                                                                                                           |
+| Testing         | Vitest 5 + Supertest 7 + PGlite                                                                                                                                                                                                                                                                                                                          |
+| Logging         | Pino 10 (JSON)                                                                                                                                                                                                                                                                                                                                           |
+| Lint / format   | ESLint 10 flat config + Prettier 3                                                                                                                                                                                                                                                                                                                       |
+| Package manager | npm 11, lockfile committed                                                                                                                                                                                                                                                                                                                               |
 
 ### Why these choices
 
@@ -2372,6 +2422,83 @@ report and aggregate queries stay raw.
 - **Verification:** the existing behavioural tests pass unedited; new tests cover a contact conflict
   and link rule, coverage overlap, subscription end, and the append-only call path.
 
+### Member gateway and read/write database split (2026-12-26)
+
+Text-only amendment recording the settlements of `member-registrations-mobile.md` (owner-approved
+2026-12-26). The gateway and read-database split land in later Tier 2 rounds with their own wire and
+migration gates; no existing route, contract or migration changes here.
+
+- **Member gateway namespaces.** Member-app traffic uses `/member-auth/*` (SMS OTP request, verify,
+  `me`, logout) and `/member-gateway/v1/*` on the same Express app and Vercel function, built on the
+  shared in-process rewrite helper. It never shares officer `/auth/*` or `/gateway/v1/*`, and the app
+  never calls `/v1/*` directly.
+- **Member sessions and OTP.** Sign-in matches only an owned `member_contacts` phone/WhatsApp row; a
+  single-use, short-lived, hashed six-digit SMS OTP is rate-limited in Postgres per phone and per IP
+  with no account enumeration. A successful verify mints a revocable server-side member session
+  (hashed credential in Postgres, 30-day idle / 90-day absolute sliding lifetime, automatic device
+  label) sent as a bearer; the officer portal's member record gains an audited `Sessions` panel with
+  revoke-one and revoke-all; logout revokes the current session. There is no self-service account
+  creation and the app never creates member rows.
+- **Allowlist and anonymous routes.** `/member-gateway/v1/*` validates the member session and allows
+  only an explicit allowlist of member-safe `/v1` routes; unlisted routes are refused and no
+  arbitrary URL is forwarded. Anonymous routes (anonymous Activities browsing, visitor giving and
+  anonymous registration) are explicitly allowlisted, unauthenticated where the mobile spec permits,
+  and carry their own Postgres rate limits. Anonymous Attendance stays member-only.
+- **Bearer and actor.** The member gateway injects `API_BEARER_TOKEN` server-side and never returns
+  it; the app never holds the API bearer, and `EXPO_PUBLIC_*` carries only public identifiers. Any
+  client-supplied `X-Actor-Id` is discarded; on every write the gateway derives
+  `X-Actor-Id = member:<memberNo>` from the authenticated session. Presbyter actions are authorised
+  server-side by role facts and refused without them.
+- **Own-member scoping.** Every member-scoped path or body `memberNo` is pinned to the session's own
+  member; a mismatch is refused and writes nothing. Personal-data responses keep
+  `Cache-Control: no-store`.
+- **Optional read replica.** `DATABASE_URL` remains the only writable primary and the only database
+  the migration runner touches. An optional provider-managed read-only replica of that primary in
+  the same Neon project/region is reached through `DATABASE_READ_URL` (optional URL in
+  `src/config/env.ts`; unset = today's single-database system). A separate bounded `pg` read pool is
+  created only when it is set; `createApp` receives `writeDb` and `readDb`; `src/worker.ts` and
+  pg-boss stay write-only. A malformed URL fails boot; a valid but unreachable replica degrades at
+  runtime. Logs report `replica` or `single` mode. Previews use their own branch replica or leave
+  the variable unset, never the production read URL. No NoSQL read store is built or provisioned in
+  R1.
+- **`ReadDb` port.** `Db` stays the write/transaction seam; a narrow `ReadDb` (read `query` only, no
+  `exec`, `transaction` or mutating ORM) backs declared read-only repository methods. Writes and
+  transactions take `Db`; the database's read-only role is the backstop; there is no transparent
+  query proxy, SQL classifier or ORM middleware. The raw-SQL engine stays raw SQL; its pure read
+  methods take `ReadDb`.
+- **Closed read allowlist, write default.** Never on the read database: `/member-auth/*`, session
+  lookup/sliding update/revoke, device-token register/unregister, portal `Sessions` security reads,
+  USSD nonce/rate-limit counters, `ussd_sessions` create/load/touch/reset, idempotency
+  lookup/replay/commit, every mutation and `db.transaction` query, payment callbacks, write
+  responses, and any read of a row the same request changed. Eligible when the replica is set and
+  healthy: USSD domain reads after identity/session/rate-limit resolve on write (offerings/events,
+  payments and giving summaries, attendance status/day/period, welfare eligible services,
+  notifications inbox, profile); member gateway allowlisted GETs for those views; anonymous
+  Activities/offerings public reads; portal GET list/detail/report reads except security reads;
+  reports.
+- **Per-session write pin.** Write responses always come from the write database. The acting
+  member/USSD session is pinned to the write database for reads until the lag budget elapses: a
+  server-side pin timestamp is written on the member session row and the USSD session row inside the
+  same write transaction, read when the session is validated on write (every request). OTP verify
+  mints a session and the next request validates on write; revoked/signed-out sessions are rejected
+  on their next request; confirmation-reference/payment-status refetch, repeated commit/idempotency
+  and USSD headcount corrections stay write-pinned. Cross-device reads are unpinned; anonymous
+  callers have no pin; no client stickiness token and no per-LSN wait.
+- **2-second lag budget and fallback.** Reads route to the write database whenever measured replay
+  lag exceeds 2 seconds or cannot be determined; the pin window is the budget plus a small margin;
+  no stale banner or label is shown for replica-backed reads within budget. The write database is
+  the universal fallback when the replica is unconfigured (dev, tests, PGlite, Compose), unreachable,
+  slower than bounded read timeouts (~500 ms connect / ~1 s query), over the lag budget or
+  schema-behind, with a short degraded cool-down (~15 s) and a log/metric line per fallback.
+  `/health` pass/fail stays on the write database (replica/single mode is non-fatal detail); a down
+  write database is still `503 database_unavailable`. Replica failover is manual (unset
+  `DATABASE_READ_URL` and redeploy, or Neon PITR per `release-cutover.md`).
+- **Migrations.** `npm run db:migrate` runs only against the write database; the replica is never
+  migrated and stays read-only. Deploy order: migrate primary, verify replica schema catch-up
+  (`schema_migrations` max version and lag within budget), then deploy code; expand/contract
+  migration discipline; a replica whose schema ledger is behind is unavailable for reads (fallback
+  plus log/alert). Drizzle-vs-SQL drift check and forward-only rules are unchanged.
+
 ### Project layout
 
 ```
@@ -2402,6 +2529,16 @@ src/
   errors/               # domain errors + problem+json middleware
 ```
 
+**Future `mobile/` workspace (2026-12-26).** The approved mobile spec adds a React Native (Expo)
+workspace beside `ui/` once its implementation rounds begin; no `mobile/` directory exists in this
+pre-code round. Planned layout: `mobile/app/` (thin Expo Router route files) and `mobile/src/` with
+`theme/` (brand ramps and Fluent 2 tokens), `ui/` (token-first primitives), `api/` (generated
+`schema.d.ts`, typed gateway transport, query conventions), `auth/` (member session/OTP/device
+label), `features/<journey>/`, `copy/`, `e2e/` (Maestro flows, Playwright capture/verify) and
+`assets/`. `mobile/package.json` and the root lockfile land together; root scripts gain `mobile:*`
+and standalone `verify:mobile`, and `npm run format:check` chains mobile's `format:check`. See
+`documents/specs/member-registrations-mobile.md`.
+
 ## Testing Decisions
 
 1. **Domain unit tests** (pure, no database): contact normalisation, RRULE expansion and exceptions,
@@ -2420,6 +2557,26 @@ src/
 5. **Offering tests**: terms immutability, attach/detach, expiry versus a pending pledge, a visitor
    receipt with a hashed phone, contribution idempotency, pledge officer resolution and reminder
    deduplication.
+6. **Member gateway acceptance tests** (backend matrix in `member-registrations-mobile.md`):
+   `/member-auth/*` (OTP request/verify/me/logout, owned `member_contacts` phone/WhatsApp match only,
+   single-use short-lived hashed OTP at rest, Postgres per-phone and per-IP rate limits with no
+   account enumeration, 30-day-idle/90-day-absolute sliding session, device label,
+   logout/revocation, audited portal `Sessions` list/revoke-one/revoke-all); `/member-gateway/v1/*`
+   (member bearer only, explicit allowlist only — unlisted routes refused, anonymous routes
+   allowlisted and rate-limited, server API bearer injected and never returned, client `X-Actor-Id`
+   discarded and write actor `member:<memberNo>`, presbyter actions refused without server role
+   facts, every member-scoped path or body `memberNo` pinned to the session's own member and a
+   mismatch refused, personal-data responses `Cache-Control: no-store`); idempotency replays and
+   `409 idempotency_conflict` from the commit-key contract.
+7. **Read/write split tests.** PGlite stays one embedded database with `readDb` aliased to the write
+   handle (dev, tests, Compose keep `DATABASE_READ_URL` unset; CI has no streaming replica).
+   Spy/fake read-handle tests assert allowlisted read paths hit the read handle while OTP, sessions,
+   revoke, nonces, rate limits, idempotency, writes and transactions never do; tests cover
+   throwing/timing-out/over-budget/unset fallback and that the unset path never calls the replica; a
+   migration-order guard test asserts migrations touch only the write primary; `/health` stays on
+   the write database. The staging/manual replication smoke measures real lag and a
+   write-then-refetch flow, and the failover drill disables the replica, confirms smoke passes via
+   fallback, then unsets `DATABASE_READ_URL`.
 
 Tests assert external behaviour — responses, persisted rows, computed counts — not internal call
 sequences.
@@ -2429,6 +2586,22 @@ sequences.
 - Vercel Function, region pinned in `vercel.json` (`fra1`; change to the users' region).
 - Neon Postgres via the Vercel Marketplace integration; `DATABASE_URL` is injected as an environment
   variable. Use the **pooled** connection string.
+- **Optional read replica (`DATABASE_READ_URL`).** Unset by default (development, tests, PGlite and
+  Compose stay single-database); when set it is the **pooled** read-only replica string of the same
+  Neon project/region. It is optional and never required; a malformed URL fails boot, a valid but
+  unreachable replica degrades at runtime to the write database. `DATABASE_URL` remains the only
+  writable primary and the only database `npm run db:migrate` touches. Deploy order: migrate primary,
+  verify replica schema catch-up (`schema_migrations` max version and lag within budget), then deploy
+  code; expand/contract migration discipline; a replica behind on its schema ledger is unavailable
+  for reads (fallback plus log/alert). Logs report `replica` or `single`; `/health` pass/fail stays on
+  the write database. Previews use their own branch replica or leave it unset — never the production
+  read URL. The member gateway (`/member-auth/*`, `/member-gateway/v1/*`) is mounted on the same
+  app/Vercel function; its server-side API bearer is the existing `API_BEARER_TOKEN`, never exposed
+  to the app.
+- **Member app origin.** The mobile app is configured only with public `EXPO_PUBLIC_GATEWAY_URL` (the
+  origin for `/member-auth/*` and `/member-gateway/v1/*`) and build/profile identifiers; no API
+  bearer, session secret or provider key is in `EXPO_PUBLIC_*` or the bundle, and local `.env.local`
+  is ignored.
 - `API_BEARER_TOKEN` is required in production.
 - `VISITOR_PHONE_PEPPER` (at least 16 characters) is required in production for the visitor-phone
   HMAC; development and tests may use a local default, and rotating it changes every stored hash.
@@ -2528,3 +2701,9 @@ exists`) is retained**, so the `true` requirements apply only once a future aggr
   `GET /v1/members/{memberNo}/contacts` was never added, so contact values are readable only through
   the member detail, which the UI's contacts dialog reads with the query issued only while that dialog
   is open (UI spec FR-78, amended the same day).
+- **2026-12-26** — Mobile pre-code amendment (text only; no behaviour change): records the
+  `/member-auth/*` + `/member-gateway/v1/*` member gateway and the optional `DATABASE_READ_URL` /
+  `ReadDb` read-database seam settled in the owner-approved
+  `documents/specs/member-registrations-mobile.md` (2026-12-26). Adds NFR-9, the Member gateway
+  contract section, the implementation, testing, deployment and future `mobile/` layout notes. No
+  existing route, contract or migration changes.

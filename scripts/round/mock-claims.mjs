@@ -104,9 +104,9 @@ export function parseHeadings(text) {
   return headings;
 }
 
-/** The AC id a heading declares, e.g. `### AC-7a: ...` → `AC-7a`; otherwise null. */
+/** The AC id a heading declares, e.g. `### AC-7a: ...` → `AC-7a`, `### AC-MOB-87: ...` → `AC-MOB-87`; otherwise null. */
 export function acIdOf(heading) {
-  const match = /^(AC-\d+[a-z]?)\b/i.exec(heading.text);
+  const match = /^(AC-(?:MOB-)?\d+[a-z]?)\b/i.exec(heading.text);
   return match ? match[1] : null;
 }
 
@@ -125,7 +125,7 @@ export function resolveAnchor(text, anchor) {
   const headings = parseHeadings(text);
   const wanted = normalizeLabel(anchor);
   if (!wanted) return null;
-  const wantedAc = /^ac-\d+[a-z]?$/i.test(wanted) ? wanted : null;
+  const wantedAc = /^ac-(?:mob-)?\d+[a-z]?$/i.test(wanted) ? wanted : null;
 
   for (const heading of headings) {
     const acId = acIdOf(heading);

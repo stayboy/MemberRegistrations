@@ -25,6 +25,7 @@ jobs:
     outputs:
       docs: ${{ steps.lanes.outputs.docs }}
       ui: ${{ steps.lanes.outputs.ui }}
+      mobile: ${{ steps.lanes.outputs.mobile }}
 
     steps:
       - uses: actions/checkout@v5
@@ -47,6 +48,7 @@ jobs:
         run: |
           echo "docs=false" >> "$GITHUB_OUTPUT"
           echo "ui=true" >> "$GITHUB_OUTPUT"
+          echo "mobile=true" >> "$GITHUB_OUTPUT"
           node scripts/ci/classify-lanes.mjs >> "$GITHUB_OUTPUT"
 
   verify:
@@ -161,3 +163,62 @@ jobs:
       - name: UI e2e lane no-op
         if: needs.changes.outputs.ui == 'false'
         run: echo "No ui/** path or shared input changed; the UI e2e lane is a no-op."
+
+  # The mobile app workspace (mobile/**) has its own Expo / jest-expo gate. The job
+  # is always created so the required check is never skipped; heavy steps are no-ops
+  # when the lane is unselected or the workspace is not present yet (the pre-code PR
+  # touches shared inputs before mobile/ lands).
+  mobile:
+    name: mobile
+    runs-on: ubuntu-latest
+    needs: changes
+    # The image tag must track the root `playwright` devDependency version.
+    container:
+      image: mcr.microsoft.com/playwright:v1.64.1-noble
+      options: --ipc=host
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+      # verify:mobile is the settled standalone mobile gate: format:check, lint, typecheck,
+      # tests, contract-drift, `expo export --platform web` and Playwright baseline verify.
+      - name: Mobile verify
+        if: needs.changes.outputs.mobile != 'false' && hashFiles('mobile/package.json') != ''
+        run: npm run verify:mobile
+      - name: Mobile lane no-op
+        if: needs.changes.outputs.mobile == 'false' || hashFiles('mobile/package.json') == ''
+        run: echo "No mobile/** path or shared input changed, or the mobile workspace is not present yet; the mobile lane is a no-op."
+
+  # One Maestro smoke flow on an Android debug build against the deterministic local
+  # fixture gateway: launch, OTP sign-in, inbox open, one presbyter-gated surface and
+  # the offline banner. It runs on API 26 (Android 8) where the runner supports it, or
+  # the lowest supported API level with the reason recorded. Always created; no-op
+  # while the mobile workspace is absent.
+  mobile-e2e:
+    name: mobile-e2e
+    runs-on: ubuntu-latest
+    needs: changes
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+      # Maestro targets API 26 (Android 8) where the runner supports it, or the lowest
+      # supported API level with the reason recorded.
+      - name: Mobile e2e (Maestro Android smoke)
+        if: needs.changes.outputs.mobile != 'false' && hashFiles('mobile/package.json') != ''
+        run: npm run mobile:e2e
+      - name: Mobile e2e lane no-op
+        if: needs.changes.outputs.mobile == 'false' || hashFiles('mobile/package.json') == ''
+        run: echo "No mobile/** path or shared input changed, or the mobile workspace is not present yet; the mobile e2e lane is a no-op."

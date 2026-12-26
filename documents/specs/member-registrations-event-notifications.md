@@ -3340,8 +3340,19 @@ event_not_active`, slot validation, the frozen pointer, idempotency, a re-freeze
 
 ## Out of Scope
 
-- **A native mobile app or public member web portal.** The inbox API is designed for it; the client is not built.
-- **Push notifications** (APNs/FCM/Web Push).
+- **A native mobile app or public member web portal.** ~~The inbox API is designed for it; the client is not built.~~
+  **Superseded 2026-12-26** by `documents/specs/member-registrations-mobile.md` (owner-approved 2026-12-26),
+  which specifies the native mobile app; a public member web portal beyond that app is not built.
+- **Push notifications** (APNs/FCM/Web Push). **Superseded 2026-12-26** by
+  `documents/specs/member-registrations-mobile.md` (owner-approved 2026-12-26): push for event notifications is a
+  normal `push` delivery channel in this fan-out pipeline — same templates, audience resolution, skip precedence,
+  pg-boss retry/dead-letter and delivery log; the inbox stays the system of record; the payload is a content-free
+  nudge; transport is direct FCM (Android) and APNs (iOS) behind a server-side `PushSender` port; device tokens are
+  session-scoped; event/period mutes (including narrowed kinds), cadence and `push` channel blocks in
+  `member_channel_blocks` apply, with no guardian fallback (the member's own registered devices only,
+  `skipped/no_contact` when none). Permitted-when-ready,
+  not R1-committed; production push stays disabled until provider terms and the §16 Lane-A approval of the mobile
+  packages are recorded.
 - **Two-way replies, inbound WhatsApp/SMS, delivery receipts and provider webhooks.** A provider 2xx is the delivery
   fact.
 - **A/B testing, send-time optimisation and per-member personalisation beyond the closed variable set.** The
@@ -3874,7 +3885,8 @@ reader should not have to guess which subscription is meant.
 - Whether a retry of a failed delivery re-evaluates mutes and blocks set after the failure.
 - A monthly SMS spend cap or budget alarm.
 - A ministry or category mute scope (follow-up 19).
-- Push notifications.
+- Push notifications — amended 2026-12-26: permitted-when-ready as a normal `push` delivery channel under
+  `documents/specs/member-registrations-mobile.md` (owner-approved 2026-12-26); not R1-committed.
 
 ### Mock
 
@@ -3913,6 +3925,16 @@ migration and API rounds and are exempt, because none of them alters a screen.
   tripwire over an untracked artefact, not proof.
 
 ## Change log
+
+- **2026-12-26 (mobile supersede note; owning-spec amendment).** The Out-of-Scope bullets "A native mobile app
+  or public member web portal" and "Push notifications (APNs/FCM/Web Push)" are superseded by
+  `documents/specs/member-registrations-mobile.md` (owner-approved 2026-12-26): the native mobile app is
+  specified there, and push for event notifications is a normal `push` delivery channel in this pipeline
+  (same plan revisions/templates, audience resolution, skip precedence, pg-boss retry/dead-letter and delivery
+  log; inbox system of record; content-free nudge; direct FCM/APNs behind the `PushSender` port; session-scoped
+  device tokens; mutes/cadence/`push` channel blocks apply; no guardian fallback), permitted-when-ready and not
+  R1-committed. The Deferred-decisions bullet records the same amendment. No other rule changes; no push or
+  mobile code lands with this text-only amendment.
 
 - **2026-12-23 (trigger instances; occurrence-media spec).** Vocabulary gains **Trigger instance**:
   slot-less occurrence trigger kinds `occurrence_opened`, `activity_start`, `media_posted` run through the
