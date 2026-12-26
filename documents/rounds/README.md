@@ -101,6 +101,12 @@ UI branch) sums its chains, and one `sync` after a merge is its own brief.
 arithmetic, so the policy wins if they ever differ. An `Actor` of `parent` carries the reason the
 seat could not run that verb, and a variant switch carries its `fallbackReason`.
 
+## Cost ledger
+
+| Seat class | Model | Outcome | Wall-clock | Tokens | Skills loaded |
+| ---------- | ----- | ------- | ---------- | ------ | ------------- |
+| ...        | ...   | ...     | ...        | ...    | ...           |
+
 ## Introduction
 
 | Package@major | Licence (SPDX) | Approval |
@@ -153,6 +159,8 @@ One row per criterion: met/not met, evidence (`file:line` or test name), and the
 
 Scope changes, skipped gates, residuals.
 ```
+
+**Cost ledger.** Every round doc carries `## Cost ledger` with one row per seat dispatch (probes, workers, reviewers, protected writers, git and publish executors), six columns: seat class, model, outcome (including `failed-limit`), wall-clock if known, tokens or `unreported`, and skills loaded. The unit is **dispatches per finished task per class** — grill: the round delivered with a whole frontier; worker: the diff accepted (or findings answered at Tier 0); reviewer: the verdict issued (a REWORK counts as finished work); git-executor: the verb result verified; publish: the stack healthy; parent: the round accepted. Retries are counted separately; tokens are `unreported` where the harness does not expose them and are never fabricated. A seat dispatch is never called a billable action (that term is reserved for vendor-metered product actions; decision 28 of the assistant spec). The first three ledger rounds are the baseline; no AC states a percentage saving. `check-round` R10 and its meta test check the heading and six-column shape once the guard lands (R4 of the assistant action-count amendment); earlier round docs are not backfilled. No new durable file is created — the round docs and git history are the record.
 
 `Review rounds` and `Gate runs in parent` are counters, and they are self-reported. The `gate-run`
 signature is the exception: the gate runner prints it and the round doc must paste it verbatim.
