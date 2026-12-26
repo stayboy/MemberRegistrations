@@ -1,6 +1,6 @@
 import { ConflictError, NotFoundError, ValidationError } from '../errors/domain-errors.js';
 import { todayIn } from '../domain/series.js';
-import type { DbClient, Row } from '../db/sql.js';
+import type { ReadDb, Row } from '../db/sql.js';
 
 /**
  * Shared occurrence context for the occurrence-media authoring repos: one
@@ -30,7 +30,7 @@ export interface OccurrenceContextRow extends Row {
 }
 
 export async function loadOccurrenceContext(
-  client: DbClient,
+  client: ReadDb,
   eventId: string,
   occurrenceId: string,
 ): Promise<OccurrenceContextRow> {

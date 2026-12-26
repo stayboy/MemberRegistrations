@@ -1,5 +1,5 @@
 import { desc, eq } from 'drizzle-orm';
-import type { Db, Row } from '../db/sql.js';
+import type { Db, ReadDb, Row } from '../db/sql.js';
 import { shepherdingCalls } from '../db/schema.js';
 import { ageInYears } from '../domain/age.js';
 import { assertDate } from '../domain/contacts.js';
@@ -247,7 +247,10 @@ function reasonOf(value: string | null | undefined, required: boolean): string |
 }
 
 export class ShepherdingRepository {
-  constructor(private readonly db: Db) {}
+  constructor(
+    private readonly db: Db,
+    private readonly readDb: ReadDb = db,
+  ) {}
 
   async assign(input: AssignmentInput, actor: string): Promise<AssignmentDto> {
     const officer = await this.requireOfficer(input.officerMemberNo);
@@ -428,7 +431,7 @@ export class ShepherdingRepository {
     const officer = await this.requireOfficer(officerMemberNo);
     const { from, to } = normalizeWindow(window);
 
-    const rows = await this.db.query<{
+    const rows = await this.readDb.query<{
       assignment_id: string;
       assigned_on: string;
       member_no: string;
@@ -535,18 +538,18 @@ export class ShepherdingRepository {
   }
 
   async listOfficers(window?: WindowInput): Promise<OfficerDto[]> {
-    return this.officerRows(window);
+    return this.officerRows(this.readDb, window);
   }
 
   async report(window?: WindowInput): Promise<ReportDto> {
     const { from, to } = normalizeWindow(window);
-    const officers = await this.officerRows(window);
+    const officers = await this.officerRows(this.readDb, window);
 
-    const [active] = await this.db.query<{ count: number }>(
+    const [active] = await this.readDb.query<{ count: number }>(
       'select count(*)::int as count from members where archived_at is null and purged_at is null',
     );
 
-    const statusRows = await this.db.query<{ still_in_church: StillInChurch; count: number }>(
+    const statusRows = await this.readDb.query<{ still_in_church: StillInChurch; count: number }>(
       `select l.still_in_church, count(*)::int as count
        from shepherding_assignments a
        join members m on m.id = a.member_id
@@ -597,8 +600,8 @@ export class ShepherdingRepository {
   async forMember(memberNo: string): Promise<MemberShepherdingDto> {
     const member = await this.requireActiveMember(memberNo);
 
-    const assignments = await this.loadAssignments(member.id);
-    const calls = await this.loadCallsForMember(member.id);
+    const assignments = await this.loadAssignments(this.readDb, member.id);
+    const calls = await this.loadCallsForMember(this.readDb, member.id);
     const summary = summariseCalls(calls);
     const current = assignments.find((assignment) => assignment.ended_on === null);
 
@@ -659,8 +662,8 @@ export class ShepherdingRepository {
     calls: OverviewCallsDto;
   }> {
     const [assignments, calls] = await Promise.all([
-      this.loadAssignments(memberId),
-      this.loadCallsForMember(memberId),
+      this.loadAssignments(this.readDb, memberId),
+      this.loadCallsForMember(this.readDb, memberId),
     ]);
     const current = assignments.find((assignment) => assignment.ended_on === null);
 
@@ -686,8 +689,8 @@ export class ShepherdingRepository {
 
   // -- internals -----------------------------------------------------------
 
-  private async loadAssignments(memberId: string): Promise<AssignmentRow[]> {
-    return this.db.query<AssignmentRow>(
+  private async loadAssignments(db: ReadDb, memberId: string): Promise<AssignmentRow[]> {
+    return db.query<AssignmentRow>(
       `select a.id, a.assigned_on, a.ended_on, a.reason, a.ended_reason,
               o.member_no as officer_member_no, o.first_name, o.last_name, o.gender, o.dob
        from shepherding_assignments a
@@ -698,10 +701,10 @@ export class ShepherdingRepository {
     );
   }
 
-  private async officerRows(window?: WindowInput): Promise<OfficerDto[]> {
+  private async officerRows(db: ReadDb, window?: WindowInput): Promise<OfficerDto[]> {
     const { from, to } = normalizeWindow(window);
 
-    const rows = await this.db.query<{
+    const rows = await db.query<{
       officer_member_no: string;
       first_name: string | null;
       last_name: string | null;
@@ -806,9 +809,10 @@ export class ShepherdingRepository {
   }
 
   private async loadCallsForMember(
+    db: ReadDb,
     memberId: string,
   ): Promise<Array<CallDto & { officerMemberNo: string }>> {
-    const rows = await this.db.query<{
+    const rows = await db.query<{
       id: string;
       assignment_id: string;
       called_on: string;

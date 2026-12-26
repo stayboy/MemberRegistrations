@@ -48,6 +48,10 @@ const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(3000),
   DATABASE_URL: z.string().url().optional(),
+  // Optional pooled read-only replica of the same write primary; unset keeps
+  // single-database mode. Never required; a malformed URL fails boot and a
+  // valid but unreachable replica degrades to the write database at runtime.
+  DATABASE_READ_URL: z.string().url().optional(),
   API_BEARER_TOKEN: z.string().min(8).optional(),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   AUTH_MAGIC_LINK_TTL_MINUTES: z.coerce.number().int().positive().default(15),

@@ -1,4 +1,4 @@
-import type { DbClient, Row } from '../db/sql.js';
+import type { ReadDb, Row } from '../db/sql.js';
 import type { Cadence, SkipKind } from '../domain/notifications/skip.js';
 import { cadenceAllows, evaluateSkip } from '../domain/notifications/skip.js';
 import { DELIVERY_CHANNELS } from '../domain/notifications/recipients.js';
@@ -60,7 +60,7 @@ const CANDIDATE_SQL = `
 `;
 
 async function cadenceFrame(
-  client: DbClient,
+  client: ReadDb,
   row: CandidateRow,
   instanceId: string,
 ): Promise<{ hasStarts: boolean; hasLast: boolean; isFirst: boolean; isLast: boolean }> {
@@ -97,10 +97,7 @@ function isoDate(value: Date | string): string {
  * skip gates evaluated at each send's own instant. Quiet-held sends stay on
  * their slot date. Soonest first with deterministic ties.
  */
-export async function listUpcomingSends(
-  db: DbClient,
-  memberNo: string,
-): Promise<UpcomingSendRow[]> {
+export async function listUpcomingSends(db: ReadDb, memberNo: string): Promise<UpcomingSendRow[]> {
   const [caller] = await db.query<{ id: string }>(
     `select id from members
       where lower(member_no) = lower($1) and archived_at is null and purged_at is null`,

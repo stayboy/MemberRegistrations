@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { ConflictError, NotFoundError, ValidationError } from '../errors/domain-errors.js';
-import type { Db, DbClient, Row } from '../db/sql.js';
+import type { Db, ReadDb, Row } from '../db/sql.js';
 import { displayName } from './notification-plans.js';
 import { encodeCursor, decodeCursor, cursorTimestampSchema } from './cursors.js';
 import { EVENT_PERIOD_IDS, type EventPeriodId } from '../schemas/events.js';
@@ -83,6 +83,8 @@ export interface NotificationPreferenceRepositoryOptions {
   senders?: Senders;
   logger?: Pick<import('pino').Logger, 'warn'>;
   inboxPageSize?: number;
+  /** Optional read handle for the pure-read settings/inbox/list methods; defaults to write. */
+  readDb?: ReadDb;
 }
 
 const CADENCES: readonly PreferenceCadence[] = ['all', 'essential', 'minimal'];
@@ -169,7 +171,7 @@ interface MemberRow extends Row {
 }
 
 /** `select` for the member behind a `memberNo`; a missing member is a 404. */
-async function memberByNo(db: DbClient, memberNo: string): Promise<MemberRow> {
+async function memberByNo(db: ReadDb, memberNo: string): Promise<MemberRow> {
   const [row] = await db.query<MemberRow>(
     `select id, member_no, first_name, last_name, other_names
        from members
@@ -327,6 +329,7 @@ export class NotificationPreferenceRepository {
   private readonly senders: Senders;
   private readonly logger: Pick<import('pino').Logger, 'warn'> | undefined;
   private readonly inboxPageSize: number;
+  private readonly readDb: ReadDb;
 
   constructor(
     private readonly db: Db,
@@ -335,6 +338,7 @@ export class NotificationPreferenceRepository {
     this.senders = options.senders ?? { email: null, whatsapp: null, sms: null };
     this.logger = options.logger;
     this.inboxPageSize = options.inboxPageSize ?? 50;
+    this.readDb = options.readDb ?? db;
   }
 
   /**
@@ -343,7 +347,7 @@ export class NotificationPreferenceRepository {
    * (the sweep revokes them with `revoked_by = 'system'`).
    */
   async list(now: Date = new Date()): Promise<NotificationPreferenceRow[]> {
-    const mutes = await this.db.query<MuteRow>(
+    const mutes = await this.readDb.query<MuteRow>(
       `select ${MUTE_COLUMNS}
          from notification_mutes mu
          join members m on m.id = mu.member_id
@@ -351,7 +355,7 @@ export class NotificationPreferenceRepository {
         order by mu.created_at, mu.id`,
       [now],
     );
-    const blocks = await this.db.query<BlockRow>(
+    const blocks = await this.readDb.query<BlockRow>(
       `select ${BLOCK_COLUMNS}
          from member_channel_blocks b
          join members m on m.id = b.member_id
@@ -364,8 +368,16 @@ export class NotificationPreferenceRepository {
 
   /** The drawer's settings line and the same live rows, named with row ids (FR-51). */
   async settingsFor(memberNo: string, now: Date = new Date()): Promise<MemberNotificationSettings> {
-    const member = await memberByNo(this.db, memberNo);
-    const [setting] = await this.db.query<{
+    return this.settingsForOn(this.readDb, memberNo, now);
+  }
+
+  private async settingsForOn(
+    db: ReadDb,
+    memberNo: string,
+    now: Date = new Date(),
+  ): Promise<MemberNotificationSettings> {
+    const member = await memberByNo(db, memberNo);
+    const [setting] = await db.query<{
       cadence: string;
       updated_at: Date | string | null;
       quiet_from: string | null;
@@ -378,7 +390,7 @@ export class NotificationPreferenceRepository {
         where member_id = $1`,
       [member.id],
     );
-    const mutes = await this.db.query<MuteRow>(
+    const mutes = await db.query<MuteRow>(
       `select ${MUTE_COLUMNS}
          from notification_mutes mu
          join members m on m.id = mu.member_id
@@ -386,7 +398,7 @@ export class NotificationPreferenceRepository {
         order by mu.created_at, mu.id`,
       [member.id, now],
     );
-    const blocks = await this.db.query<BlockRow>(
+    const blocks = await db.query<BlockRow>(
       `select ${BLOCK_COLUMNS}
          from member_channel_blocks b
          join members m on m.id = b.member_id
@@ -447,7 +459,7 @@ export class NotificationPreferenceRepository {
       );
     });
 
-    return this.settingsFor(memberNo, now);
+    return this.settingsForOn(this.db, memberNo, now);
   }
 
   /**
@@ -565,7 +577,7 @@ export class NotificationPreferenceRepository {
         );
       }
     });
-    return this.settingsFor(memberNo, now);
+    return this.settingsForOn(this.db, memberNo, now);
   }
 
   /**
@@ -990,7 +1002,7 @@ export class NotificationPreferenceRepository {
     cursor: string | undefined,
     limit?: number,
   ): Promise<NotificationInboxList> {
-    const member = await memberByNo(this.db, memberNo);
+    const member = await memberByNo(this.readDb, memberNo);
     const pageSize = limit ?? this.inboxPageSize;
     const params: unknown[] = [member.id];
     const where: string[] = [`g.member_id = $1`];
@@ -1018,7 +1030,7 @@ export class NotificationPreferenceRepository {
     }
 
     params.push(pageSize + 1);
-    const rows = await this.db.query<InboxRow>(
+    const rows = await this.readDb.query<InboxRow>(
       `select ${INBOX_COLUMNS}
          from notification_messages g
          left join notification_slot_instances i on i.id = g.instance_id
@@ -1032,7 +1044,7 @@ export class NotificationPreferenceRepository {
     // The whole inbox's pending total, computed independently of the page: a
     // cursor past the last message returns no rows, and the total must still be
     // the member's unread count on every page (N-10).
-    const [pending] = await this.db.query<{ n: number }>(
+    const [pending] = await this.readDb.query<{ n: number }>(
       `select count(*)::int as n
          from notification_messages
         where member_id = $1 and read_at is null`,

@@ -1,7 +1,7 @@
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool, types, type PoolClient } from 'pg';
 import * as schema from './schema.js';
-import type { Db, DbClient, Row } from './sql.js';
+import type { Db, DbClient, ReadDb, Row } from './sql.js';
 
 // Calendar dates stay strings: a JS Date would reintroduce the timezone bug
 // that date-only storage exists to avoid.
@@ -38,6 +38,30 @@ export function createPgDb(connectionString: string): Db {
       } finally {
         connection.release();
       }
+    },
+    close: () => pool.end(),
+  };
+}
+
+/**
+ * Optional read-replica adapter: a small separate pool with bounded connect
+ * (~500 ms) and query (~1 s) timeouts. It exposes read `query` only; the
+ * replica's read-only role is the backstop, never app dual writes.
+ */
+export function createPgReadDb(connectionString: string): ReadDb & { close(): Promise<void> } {
+  const pool = new Pool({
+    connectionString,
+    max: 3,
+    idleTimeoutMillis: 10_000,
+    connectionTimeoutMillis: 500,
+    query_timeout: 1_000,
+    statement_timeout: 1_000,
+  });
+
+  return {
+    async query<T extends Row = Row>(text: string, params?: readonly unknown[]): Promise<T[]> {
+      const result = await pool.query(text, params ? [...params] : undefined);
+      return result.rows as T[];
     },
     close: () => pool.end(),
   };

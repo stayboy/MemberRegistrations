@@ -62,7 +62,7 @@ import type {
   NotificationSummary,
 } from '../schemas/notifications.js';
 import type { Queue } from '../queue/port.js';
-import type { Db, DbClient, Row } from '../db/sql.js';
+import type { Db, DbClient, ReadDb, Row } from '../db/sql.js';
 import {
   eventPeriodId,
   preferenceStates,
@@ -1464,7 +1464,7 @@ interface GridFilter {
 }
 
 async function pageGrid(
-  db: Db,
+  db: ReadDb,
   filter: GridFilter,
   fixed: { memberNo?: string; planId?: string } = {},
 ): Promise<{ items: NotificationDeliveryRow[]; nextCursor?: string }> {
@@ -1953,6 +1953,7 @@ export class NotificationDeliveryRepository {
     private readonly publicBaseUrl: string = DEFAULT_PUBLIC_BASE_URL,
     /** The shortened first-party media-link origin (Q17/Q20). */
     private readonly mediaShortBaseUrl: string = DEFAULT_PUBLIC_BASE_URL,
+    private readonly readDb: ReadDb = db,
   ) {}
 
   retry(id: string, actor: string, now: Date = new Date()): Promise<NotificationDelivery> {
@@ -2006,7 +2007,7 @@ export class NotificationDeliveryRepository {
     to?: string;
     cursor?: string;
   }): Promise<{ items: NotificationDeliveryRow[]; nextCursor?: string }> {
-    return pageGrid(this.db, query);
+    return pageGrid(this.readDb, query);
   }
 
   /** One member's delivery rows (FR-51's Deliveries tab), the grid's row shape. */
@@ -2016,12 +2017,12 @@ export class NotificationDeliveryRepository {
     status?: NotificationDeliveryStatusFilter,
   ): Promise<{ items: NotificationDeliveryRow[]; nextCursor?: string }> {
     // The member is the 404: an unknown memberNo is not an empty page.
-    const [member] = await this.db.query<{ id: string }>(
+    const [member] = await this.readDb.query<{ id: string }>(
       `select id from members where lower(member_no) = lower($1)`,
       [memberNo],
     );
     if (!member) throw new NotFoundError(`Member ${memberNo} was not found`);
-    return pageGrid(this.db, { cursor, status }, { memberNo });
+    return pageGrid(this.readDb, { cursor, status }, { memberNo });
   }
 
   /**
@@ -2040,7 +2041,7 @@ export class NotificationDeliveryRepository {
       cursor?: string;
     },
   ): Promise<{ items: NotificationDeliveryRow[]; nextCursor?: string }> {
-    const [event] = await this.db.query<{ plan_id: string | null }>(
+    const [event] = await this.readDb.query<{ plan_id: string | null }>(
       `select p.id as plan_id
          from events e
          left join notification_plans p on p.event_id = e.id
@@ -2049,7 +2050,7 @@ export class NotificationDeliveryRepository {
     );
     if (!event) throw new NotFoundError(`Event ${eventId} was not found`);
     if (event.plan_id === null) return { items: [] };
-    return pageGrid(this.db, query, { planId: event.plan_id });
+    return pageGrid(this.readDb, query, { planId: event.plan_id });
   }
 
   /**
@@ -2061,7 +2062,7 @@ export class NotificationDeliveryRepository {
    * a retry can fix - and never a fifth partition.
    */
   async summary(from: string, to: string): Promise<NotificationSummary> {
-    const rows = await this.db.query<{
+    const rows = await this.readDb.query<{
       channel: DeliveryChannel;
       sent: number;
       skipped: number;

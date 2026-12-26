@@ -1,6 +1,6 @@
 import { ageInYears } from '../domain/age.js';
 import { memberMatchesEventAudiences } from '../domain/event-audiences.js';
-import type { DbClient, Row } from '../db/sql.js';
+import type { ReadDb, Row } from '../db/sql.js';
 import { audienceMember } from './audience-members.js';
 import { audienceRules, eventAudiences } from './event-audiences.js';
 
@@ -19,7 +19,7 @@ interface ViewerRow extends Row {
   dob: string | null;
 }
 
-export async function memberViewer(db: DbClient, memberNo: string): Promise<ViewerRow | null> {
+export async function memberViewer(db: ReadDb, memberNo: string): Promise<ViewerRow | null> {
   const [row] = await db.query<ViewerRow>(
     `select id, dob::text as dob
        from members
@@ -30,7 +30,7 @@ export async function memberViewer(db: DbClient, memberNo: string): Promise<View
 }
 
 export async function directGuardianChildIds(
-  db: DbClient,
+  db: ReadDb,
   guardianMemberId: string,
 ): Promise<string[]> {
   const rows = await db.query<{ id: string }>(
@@ -52,7 +52,7 @@ export async function directGuardianChildIds(
  * direct guardian of an under-18 member who matches there.
  */
 export async function occurrenceVisibleToMember(
-  db: DbClient,
+  db: ReadDb,
   viewerMemberId: string,
   eventId: string,
   occurrenceDate: string,
@@ -77,7 +77,7 @@ export async function occurrenceVisibleToMember(
 
 /** The same A-4 check when the viewer's AudienceMember was already loaded (USSD). */
 export async function occurrenceVisibleViaDirectMinor(
-  db: DbClient,
+  db: ReadDb,
   viewerMemberId: string,
   eventId: string,
   occurrenceDate: string,

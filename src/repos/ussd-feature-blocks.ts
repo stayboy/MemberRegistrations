@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { ConflictError, ValidationError } from '../errors/domain-errors.js';
 import { sqlState } from '../errors/sqlstate.js';
-import type { Db, DbClient, Row } from '../db/sql.js';
+import type { Db, ReadDb, Row } from '../db/sql.js';
 import type {
   UssdMenuAuditEntry,
   UssdMenuBlockResult,
@@ -57,7 +57,7 @@ function toAudit(row: AuditRow): UssdMenuAuditEntry {
 }
 
 /** Every currently blocked child screen key. */
-export async function listBlockedScreenKeys(client: DbClient): Promise<Set<UssdScreenKey>> {
+export async function listBlockedScreenKeys(client: ReadDb): Promise<Set<UssdScreenKey>> {
   const rows = await client.query<{ screen_key: string }>(
     'select screen_key from ussd_screen_blocks where blocked = true',
   );
@@ -68,7 +68,7 @@ export async function listBlockedScreenKeys(client: DbClient): Promise<Set<UssdS
   return blocked;
 }
 
-export async function readUssdMenu(db: DbClient): Promise<UssdMenuLanding> {
+export async function readUssdMenu(db: ReadDb): Promise<UssdMenuLanding> {
   const blocked = await listBlockedScreenKeys(db);
   const auditRows = await db.query<AuditRow>(
     `select id, batch_id, screen_key, domain, blocked, actor, reason, at

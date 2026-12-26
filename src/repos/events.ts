@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import type { Db, DbClient, Row } from '../db/sql.js';
+import type { Db, DbClient, ReadDb, Row } from '../db/sql.js';
 import {
   ConflictError,
   NotFoundError,
@@ -749,7 +749,7 @@ function etagFor(row: EventRowCore): string {
   return `"e${createHash('sha256').update(payload).digest('hex').slice(0, 24)}"`;
 }
 
-async function audienceIdFor(db: DbClient, presbyterOnly: boolean): Promise<string> {
+async function audienceIdFor(db: ReadDb, presbyterOnly: boolean): Promise<string> {
   const systemKey = presbyterOnly ? 'presbyters' : 'everyone';
   const [audience] = await db.query<{ id: string }>(
     'select id from audiences where system_key = $1',
@@ -816,7 +816,7 @@ async function mintParentEventNo(db: DbClient, year: number): Promise<string> {
 }
 
 async function loadAudience(
-  db: DbClient,
+  db: ReadDb,
   id: string,
 ): Promise<{ id: string; active: boolean; rule: AudienceRule } | null> {
   const [row] = await db.query<{ id: string; active: boolean; rule: unknown }>(
@@ -831,7 +831,7 @@ async function loadAudience(
  * The ministry the legacy projection names, or null when the code no longer
  * resolves. The projection itself is `legacyProjection` in the domain module.
  */
-async function ministryIdFor(db: DbClient, code: string): Promise<string | null> {
+async function ministryIdFor(db: ReadDb, code: string): Promise<string | null> {
   const [ministry] = await db.query<{ id: string }>(
     'select id from ministries where lower(code) = lower($1)',
     [code],
@@ -841,7 +841,7 @@ async function ministryIdFor(db: DbClient, code: string): Promise<string | null>
 
 /** The label a projected ministry code renders as; reference data is never deleted. */
 async function ministryByCode(
-  db: DbClient,
+  db: ReadDb,
   code: string,
 ): Promise<{ code: string; name: string } | null> {
   const [ministry] = await db.query<{ code: string; name: string }>(
@@ -853,7 +853,7 @@ async function ministryByCode(
 
 /** A supplied `audienceId` must exist and be active; the current one may be re-sent. */
 async function assertAudienceUsable(
-  db: DbClient,
+  db: ReadDb,
   id: string,
   currentId?: string,
 ): Promise<{ id: string; active: boolean; rule: AudienceRule }> {
@@ -1458,7 +1458,7 @@ select p.id, p.start_date, p.timezone, a.rule
  * carries such a clause, which would turn an inclusion filter into an exclusion
  * one for `noneOf` (A-6).
  */
-async function ministryFilterCodes(db: DbClient, value: string): Promise<Set<string>> {
+async function ministryFilterCodes(db: ReadDb, value: string): Promise<Set<string>> {
   const rows = await db.query<{ code: string }>(
     `select code from ministries
       where lower(code) = lower($1) or lower(name) = lower($1)`,
@@ -1565,7 +1565,7 @@ function guardFromRow(row: GuardRow): EventScheduleGuardState {
  * same read derives.
  */
 export async function scheduleGuardsFor(
-  db: DbClient,
+  db: ReadDb,
   events: ReadonlyArray<{ id: string; timezone: string }>,
 ): Promise<Map<string, EventScheduleGuardState>> {
   const guards = new Map<string, EventScheduleGuardState>();
@@ -1585,7 +1585,7 @@ export async function scheduleGuardsFor(
 
 /** One event's guard, through the same batch, for the write path. */
 export async function scheduleGuardFor(
-  db: DbClient,
+  db: ReadDb,
   event: { id: string; timezone: string },
 ): Promise<EventScheduleGuardState> {
   return (await scheduleGuardsFor(db, [event])).get(event.id)!;
@@ -1602,6 +1602,7 @@ export class EventRepository {
   constructor(
     private readonly db: Db,
     private readonly plans?: PlanOpener,
+    private readonly readDb: ReadDb = db,
   ) {}
 
   /** One row per event parent, with its window occurrences and figures. */
@@ -1610,14 +1611,14 @@ export class EventRepository {
     // takes it. With a ministry the filter reads each audience's legacy
     // projection, so the set is grouped and the page is taken after it.
     const rows = query.ministry
-      ? await this.db.query<{ id: string; timezone: string; rule: unknown }>(PARENT_IDS_SQL, [
+      ? await this.readDb.query<{ id: string; timezone: string; rule: unknown }>(PARENT_IDS_SQL, [
           query.from,
           query.to,
           query.seriesId ?? null,
           query.venueType ?? null,
           query.period ?? null,
         ])
-      : await this.db.query<{ id: string; timezone: string; rule: unknown }>(PARENT_PAGE_SQL, [
+      : await this.readDb.query<{ id: string; timezone: string; rule: unknown }>(PARENT_PAGE_SQL, [
           query.from,
           query.to,
           query.seriesId ?? null,
@@ -1645,7 +1646,7 @@ export class EventRepository {
 
     let candidates = order;
     if (query.ministry) {
-      const codes = await ministryFilterCodes(this.db, query.ministry);
+      const codes = await ministryFilterCodes(this.readDb, query.ministry);
       // `?ministry=` selects an event when **any** of its audiences projects to
       // that ministry, not only the primary one (A-6, AC-14).
       candidates = order
@@ -1663,11 +1664,13 @@ export class EventRepository {
     // The edit guard is computed for the whole page in one query, so assembling
     // a list never issues a query per row.
     const guards = await scheduleGuardsFor(
-      this.db,
+      this.readDb,
       candidates.map((id) => ({ id, timezone: timezoneByEvent.get(id)! })),
     );
     const items = await Promise.all(
-      candidates.map((id) => this.getParent(id, query.from, query.to, guards.get(id))),
+      candidates.map((id) =>
+        this.getParentOn(this.readDb, id, query.from, query.to, guards.get(id)),
+      ),
     );
     return items.filter((item): item is EventParentItem => item !== null);
   }
@@ -1680,7 +1683,17 @@ export class EventRepository {
     /** Precomputed by {@link scheduleGuardsFor} for a list; a detail computes its own. */
     guard?: EventScheduleGuardState,
   ): Promise<EventParentItem | null> {
-    const loaded = await this.loadParent(id, from, to, guard);
+    return this.getParentOn(this.readDb, id, from, to, guard);
+  }
+
+  private async getParentOn(
+    db: ReadDb,
+    id: string,
+    from: string,
+    to: string,
+    guard?: EventScheduleGuardState,
+  ): Promise<EventParentItem | null> {
+    const loaded = await this.loadParent(db, id, from, to, guard);
     return loaded?.parent ?? null;
   }
 
@@ -1695,7 +1708,7 @@ export class EventRepository {
     from: string,
     to: string,
   ): Promise<EventParentDetailItem | null> {
-    const loaded = await this.loadParent(id, from, to);
+    const loaded = await this.loadParent(this.readDb, id, from, to);
     if (!loaded) return null;
     return {
       ...loaded.parent,
@@ -1705,6 +1718,7 @@ export class EventRepository {
 
   /** The parent and the two occurrence dates the period shape measures. */
   private async loadParent(
+    db: ReadDb,
     id: string,
     from: string,
     to: string,
@@ -1715,13 +1729,13 @@ export class EventRepository {
     firstOccurrence: string | null;
     secondOccurrence: string | null;
   } | null> {
-    const [row] = await this.db.query<ParentRow>(
+    const [row] = await db.query<ParentRow>(
       `select ${PARENT_COLUMNS} ${PARENT_FROM} where e.id = $1`,
       [id],
     );
     if (!row) return null;
 
-    const set = await eventAudiences(this.db, row.id);
+    const set = await eventAudiences(db, row.id);
     const primary = set[0];
     if (!primary) {
       // The migration refuses to leave an event without a set, so this is a
@@ -1731,17 +1745,12 @@ export class EventRepository {
     const rules = audienceRules(set);
 
     const today = todayIn(row.timezone);
-    const range = await this.parentRange(this.db, row.id);
-    const recurrence = await this.parentRecurrence(row.id, range.isRecurring);
-    const occurrences = await this.parentOccurrences(row, rules, from, to, today);
-    const schedule = guard ?? (await scheduleGuardFor(this.db, row));
-    const summary = await parentWindowSummary(
-      this.db,
-      { id: row.id, timezone: row.timezone },
-      from,
-      to,
-    );
-    const offeringsByEvent = await eventOfferingsFor(this.db, [row.id], todayUtc());
+    const range = await this.parentRange(db, row.id);
+    const recurrence = await this.parentRecurrence(db, row.id, range.isRecurring);
+    const occurrences = await this.parentOccurrences(db, row, rules, from, to, today);
+    const schedule = guard ?? (await scheduleGuardFor(db, row));
+    const summary = await parentWindowSummary(db, { id: row.id, timezone: row.timezone }, from, to);
+    const offeringsByEvent = await eventOfferingsFor(db, [row.id], todayUtc());
     const projection = legacyProjection(primary.rule);
     // The retired pair is a read-only projection of the primary audience (A-7):
     // the ministry label and the presbyter flag are derived from its rule, never
@@ -1749,7 +1758,7 @@ export class EventRepository {
     // event therefore reads as its primary, an over-report until the downstream
     // round drops those readers.
     const ministry = projection.ministryCode
-      ? await ministryByCode(this.db, projection.ministryCode)
+      ? await ministryByCode(db, projection.ministryCode)
       : null;
     const rendered = set.map((audience) => ({
       id: audience.id,
@@ -1805,7 +1814,7 @@ export class EventRepository {
   }
 
   private async parentRange(
-    db: DbClient,
+    db: ReadDb,
     id: string,
   ): Promise<{
     startDate: string;
@@ -1913,11 +1922,12 @@ export class EventRepository {
   }
 
   private async parentRecurrence(
+    db: ReadDb,
     id: string,
     isRecurring: boolean,
   ): Promise<EventParentItem['recurrence']> {
     if (!isRecurring) return null;
-    const schedules = await this.db.query<{
+    const schedules = await db.query<{
       effective_from: unknown;
       rrule: string;
       ends_on: unknown;
@@ -1928,7 +1938,7 @@ export class EventRepository {
         order by effective_from`,
       [id],
     );
-    const exceptions = await this.db.query<{ date: unknown; kind: string; note: string | null }>(
+    const exceptions = await db.query<{ date: unknown; kind: string; note: string | null }>(
       `select distinct on (date) date, kind, note
          from event_recurrence_exceptions
         where event_id = $1
@@ -1950,13 +1960,14 @@ export class EventRepository {
   }
 
   private async parentOccurrences(
+    db: ReadDb,
     parent: ParentRow,
     rules: readonly AudienceRule[],
     from: string,
     to: string,
     today: string,
   ): Promise<EventOccurrenceItem[]> {
-    const rows = await this.db.query<OccurrenceRow>(
+    const rows = await db.query<OccurrenceRow>(
       `select o.id, o.date, o.start_time, o.end_time, o.status, o.note, o.venue_type,
               o.legacy_event_no, o.member_id, mm.member_no,
               coalesce(nullif(btrim(concat_ws(' ', mm.first_name, mm.last_name)), ''), mm.other_names) as member_name,
@@ -2020,7 +2031,7 @@ export class EventRepository {
     const dates = rows.map((row) => isoDate(row.date));
     const expectedByDate = new Map<string, number>();
     if (parent.event_type !== 'non_attended' && parent.tracks_members && dates.length > 0) {
-      const register = await audienceMembers(this.db, dates[dates.length - 1]!);
+      const register = await audienceMembers(db, dates[dates.length - 1]!);
       for (const date of new Set(dates)) {
         expectedByDate.set(
           date,
@@ -2348,7 +2359,7 @@ export class EventRepository {
     });
 
     const window = await this.parentWindow(this.db, id);
-    return (await this.getParent(id, window.from, window.to))!;
+    return (await this.getParentOn(this.db, id, window.from, window.to))!;
   }
 
   /**
@@ -2364,9 +2375,9 @@ export class EventRepository {
     const requestedAudienceIds = input.audienceIds ?? (input.audienceId ? [input.audienceId] : []);
     const audiences = requestedAudienceIds.length
       ? await Promise.all(
-          requestedAudienceIds.map((audienceId) => assertAudienceUsable(this.db, audienceId)),
+          requestedAudienceIds.map((audienceId) => assertAudienceUsable(this.readDb, audienceId)),
         )
-      : [await assertAudienceUsable(this.db, await audienceIdFor(this.db, false))];
+      : [await assertAudienceUsable(this.readDb, await audienceIdFor(this.readDb, false))];
 
     let dates: string[];
     // Each audience's own count is a label at the first resolved date. With no
@@ -2395,7 +2406,7 @@ export class EventRepository {
     }
 
     const rules = audiences.map((audience) => audience.rule);
-    const register = await audienceMembers(this.db, dates[dates.length - 1] ?? countDate);
+    const register = await audienceMembers(this.readDb, dates[dates.length - 1] ?? countDate);
 
     return {
       occurrences: dates.map((date) => ({
@@ -2553,7 +2564,7 @@ export class EventRepository {
     });
 
     const window = await this.parentWindow(this.db, id);
-    return { parent: (await this.getParent(id, window.from, window.to))!, openedPlan };
+    return { parent: (await this.getParentOn(this.db, id, window.from, window.to))!, openedPlan };
   }
 
   /**
@@ -2781,7 +2792,7 @@ export class EventRepository {
     // write and never an echo of the request. A one-cycle repair answers the
     // cycle it was re-resolved to and carries neither frequency nor days; a
     // recurring period answers the rule in force.
-    const parent = await this.getParent(id, written.window.from, written.window.to);
+    const parent = await this.getParentOn(this.db, id, written.window.from, written.window.to);
     if (!parent) throw new NotFoundError(`Event ${id} was not found`);
     const period =
       periodInput && parent.period
@@ -2842,7 +2853,7 @@ export class EventRepository {
       await cancelPendingMemberEventRemindersForEvent(tx, id, 'event_archived', 'system', 'admin');
     });
     const window = await this.parentWindow(this.db, id);
-    return (await this.getParent(id, window.from, window.to))!;
+    return (await this.getParentOn(this.db, id, window.from, window.to))!;
   }
 
   /**
@@ -2864,7 +2875,7 @@ export class EventRepository {
     }>
   > {
     const today = now.toISOString().slice(0, 10);
-    const rows = await this.db.query<{
+    const rows = await this.readDb.query<{
       id: string;
       event_no: string | null;
       name: string;
@@ -2979,7 +2990,7 @@ export class EventRepository {
         actor,
       });
     });
-    const parent = await this.getParent(id, ceremonyDate, ceremonyDate);
+    const parent = await this.getParentOn(this.db, id, ceremonyDate, ceremonyDate);
     const created = parent?.occurrences.find(
       (occurrence) => occurrence.date === ceremonyDate && occurrence.venue === venue,
     );
@@ -3024,7 +3035,7 @@ export class EventRepository {
       const sessionDate = isoDate(occurrence.date);
       if (occurrence.status === 'cancelled') {
         if ((occurrence.note ?? '').trim() === reason) {
-          const parent = await this.getParent(id, sessionDate, sessionDate);
+          const parent = await this.getParentOn(this.db, id, sessionDate, sessionDate);
           return parent?.occurrences.find((entry) => entry.id === occurrenceId) ?? null;
         }
         throw new ConflictError(
@@ -3056,7 +3067,7 @@ export class EventRepository {
       return null;
     });
     if (cancelled) return cancelled;
-    const parent = await this.getParent(id, todayUtc(), '2999-12-31');
+    const parent = await this.getParentOn(this.db, id, todayUtc(), '2999-12-31');
     const found = parent?.occurrences.find((entry) => entry.id === occurrenceId);
     if (!found) {
       // The window may not cover far-future or historical occurrence dates.
@@ -3066,7 +3077,7 @@ export class EventRepository {
       );
       if (!row) throw new NotFoundError(`Event ${id} has no occurrence ${occurrenceId}`);
       const date = isoDate(row.date);
-      const scoped = await this.getParent(id, date, date);
+      const scoped = await this.getParentOn(this.db, id, date, date);
       const match = scoped?.occurrences.find((entry) => entry.id === occurrenceId);
       if (!match) throw new NotFoundError(`Event ${id} has no occurrence ${occurrenceId}`);
       return match;
@@ -3164,7 +3175,7 @@ export class EventRepository {
       }
     });
 
-    const parent = await this.getParent(id, sessionDate, sessionDate);
+    const parent = await this.getParentOn(this.db, id, sessionDate, sessionDate);
     const cancelled = parent?.occurrences.find(
       (occurrence) =>
         occurrence.date === sessionDate &&
@@ -3264,7 +3275,7 @@ export class EventRepository {
 
   /** The recomputed recurrence after a write; the event must exist. */
   private async recurrenceFor(id: string): Promise<NonNullable<EventParentItem['recurrence']>> {
-    return (await this.parentRecurrence(id, true))!;
+    return (await this.parentRecurrence(this.db, id, true))!;
   }
 
   private async loadParentCore(id: string): Promise<ParentCoreRow | null> {
@@ -3302,7 +3313,7 @@ export class EventRepository {
   }
 
   async list(query: EventListQuery): Promise<EventItem[]> {
-    const rows = await this.db.query<EventRow>(LIST_SQL, [
+    const rows = await this.readDb.query<EventRow>(LIST_SQL, [
       query.from ?? null,
       query.to ?? null,
       query.seriesId ?? null,
@@ -3314,7 +3325,7 @@ export class EventRepository {
     ]);
     const today = todayUtc();
     const offeringsByEvent = await eventOfferingsFor(
-      this.db,
+      this.readDb,
       rows.map((row) => row.id),
       today,
     );
@@ -3323,10 +3334,14 @@ export class EventRepository {
   }
 
   async get(id: string): Promise<EventDetail | null> {
-    const [row] = await this.db.query<EventRow>(DETAIL_SQL, [id]);
+    return this.getOn(this.readDb, id);
+  }
+
+  private async getOn(db: ReadDb, id: string): Promise<EventDetail | null> {
+    const [row] = await db.query<EventRow>(DETAIL_SQL, [id]);
     if (!row) return null;
     const today = todayUtc();
-    const offeringsByEvent = await eventOfferingsFor(this.db, [id], today);
+    const offeringsByEvent = await eventOfferingsFor(db, [id], today);
     return {
       event: this.toItem(row, today, offeringsByEvent.get(id) ?? []),
       etag: etagFor(row),
@@ -3530,13 +3545,13 @@ export class EventRepository {
       }
     });
 
-    return (await this.get(id))!;
+    return (await this.getOn(this.db, id))!;
   }
 
   async getAttendance(eventId: string, date: string): Promise<EventAttendance> {
     const sessionDate = assertDate(date);
 
-    const [event] = await this.db.query<{
+    const [event] = await this.readDb.query<{
       id: string;
       tracks_members: boolean;
       occurrence_id: string | null;
@@ -3552,7 +3567,7 @@ export class EventRepository {
       throw new ValidationError(`Event ${eventId} has no session on ${sessionDate}`);
     }
 
-    const rows = await this.db.query<{
+    const rows = await this.readDb.query<{
       id: string;
       member_no: string;
       first_name: string | null;
@@ -3574,9 +3589,9 @@ export class EventRepository {
     // The roster is the audience set composed by intersection at this
     // occurrence's date. A headcount-only event keeps its audience for
     // visibility but has no per-member roster.
-    const rules = audienceRules(await eventAudiences(this.db, eventId));
+    const rules = audienceRules(await eventAudiences(this.readDb, eventId));
     const expected = event.tracks_members
-      ? (await audienceMembers(this.db, sessionDate)).filter((member) =>
+      ? (await audienceMembers(this.readDb, sessionDate)).filter((member) =>
           memberMatchesEventAudiences(rules, member, sessionDate),
         ).length
       : 0;

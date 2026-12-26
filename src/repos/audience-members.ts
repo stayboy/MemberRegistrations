@@ -1,4 +1,4 @@
-import type { DbClient, Row } from '../db/sql.js';
+import type { ReadDb, Row } from '../db/sql.js';
 import type { AudienceMember } from '../domain/audience-evaluator.js';
 import { parseTextArray } from './row-values.js';
 
@@ -107,7 +107,7 @@ function toRegisterMember(row: RegisterRow): RegisterMember {
 }
 
 /** The evaluated members' register, as of `onOrBefore` and no later. */
-export async function audienceMembers(db: DbClient, onOrBefore: string): Promise<AudienceMember[]> {
+export async function audienceMembers(db: ReadDb, onOrBefore: string): Promise<AudienceMember[]> {
   const rows = await db.query<RegisterRow>(AUDIENCE_MEMBERS_SQL, [onOrBefore]);
   return rows.map(toMember);
 }
@@ -117,10 +117,7 @@ export async function audienceMembers(db: DbClient, onOrBefore: string): Promise
  * inputs: a notification preview renders a sample member's name and member
  * number. The audience rule is still the one in `audience-evaluator.ts`.
  */
-export async function audienceRegister(
-  db: DbClient,
-  onOrBefore: string,
-): Promise<RegisterMember[]> {
+export async function audienceRegister(db: ReadDb, onOrBefore: string): Promise<RegisterMember[]> {
   const rows = await db.query<RegisterRow>(AUDIENCE_MEMBERS_SQL, [onOrBefore]);
   return rows.map(toRegisterMember);
 }
@@ -131,7 +128,7 @@ export async function audienceRegister(
  * member; loading the whole register to answer it is the wrong seam.
  */
 export async function audienceMember(
-  db: DbClient,
+  db: ReadDb,
   memberId: string,
   onOrBefore: string,
 ): Promise<AudienceMember | null> {

@@ -1,4 +1,4 @@
-import type { Db, Row } from '../db/sql.js';
+import type { Db, ReadDb, Row } from '../db/sql.js';
 import { normalizeContactValue } from '../domain/contacts.js';
 import type { PhoneCipher } from '../domain/phone-cipher.js';
 import { todayIn } from '../domain/series.js';
@@ -91,12 +91,13 @@ export class RegistrationRequestRepository {
     private readonly members: MemberRepository,
     private readonly cipher: PhoneCipher,
     private readonly countryCode: string,
+    private readonly readDb: ReadDb = db,
   ) {}
 
   async list(
     query: RegistrationRequestListQuery = {},
   ): Promise<{ items: RegistrationRequestItem[] }> {
-    const rows = await this.db.query<RequestRow>(
+    const rows = await this.readDb.query<RequestRow>(
       `${SELECT_REQUEST}
         where ($1::text is null or r.status = $1::text)
           and ($2::uuid is null or o.event_id = $2::uuid)
@@ -108,7 +109,11 @@ export class RegistrationRequestRepository {
   }
 
   async get(id: string): Promise<RegistrationRequestItem> {
-    const [row] = await this.db.query<RequestRow>(`${SELECT_REQUEST} where r.id = $1`, [id]);
+    return this.getOn(this.readDb, id);
+  }
+
+  private async getOn(db: ReadDb, id: string): Promise<RegistrationRequestItem> {
+    const [row] = await db.query<RequestRow>(`${SELECT_REQUEST} where r.id = $1`, [id]);
     if (!row) throw new NotFoundError(`Registration request ${id} was not found`);
     return this.toItem(row);
   }
@@ -205,7 +210,7 @@ export class RegistrationRequestRepository {
         if (updated.length === 0) throw new RegistrationNotPendingError();
       });
 
-      return await this.get(id);
+      return await this.getOn(this.db, id);
     } catch (error) {
       // The contact mapping lives with the insert (`MemberRepository`), so this
       // is a backstop: a raw `member_contacts_value` violation inside approval is
@@ -233,7 +238,7 @@ export class RegistrationRequestRepository {
     );
     if (updated.length === 0) throw new RegistrationNotPendingError();
 
-    return this.get(id);
+    return this.getOn(this.db, id);
   }
 
   private async requirePending(

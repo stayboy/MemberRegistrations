@@ -6,7 +6,7 @@ import {
   UnsupportedPdfError,
   ValidationError,
 } from '../errors/domain-errors.js';
-import type { Db, DbClient, Row as DbRow } from '../db/sql.js';
+import type { Db, DbClient, ReadDb, Row as DbRow } from '../db/sql.js';
 import type { Queue } from '../queue/port.js';
 import type { AssetStore } from '../storage/asset-store.js';
 import {
@@ -237,15 +237,17 @@ function pdfSupported(contentType: string | undefined, bytes: Uint8Array): void 
 export class OccurrenceMediaRepository {
   private readonly mediaShortBaseUrl: string;
   private readonly tokenFactory: () => string;
+  private readonly readDb: ReadDb;
 
   constructor(
     private readonly db: Db,
     private readonly assetStore: AssetStore,
     private readonly queue?: Queue,
-    options: { mediaShortBaseUrl?: string; tokenFactory?: () => string } = {},
+    options: { mediaShortBaseUrl?: string; tokenFactory?: () => string; readDb?: ReadDb } = {},
   ) {
     this.mediaShortBaseUrl = options.mediaShortBaseUrl ?? DEFAULT_PUBLIC_BASE_URL;
     this.tokenFactory = options.tokenFactory ?? newToken;
+    this.readDb = options.readDb ?? db;
   }
 
   /** Mint a token whose 12-hex prefix is not already used (no alias table). */
@@ -288,8 +290,8 @@ export class OccurrenceMediaRepository {
   }
 
   async list(eventId: string, occurrenceId: string): Promise<OccurrenceMediaItem[]> {
-    await loadOccurrenceContext(this.db, eventId, occurrenceId);
-    const rows = await this.db.query<ItemRow>(
+    await loadOccurrenceContext(this.readDb, eventId, occurrenceId);
+    const rows = await this.readDb.query<ItemRow>(
       `${ITEM_SELECT}
         where i.occurrence_id = $1
         order by i.created_at, i.id`,
@@ -819,7 +821,7 @@ export class OccurrenceMediaRepository {
     | { status: 'pdf'; bytes: Uint8Array; contentType: 'application/pdf' }
     | { status: 'redirect'; target: string }
   > {
-    const [occ] = await this.db.query<{
+    const [occ] = await this.readDb.query<{
       event_status: string;
       occurrence_status: string;
       occurrence_member_id: string | null;
@@ -880,11 +882,11 @@ export class OccurrenceMediaRepository {
   > {
     const rows =
       tokenOrPrefix.length === 64
-        ? await this.db.query<{ id: string; token: string }>(
+        ? await this.readDb.query<{ id: string; token: string }>(
             `select id, token from occurrence_media_items where token = $1`,
             [tokenOrPrefix],
           )
-        : await this.db.query<{ id: string; token: string }>(
+        : await this.readDb.query<{ id: string; token: string }>(
             `select id, token from occurrence_media_items
               where token like $1 || '%'
               order by token
@@ -892,7 +894,7 @@ export class OccurrenceMediaRepository {
             [tokenOrPrefix],
           );
     if (rows.length !== 1) return { status: 'not_found' };
-    const [row] = await this.db.query<ItemRow>(`${ITEM_SELECT} where i.id = $1`, [rows[0]!.id]);
+    const [row] = await this.readDb.query<ItemRow>(`${ITEM_SELECT} where i.id = $1`, [rows[0]!.id]);
     if (!row) return { status: 'not_found' };
     return this.resolveRow(row, now);
   }
@@ -914,7 +916,7 @@ export class OccurrenceMediaRepository {
   > {
     const decoded = decodeMediaShortCode(codeInput);
     if (!decoded) return { status: 'not_found' };
-    const rows = await this.db.query<{ id: string; token: string }>(
+    const rows = await this.readDb.query<{ id: string; token: string }>(
       `select id, token from occurrence_media_items
         where token like $1
         order by token
@@ -923,7 +925,7 @@ export class OccurrenceMediaRepository {
     );
     if (rows.length !== 1) return { status: 'not_found' };
     if (mediaShortCode(rows[0]!.token) !== decoded.canonical) return { status: 'not_found' };
-    const [row] = await this.db.query<ItemRow>(`${ITEM_SELECT} where i.id = $1`, [rows[0]!.id]);
+    const [row] = await this.readDb.query<ItemRow>(`${ITEM_SELECT} where i.id = $1`, [rows[0]!.id]);
     if (!row) return { status: 'not_found' };
     return this.resolveRow(row, now);
   }
@@ -934,10 +936,10 @@ export class OccurrenceMediaRepository {
     occurrenceId: string,
     now: Date = new Date(),
   ): Promise<MemberOccurrenceMedia> {
-    const viewer = await memberViewer(this.db, memberNo);
+    const viewer = await memberViewer(this.readDb, memberNo);
     if (!viewer) throw new NotFoundError(`Member ${memberNo} was not found`);
 
-    const [occ] = await this.db.query<{
+    const [occ] = await this.readDb.query<{
       occurrence_id: string;
       occurrence_date: string;
       occurrence_status: string;
@@ -967,14 +969,14 @@ export class OccurrenceMediaRepository {
       throw new NotFoundError(`Occurrence ${occurrenceId} was not found`);
     }
     const visible = await occurrenceVisibleToMember(
-      this.db,
+      this.readDb,
       viewer.id,
       occ.event_id,
       occ.occurrence_date,
     );
     if (!visible) throw new NotFoundError(`Occurrence ${occurrenceId} was not found`);
 
-    const rows = await this.db.query<{
+    const rows = await this.readDb.query<{
       id: string;
       kind: OccurrenceMediaKind;
       title: string;

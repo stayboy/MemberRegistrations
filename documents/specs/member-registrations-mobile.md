@@ -264,8 +264,11 @@ Terms this spec owns or reuses. **USSD terms** keep the definitions in
 - **Signed mobile mock** — one PNG per state in `mockups/mobile/` (tracked per AGENTS §14, linked
   from `documents/mock-links.md`) at a signed viewport, hashed in the protected
   `documents/mock-claims/mobile.json` catalogue, `target` → `signed` on the owner's sign-off. The
-  signed surface is the Expo-web Playwright capture at both viewports; the Maestro Android capture
-  is native smoke evidence, never `signed`.
+  signed surface is the static phone-frame HTML/CSS wire-design prototype captured by Playwright
+  at both viewports (`capture: "static-html"`, amended per next-steps grill Q2, owner 2026-12-26);
+  the Expo-web Playwright capture later serves only as the zero-tolerance build baseline compared
+  1:1 against the signed mock, and the Maestro Android capture is native smoke evidence, never
+  `signed`.
 - **Viewport** — a signed phone frame (Q10): low-end Android 360×740dp (governing) and iPhone
   390×844.
 - **Expo Updates (OTA)** — over-the-air delivery of non-native JS/styling/image changes; native,
@@ -694,8 +697,11 @@ presbyter journeys, themed with
   The catalogue is the protected `documents/mock-claims/mobile.json` with the existing
   `signed`/`target`/`auto-signed` semantics; its creation commit carries a
   `documents/agents/protected-doc-reviews.json` entry and later edits go through `protected-writer`
-  - reviewer re-record. The signed surface is the Expo-web Playwright capture at both viewports
-    (zero-tolerance baseline); Maestro Android smoke is native evidence, never `signed`.
+  - reviewer re-record. The signed surface is the static phone-frame HTML/CSS wire-design
+    prototype (Playwright capture at both viewports, `capture: "static-html"`; amended per
+    next-steps grill Q2, owner 2026-12-26); the Expo-web Playwright capture later serves only as
+    the zero-tolerance build baseline compared 1:1 against the signed mock; Maestro Android smoke
+    is native evidence, never `signed`.
     `frame-check` analogue of `shell-check.mjs`; minimum states per screen: populated, loading,
     empty, error, offline where applicable, confirmation-sheet open, success. Numbers describe the
     rows (in GHS).
@@ -894,7 +900,7 @@ presbyter journeys, themed with
 - **FR-MOB-110** `mockups/mobile/` is tracked, linked from `documents/mock-links.md` and holds one live PNG per state in the phone shell at both signed viewports with GHS numbers that describe the rows; the protected catalogue `documents/mock-claims/mobile.json` records hash, `surface: "mobile"`, `viewport`, `capture` and `target`/`signed`/`auto-signed` semantics, with Maestro capture never `signed`.
 - **FR-MOB-111** Journey-state registry `documents/specs/mobile-journey-states.json` records every journey state's id, screen, mock-state id, AC-MOB id(s) and test id(s) as `<repo-relative path>::<title>`, with a completeness test asserting every registry state has a mock state, at least one AC-MOB and one real test title and every mobile catalogue state is in the registry; table and registry are produced before the mock round.
 - **FR-MOB-112** `scripts/round/mock-claims.mjs` `acIdOf`/`resolveAnchor` recognise `AC-MOB-\d+[a-z]?`, meta-tests enforce the mobile catalogue, registry completeness and copy-map drift, and `scripts/check-round.mjs` counts `mobile/**` source as code, applies a Tier 1 floor, requires a `## Mock sign-off` row and `Mock coverage:` line for mobile surface changes, and enforces `mobile/package.json` §16 introduction records.
-- **FR-MOB-113** The signed mock is the Expo-web Playwright capture at both viewports (the Maestro Android capture is native smoke evidence only), and every screen has at minimum populated, loading, empty, error, offline where applicable, confirmation-sheet open and success states.
+- **FR-MOB-113** The signed mock is the static phone-frame HTML/CSS wire-design capture at both viewports (`capture: "static-html"`; amended per next-steps grill Q2, owner 2026-12-26), with the Expo-web Playwright capture serving only as the zero-tolerance build baseline compared 1:1 against it and the Maestro Android capture as native smoke evidence only; every screen has at minimum populated, loading, empty, error, offline where applicable, confirmation-sheet open and success states.
 - **FR-MOB-114** The declared OS floor is Android 8 (API 26) and iOS 16, adopting the pinned Expo SDK's floor and recording the change if higher; distribution starts on Play closed testing and TestFlight and promotes the same binary to public stores once compliance is complete; USSD stays live as the primary channel.
 - **FR-MOB-115** Expo Updates delivers only non-native JS/styling/image fixes on channel-separated staging/production tracks gated on the full mobile checks and signed baseline with rollback; native, permission or SDK changes ship a new binary; production OTA stays off until EAS Update pricing/terms and current store policy are verified and recorded.
 - **FR-MOB-116** Every new mobile package passes the §16 gate (feature scoring, licence evidence, owner approval naming package, major line and workspace), Fluent's assets licence is recorded before porting any asset, and Tamagui Pro-class commercial splits are denied by default with no MPL-2.0 in the recommended path.

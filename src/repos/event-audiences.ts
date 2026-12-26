@@ -1,4 +1,4 @@
-import type { DbClient, Row } from '../db/sql.js';
+import type { DbClient, ReadDb, Row } from '../db/sql.js';
 import type { AudienceRule } from '../schemas/audiences.js';
 import { parseAudienceRule } from './row-values.js';
 
@@ -44,7 +44,7 @@ function toEventAudience(row: EventAudienceRow): EventAudience {
 
 /** The audience sets of several events at once, ordered; a missing event has none. */
 export async function eventAudiencesFor(
-  db: DbClient,
+  db: ReadDb,
   eventIds: readonly string[],
 ): Promise<Map<string, EventAudience[]>> {
   const ids = [...new Set(eventIds)];
@@ -59,7 +59,7 @@ export async function eventAudiencesFor(
 }
 
 /** One event's ordered audience set; empty when no writer has written it. */
-export async function eventAudiences(db: DbClient, eventId: string): Promise<EventAudience[]> {
+export async function eventAudiences(db: ReadDb, eventId: string): Promise<EventAudience[]> {
   return (await eventAudiencesFor(db, [eventId])).get(eventId) ?? [];
 }
 

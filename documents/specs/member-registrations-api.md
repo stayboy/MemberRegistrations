@@ -1959,7 +1959,11 @@ never calls `/v1/*` directly.
   logout revokes the current session. There is no self-service account creation and the app creates
   no member rows.
 - **Allowlist and anonymous routes.** The member gateway allows only an explicit allowlist of
-  member-safe `/v1` routes; unlisted routes are refused and no arbitrary URL is forwarded. Anonymous
+  member-safe `/v1` routes; unlisted routes are refused and no arbitrary URL is forwarded.
+  Refusals reuse the existing stable problem+json codes — an unlisted or mismatched route is
+  refused with the route/actor error codes already in this spec's error list, and the full
+  allowlist enumeration (with the shared-read exception list) is fixed at the
+  member-auth/member-gateway contract-only PR before the freeze. Anonymous
   routes (anonymous Activities browsing, visitor giving and anonymous registration) are explicitly
   allowlisted, unauthenticated where the mobile spec permits, and carry their own Postgres rate
   limits; anonymous Attendance stays member-only. A request without a valid member session outside
@@ -2426,7 +2430,8 @@ report and aggregate queries stay raw.
 
 Text-only amendment recording the settlements of `member-registrations-mobile.md` (owner-approved
 2026-12-26). The gateway and read-database split land in later Tier 2 rounds with their own wire and
-migration gates; no existing route, contract or migration changes here.
+migration gates, with `reviewer-pro` spec review and owner approval before any code; no existing
+route, contract or migration changes here.
 
 - **Member gateway namespaces.** Member-app traffic uses `/member-auth/*` (SMS OTP request, verify,
   `me`, logout) and `/member-gateway/v1/*` on the same Express app and Vercel function, built on the
@@ -2593,7 +2598,11 @@ sequences.
   writable primary and the only database `npm run db:migrate` touches. Deploy order: migrate primary,
   verify replica schema catch-up (`schema_migrations` max version and lag within budget), then deploy
   code; expand/contract migration discipline; a replica behind on its schema ledger is unavailable
-  for reads (fallback plus log/alert). Logs report `replica` or `single`; `/health` pass/fail stays on
+  for reads (fallback plus log/alert). **Rollout (two steps):** step 1 ships the optional
+  `ReadDb`/`DATABASE_READ_URL` support with the variable unset (behaviour unchanged) and is merged
+  and deployed; step 2 is a separate owner-scheduled step that provisions the same-project Neon
+  replica, runs the staging replication smoke and disable-replica fallback drill, and then sets
+  the variable (not threshold-gated, not folded into step 1). Logs report `replica` or `single`; `/health` pass/fail stays on
   the write database. Previews use their own branch replica or leave it unset — never the production
   read URL. The member gateway (`/member-auth/*`, `/member-gateway/v1/*`) is mounted on the same
   app/Vercel function; its server-side API bearer is the existing `API_BEARER_TOKEN`, never exposed

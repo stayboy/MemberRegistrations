@@ -1,4 +1,4 @@
-import type { Db, DbClient } from '../db/sql.js';
+import type { Db, DbClient, ReadDb } from '../db/sql.js';
 import { assertDate } from '../domain/contacts.js';
 import {
   ConflictError,
@@ -742,7 +742,7 @@ async function assertNotAttached(
 }
 
 async function activeAttachmentId(
-  db: DbClient,
+  db: ReadDb,
   kind: ExceptionKind,
   targetId: string,
   offeringId: string,
@@ -779,7 +779,10 @@ function exceptionRow(row: {
 }
 
 export class OfferingRepository {
-  constructor(private readonly db: Db) {}
+  constructor(
+    private readonly db: Db,
+    private readonly readDb: ReadDb = db,
+  ) {}
 
   async create(input: TermsInput, actor: string): Promise<OfferingItem> {
     const terms = normalizeTerms(input);
@@ -792,11 +795,16 @@ export class OfferingRepository {
       return offering!.id;
     });
 
-    return this.get(id);
+    return this.getOn(this.db, id);
   }
 
+  /** Declared pure-read: catalogue detail (write responses use `getOn(this.db)`). */
   async get(id: string): Promise<OfferingItem> {
-    const [row] = await this.db.query<OfferingRow>(
+    return this.getOn(this.readDb, id);
+  }
+
+  private async getOn(db: ReadDb, id: string): Promise<OfferingItem> {
+    const [row] = await db.query<OfferingRow>(
       `select o.id, o.active, o.created_at, ${TERMS_COLUMNS}
          from offerings o
          ${CURRENT_TERMS_JOIN}
@@ -814,7 +822,7 @@ export class OfferingRepository {
   async list(query: OfferingsListQuery): Promise<OfferingItem[]> {
     const activeFilter =
       query.includeArchived === 'true' ? null : query.active === 'false' ? false : true;
-    const rows = await this.db.query<OfferingRow>(
+    const rows = await this.readDb.query<OfferingRow>(
       `select o.id, o.active, o.created_at, ${TERMS_COLUMNS}
          from offerings o
          ${CURRENT_TERMS_JOIN}
@@ -826,10 +834,10 @@ export class OfferingRepository {
   }
 
   async listTerms(id: string): Promise<OfferingTermsItem[]> {
-    const [offering] = await this.db.query('select 1 from offerings where id = $1', [id]);
+    const [offering] = await this.readDb.query('select 1 from offerings where id = $1', [id]);
     if (!offering) throw new NotFoundError(`Offering ${id} was not found`);
 
-    const rows = await this.db.query<TermsRow>(
+    const rows = await this.readDb.query<TermsRow>(
       `select ${TERMS_COLUMNS}
          from offering_terms t
         where t.offering_id = $1
@@ -852,17 +860,17 @@ export class OfferingRepository {
     to: string,
     todayUtc = todayUtcDate(),
   ): Promise<ChurchOfferingSummary> {
-    const [contributions] = await this.db.query<SummaryContributionRow>(
+    const [contributions] = await this.readDb.query<SummaryContributionRow>(
       OFFERING_SUMMARY_CONTRIBUTIONS_SQL,
       [from, to],
     );
     const currency = contributions?.currency ?? 'GHS';
-    const [counts] = await this.db.query<SummaryCountRow>(OFFERING_SUMMARY_COUNTS_SQL, [
+    const [counts] = await this.readDb.query<SummaryCountRow>(OFFERING_SUMMARY_COUNTS_SQL, [
       from,
       to,
       currency,
     ]);
-    const [pledges] = await this.db.query<SummaryPledgeRow>(OFFERING_SUMMARY_PLEDGES_SQL, [
+    const [pledges] = await this.readDb.query<SummaryPledgeRow>(OFFERING_SUMMARY_PLEDGES_SQL, [
       from,
       to,
       todayUtc,
@@ -1066,7 +1074,7 @@ export class OfferingRepository {
       [id, active, actor],
     );
     if (!updated) throw new NotFoundError(`Offering ${id} was not found`);
-    return this.get(id);
+    return this.getOn(this.db, id);
   }
 
   async attachToEvent(
@@ -1223,19 +1231,19 @@ export class OfferingRepository {
   }
 
   async listEventAttachments(eventId: string): Promise<OfferingAttachmentItem[]> {
-    const [event] = await this.db.query('select 1 from events where id = $1', [eventId]);
+    const [event] = await this.readDb.query('select 1 from events where id = $1', [eventId]);
     if (!event) throw new NotFoundError(`Event ${eventId} was not found`);
     return this.listAttachments(eventId);
   }
 
   async listSeriesAttachments(seriesId: string): Promise<OfferingAttachmentItem[]> {
-    const [series] = await this.db.query('select 1 from events where id = $1', [seriesId]);
+    const [series] = await this.readDb.query('select 1 from events where id = $1', [seriesId]);
     if (!series) throw new NotFoundError(`Series ${seriesId} was not found`);
     return this.listAttachments(seriesId);
   }
 
   private async listAttachments(targetId: string): Promise<OfferingAttachmentItem[]> {
-    const rows = await this.db.query<AttachmentRow>(
+    const rows = await this.readDb.query<AttachmentRow>(
       `select a.id as attachment_id, a.offering_id, a.event_id,
               a.available_until as attachment_available_until, ${TERMS_COLUMNS}
          from event_offerings a
@@ -1323,8 +1331,8 @@ export class OfferingRepository {
     targetId: string,
     offeringId: string,
   ): Promise<ExceptionRowItem[]> {
-    const attachmentId = await activeAttachmentId(this.db, kind, targetId, offeringId);
-    const rows = await this.db.query<{
+    const attachmentId = await activeAttachmentId(this.readDb, kind, targetId, offeringId);
+    const rows = await this.readDb.query<{
       id: string;
       date: unknown;
       kind: string;
@@ -1348,7 +1356,7 @@ export class OfferingRepository {
  * counts. No query runs per event.
  */
 export async function eventOfferingsFor(
-  db: DbClient,
+  db: ReadDb,
   eventIds: string[],
   todayUtc: string,
 ): Promise<Map<string, EventOfferingItem[]>> {

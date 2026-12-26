@@ -1,4 +1,4 @@
-import type { Db, Row } from '../db/sql.js';
+import type { Db, ReadDb, Row } from '../db/sql.js';
 import { ValidationError } from '../errors/domain-errors.js';
 import type { PhoneCipher } from '../domain/phone-cipher.js';
 import { legacyProjection } from '../domain/audiences.js';
@@ -65,6 +65,7 @@ import type {
 
 export interface UssdServiceDeps {
   db: Db;
+  readDb: ReadDb;
   members: MemberRepository;
   offerings: OfferingRepository;
   pledges: PledgeRepository;
@@ -120,7 +121,7 @@ function offeringName(item: EventOfferingItem): string {
   return item.name.trim();
 }
 
-async function findCurrentEvent(db: Db): Promise<UssdEvent | null> {
+async function findCurrentEvent(db: ReadDb): Promise<UssdEvent | null> {
   const rows = await db.query<CurrentEventRow>(
     `select e.id, e.name, e.timezone,
             (select min(o.date)
@@ -152,7 +153,7 @@ async function findCurrentEvent(db: Db): Promise<UssdEvent | null> {
   return { id: row.id, name: row.name, sessionDate };
 }
 
-async function memberIdOf(db: Db, memberNo: string | null): Promise<string | null> {
+async function memberIdOf(db: ReadDb, memberNo: string | null): Promise<string | null> {
   if (!memberNo) return null;
   const [row] = await db.query<{ id: string }>(
     `select id from members
@@ -214,7 +215,7 @@ function activityTier(rules: readonly AudienceRule[], memberCodes: ReadonlySet<s
  * primary is `Everyone` (A-4).
  */
 async function activitiesBetween(
-  db: Db,
+  db: ReadDb,
   headcounts: HeadcountRepository,
   viewer: UssdActivityViewer,
   from: string,
@@ -336,7 +337,7 @@ function compareEventNo(a: string | null, b: string | null): number {
   return a.localeCompare(b);
 }
 
-async function requireMemberId(db: Db, memberNo: string): Promise<string> {
+async function requireMemberId(db: ReadDb, memberNo: string): Promise<string> {
   const [row] = await db.query<{ id: string }>(
     `select id from members
       where lower(member_no) = lower($1) and archived_at is null and purged_at is null`,
@@ -363,7 +364,7 @@ function isoDate(value: unknown): string | null {
   return /^\d{4}-\d{2}-\d{2}/.test(text) ? text.slice(0, 10) : text;
 }
 
-async function requireWelfareMember(db: Db, memberNo: string): Promise<WelfareMemberRow> {
+async function requireWelfareMember(db: ReadDb, memberNo: string): Promise<WelfareMemberRow> {
   const [row] = await db.query<WelfareMemberRow>(
     `select id, member_no, joined_on, membership_card_no,
             (exists (select 1 from member_contacts c
@@ -456,11 +457,11 @@ function ussdLines(
 export function createUssdServices(deps: UssdServiceDeps): UssdServices {
   return {
     async currentEvent(): Promise<UssdEvent | null> {
-      return findCurrentEvent(deps.db);
+      return findCurrentEvent(deps.readDb);
     },
 
     async offeringsFor(eventId: string, date: string): Promise<UssdOffering[]> {
-      const byEvent = await eventOfferingsFor(deps.db, [eventId], date);
+      const byEvent = await eventOfferingsFor(deps.readDb, [eventId], date);
       const items = byEvent.get(eventId) ?? [];
       const candidates = items.filter((item) => {
         if (item.availableUntil !== null && date > item.availableUntil) return false;
@@ -470,7 +471,7 @@ export function createUssdServices(deps: UssdServiceDeps): UssdServices {
       if (candidates.length === 0) return [];
 
       const ids = candidates.map((item) => item.offeringId);
-      const activeRows = await deps.db.query<{ id: string }>(
+      const activeRows = await deps.readDb.query<{ id: string }>(
         `select id from offerings where id = any($1::uuid[]) and active`,
         [ids],
       );
@@ -500,12 +501,12 @@ export function createUssdServices(deps: UssdServiceDeps): UssdServices {
       if (page.items.length === 0) return [];
 
       const eventIds = [...new Set(page.items.map((pledge) => pledge.eventId))];
-      const offeringsByEvent = await eventOfferingsFor(deps.db, eventIds, todayUtc());
+      const offeringsByEvent = await eventOfferingsFor(deps.readDb, eventIds, todayUtc());
       const fallbackIds = [...new Set(page.items.map((pledge) => pledge.offeringId))];
       const fallbackRows =
         fallbackIds.length === 0
           ? []
-          : await deps.db.query<{ id: string; name: string | null; purpose: string }>(
+          : await deps.readDb.query<{ id: string; name: string | null; purpose: string }>(
               `select o.id, t.name, t.purpose
                  from offerings o
                  left join lateral (
@@ -557,7 +558,7 @@ export function createUssdServices(deps: UssdServiceDeps): UssdServices {
     },
 
     async memberContext(memberNo: string): Promise<UssdMemberContext> {
-      const [row] = await deps.db.query<{
+      const [row] = await deps.readDb.query<{
         is_presbyter: boolean;
         presbyter_rank: number | null;
       }>(
@@ -572,9 +573,9 @@ export function createUssdServices(deps: UssdServiceDeps): UssdServices {
     },
 
     async activities(date: string, viewer: UssdActivityViewer): Promise<UssdActivities> {
-      const items = await activitiesBetween(deps.db, deps.headcounts, viewer, date, date);
+      const items = await activitiesBetween(deps.readDb, deps.headcounts, viewer, date, date);
       const week = await activitiesBetween(
-        deps.db,
+        deps.readDb,
         deps.headcounts,
         viewer,
         date,
@@ -583,7 +584,7 @@ export function createUssdServices(deps: UssdServiceDeps): UssdServices {
       let next: { date: string; count: number } | null = null;
       if (items.length === 0) {
         const horizon = await activitiesBetween(
-          deps.db,
+          deps.readDb,
           deps.headcounts,
           viewer,
           addDays(date, 1),
@@ -600,7 +601,7 @@ export function createUssdServices(deps: UssdServiceDeps): UssdServices {
     },
 
     async activitiesWeek(date: string, viewer: UssdActivityViewer): Promise<UssdActivity[]> {
-      return activitiesBetween(deps.db, deps.headcounts, viewer, date, addDays(date, 6));
+      return activitiesBetween(deps.readDb, deps.headcounts, viewer, date, addDays(date, 6));
     },
 
     async occurrenceMedia(memberNo: string, occurrenceId: string): Promise<UssdOccurrenceMedia[]> {
@@ -786,7 +787,7 @@ export function createUssdServices(deps: UssdServiceDeps): UssdServices {
     // -- welfare -----------------------------------------------------------
 
     async welfareProducts(memberNo: string): Promise<UssdWelfareProduct[]> {
-      const member = await requireWelfareMember(deps.db, memberNo);
+      const member = await requireWelfareMember(deps.readDb, memberNo);
       const eligibility = eligibilityOf(member);
       const products = await deps.subscriptionProducts.list();
       return products
@@ -807,11 +808,11 @@ export function createUssdServices(deps: UssdServiceDeps): UssdServices {
       memberNo: string,
       productCode: string,
     ): Promise<UssdWelfareDependent[]> {
-      const holder = await requireWelfareMember(deps.db, memberNo);
+      const holder = await requireWelfareMember(deps.readDb, memberNo);
       const product = await deps.subscriptionProducts.get(productCode);
       if (!product || product.covers !== 'household') return [];
 
-      const rows = await deps.db.query<{
+      const rows = await deps.readDb.query<{
         member_no: string;
         first_name: string | null;
         last_name: string | null;
@@ -901,7 +902,7 @@ export function createUssdServices(deps: UssdServiceDeps): UssdServices {
     },
 
     async notificationUpcoming(memberNo) {
-      return listUpcomingSends(deps.db, memberNo);
+      return listUpcomingSends(deps.readDb, memberNo);
     },
 
     async ussdBlockedScreens() {
@@ -910,7 +911,7 @@ export function createUssdServices(deps: UssdServiceDeps): UssdServices {
 
     async notificationPeriod(eventId) {
       if (!eventId) return null;
-      const periodId = await eventPeriodId(deps.db, eventId);
+      const periodId = await eventPeriodId(deps.readDb, eventId);
       if (!periodId || !(EVENT_PERIOD_IDS as readonly string[]).includes(periodId)) return null;
       return { id: periodId, name: periodById(periodId as EventPeriodId).name };
     },
@@ -939,7 +940,7 @@ export function createUssdServices(deps: UssdServiceDeps): UssdServices {
     // -- the member's reminder calendar (round 2) ---------------------------
 
     async notificationReminders(memberNo) {
-      const items = await listMemberCalendar(deps.db, memberNo);
+      const items = await listMemberCalendar(deps.readDb, memberNo);
       return items.map((item) => ({
         id: item.id,
         kind: item.kind,
@@ -954,16 +955,16 @@ export function createUssdServices(deps: UssdServiceDeps): UssdServices {
     },
 
     async notificationReminderChannels(memberNo) {
-      return memberReminderChannels(memberNo, deps.db);
+      return memberReminderChannels(memberNo, deps.readDb);
     },
 
     async notificationReminderEvents(memberNo) {
-      const memberId = await requireMemberId(deps.db, memberNo);
+      const memberId = await requireMemberId(deps.readDb, memberNo);
       const today = todayUtc();
-      const register = await audienceRegister(deps.db, today);
+      const register = await audienceRegister(deps.readDb, today);
       const member = register.find((entry) => entry.id === memberId);
       if (!member) return [];
-      const rows = await deps.db.query<{
+      const rows = await deps.readDb.query<{
         id: string;
         name: string;
         start_date: string | null;
@@ -988,7 +989,7 @@ export function createUssdServices(deps: UssdServiceDeps): UssdServices {
         [today],
       );
       const audiences = await eventAudiencesFor(
-        deps.db,
+        deps.readDb,
         rows.map((row) => row.id),
       );
       return rows
@@ -999,8 +1000,8 @@ export function createUssdServices(deps: UssdServiceDeps): UssdServices {
     },
 
     async eventReminders(memberNo, eventId) {
-      const memberId = await requireMemberId(deps.db, memberNo);
-      const rows = await deps.db.query<{
+      const memberId = await requireMemberId(deps.readDb, memberNo);
+      const rows = await deps.readDb.query<{
         id: string;
         event_id: string;
         event_name: string;
@@ -1032,8 +1033,8 @@ export function createUssdServices(deps: UssdServiceDeps): UssdServices {
     },
 
     async pledgeReminders(memberNo, pledgeId) {
-      const memberId = await requireMemberId(deps.db, memberNo);
-      const rows = await deps.db.query<{
+      const memberId = await requireMemberId(deps.readDb, memberNo);
+      const rows = await deps.readDb.query<{
         id: string;
         pledge_id: string;
         event_id: string;
@@ -1075,12 +1076,12 @@ export function createUssdServices(deps: UssdServiceDeps): UssdServices {
     },
 
     async memberDateNotices(memberNo, eventId) {
-      const memberId = await requireMemberId(deps.db, memberNo);
-      const [event] = await deps.db.query<{ name: string }>(
+      const memberId = await requireMemberId(deps.readDb, memberNo);
+      const [event] = await deps.readDb.query<{ name: string }>(
         'select name from events where id = $1',
         [eventId],
       );
-      const rows = await deps.db.query<{
+      const rows = await deps.readDb.query<{
         kind: string;
         send_at: string;
       }>(
@@ -1108,7 +1109,7 @@ export function createUssdServices(deps: UssdServiceDeps): UssdServices {
       }
       // Fallback before a plan is in force: the member-date default 09:00 pair
       // (day-of announce and day-before reminder) from the member's occurrence.
-      const [occurrence] = await deps.db.query<{ date: string }>(
+      const [occurrence] = await deps.readDb.query<{ date: string }>(
         `select date::text as date from event_occurrences
           where event_id = $1 and member_id = $2 and status <> 'cancelled'
             and date >= $3::date
@@ -1127,8 +1128,8 @@ export function createUssdServices(deps: UssdServiceDeps): UssdServices {
     },
 
     async eventMuteUntil(memberNo, eventId) {
-      const memberId = await requireMemberId(deps.db, memberNo);
-      const [row] = await deps.db.query<{ expires_at: Date | string }>(
+      const memberId = await requireMemberId(deps.readDb, memberNo);
+      const [row] = await deps.readDb.query<{ expires_at: Date | string }>(
         `select max(expires_at) as expires_at from notification_mutes
           where member_id = $1 and scope_type = 'event' and scope_id = $2
             and revoked_at is null and expires_at > now()`,

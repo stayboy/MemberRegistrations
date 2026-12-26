@@ -1,4 +1,4 @@
-import type { Db, DbClient } from '../db/sql.js';
+import type { Db, DbClient, ReadDb } from '../db/sql.js';
 import { assertDate } from '../domain/contacts.js';
 import { generateReference, hashVisitorPhone } from '../domain/contributions.js';
 import {
@@ -173,6 +173,7 @@ export class ContributionRepository {
   constructor(
     private readonly db: Db,
     private readonly visitorPhonePepper: string,
+    private readonly readDb: ReadDb = db,
   ) {}
 
   async create(input: CreateContributionInput, actor: string): Promise<CreatedContribution> {
@@ -355,7 +356,7 @@ export class ContributionRepository {
     items: ContributionItem[];
     nextCursor?: string;
   }> {
-    const rows = await this.db.query<ContributionRow>(
+    const rows = await this.readDb.query<ContributionRow>(
       `select ${CONTRIBUTION_COLUMNS}
          ${CONTRIBUTION_FROM}
         where ($1::text is null or lower(m.member_no) = lower($1::text))
@@ -390,7 +391,7 @@ export class ContributionRepository {
 
   /** Reads one contribution, or null when it does not exist. */
   async getById(id: string): Promise<ContributionItem | null> {
-    const [row] = await this.db.query<ContributionRow>(
+    const [row] = await this.readDb.query<ContributionRow>(
       `select ${CONTRIBUTION_COLUMNS}
          ${CONTRIBUTION_FROM}
         where c.id = $1`,
@@ -423,7 +424,7 @@ export class ContributionRepository {
     to: string;
     items: ContributionSummaryItem[];
   }> {
-    const rows = await this.db.query<SummaryRow>(
+    const rows = await this.readDb.query<SummaryRow>(
       `select c.currency,
               count(*) filter (where c.member_id is not null)::int as member_count,
               coalesce(sum(c.amount_minor) filter (where c.member_id is not null), 0)

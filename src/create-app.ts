@@ -110,10 +110,16 @@ import type { AssetStore } from './storage/asset-store.js';
 import { buildUssdAdapters } from './ussd/adapters.js';
 import { createUssdServices } from './ussd/services.js';
 import { VerificationService } from './verification/service.js';
-import type { Db } from './db/sql.js';
+import type { Db, ReadDb } from './db/sql.js';
 
 export interface AppOptions {
   db: Db;
+  /**
+   * Optional narrow read handle for declared read-only repository methods.
+   * Unset (PGlite tests, dev) aliases `db`; production passes the fallback
+   * read handle built from `DATABASE_READ_URL` (single mode when unset).
+   */
+  readDb?: ReadDb;
   bearerToken?: string;
   logger?: Logger;
   logLevel?: string;
@@ -195,6 +201,7 @@ function requiredTriggerMinutes(): number {
  * middleware stack in-process.
  */
 export function createApp(options: AppOptions): Express {
+  const readDb: ReadDb = options.readDb ?? options.db;
   const logger = options.logger ?? pino({ level: options.logLevel ?? 'info' });
   const app = express();
   const triggerMinutes = options.notificationTriggerMinutes ?? requiredTriggerMinutes();
@@ -220,18 +227,18 @@ export function createApp(options: AppOptions): Express {
     process.env.REGISTRATION_PHONE_KEY ??
     DEFAULT_REGISTRATION_PHONE_KEY;
   const phoneCipher: PhoneCipher = createPhoneCipher(registrationPhoneKey);
-  const members = new MemberRepository(options.db, countryCode);
+  const members = new MemberRepository(options.db, countryCode, readDb);
   const ministries = new MinistryRepository(options.db);
   const presbyterTitles = new PresbyterTitleRepository(options.db);
-  const audiences = new AudienceRepository(options.db);
-  const imports = new ImportRepository(options.db);
-  const shepherding = new ShepherdingRepository(options.db);
-  const headcounts = new HeadcountRepository(options.db);
+  const audiences = new AudienceRepository(options.db, readDb);
+  const imports = new ImportRepository(options.db, readDb);
+  const shepherding = new ShepherdingRepository(options.db, readDb);
+  const headcounts = new HeadcountRepository(options.db, readDb);
   const offeringCounts = new OfferingCountRepository(options.db);
-  const offerings = new OfferingRepository(options.db);
+  const offerings = new OfferingRepository(options.db, readDb);
   const visitorPhonePepper = options.visitorPhonePepper ?? DEFAULT_VISITOR_PHONE_PEPPER;
-  const contributions = new ContributionRepository(options.db, visitorPhonePepper);
-  const pledges = new PledgeRepository(options.db, options.notificationQueue);
+  const contributions = new ContributionRepository(options.db, visitorPhonePepper, readDb);
+  const pledges = new PledgeRepository(options.db, options.notificationQueue, readDb);
   const gateway = options.paymentGateway ?? new StubPaymentGateway();
   const paymentGroups = new PaymentGroupRepository(
     options.db,
@@ -240,8 +247,8 @@ export function createApp(options: AppOptions): Express {
     visitorPhonePepper,
   );
   const ussdRepository = new UssdRepository(options.db);
-  const subscriptionProducts = new SubscriptionProductRepository(options.db);
-  const subscriptions = new SubscriptionRepository(options.db);
+  const subscriptionProducts = new SubscriptionProductRepository(options.db, readDb);
+  const subscriptions = new SubscriptionRepository(options.db, readDb);
 
   /**
    * The flier store follows the deployment's configuration (N-9): `s3` when it
@@ -300,8 +307,8 @@ export function createApp(options: AppOptions): Express {
   // The events repository publishes through the plan opening (FR-98), so it is
   // built after the plan repository it delegates the opening to. The series
   // unarchive path takes the same seam.
-  const events = new EventRepository(options.db, notificationPlans);
-  const series = new SeriesRepository(options.db, notificationPlans);
+  const events = new EventRepository(options.db, notificationPlans, readDb);
+  const series = new SeriesRepository(options.db, notificationPlans, readDb);
   const notificationTemplates = new NotificationTemplateRepository(
     options.db,
     publicBaseUrl,
@@ -316,6 +323,7 @@ export function createApp(options: AppOptions): Express {
     options.notificationQueue,
     publicBaseUrl,
     mediaShortBaseUrl,
+    readDb,
   );
   const notificationSuppressions = new EventNotificationSuppressionRepository(options.db);
   const notificationChange = new NotificationChangeRepository(options.db, {
@@ -324,6 +332,7 @@ export function createApp(options: AppOptions): Express {
   const notificationPreferences = new NotificationPreferenceRepository(options.db, {
     senders,
     logger,
+    readDb,
   });
   // The digest rides the deployment's officer email port: the same `senders`
   // the preference write's notice uses, whose email adapter is the Resend one
@@ -335,7 +344,7 @@ export function createApp(options: AppOptions): Express {
     options.db,
     assetStore,
     options.notificationQueue,
-    { mediaShortBaseUrl },
+    { mediaShortBaseUrl, readDb },
   );
 
   const authConfig: AuthConfig = { ...DEFAULT_AUTH_CONFIG, ...options.authConfig };
@@ -374,14 +383,15 @@ export function createApp(options: AppOptions): Express {
   const occurrenceAccessCodes = new OccurrenceAccessCodeRepository(options.db, ussd.codePepper, {
     mediaShortBaseUrl,
   });
-  const attendanceCodes = new AttendanceCodeRepository(options.db, ussd.codePepper);
+  const attendanceCodes = new AttendanceCodeRepository(options.db, ussd.codePepper, readDb);
   const registrationRequests = new RegistrationRequestRepository(
     options.db,
     members,
     phoneCipher,
     countryCode,
+    readDb,
   );
-  const clocking = new ClockingRepository(options.db);
+  const clocking = new ClockingRepository(options.db, readDb);
   const verification = new VerificationService(
     new VerificationRepository(options.db, countryCode),
     {
@@ -396,6 +406,7 @@ export function createApp(options: AppOptions): Express {
   );
   const ussdServices = createUssdServices({
     db: options.db,
+    readDb,
     members,
     offerings,
     pledges,
@@ -587,7 +598,7 @@ export function createApp(options: AppOptions): Express {
   // Registered before /events so /events/:eventId/codes reaches this router.
   v1.use(attendanceCodesRouter(attendanceCodes));
   v1.use('/events', eventsRouter(events, clocking, headcounts, offeringCounts));
-  v1.use('/ussd-menu', ussdMenuRouter(options.db));
+  v1.use('/ussd-menu', ussdMenuRouter(options.db, readDb));
   v1.use('/registration-requests', registrationRequestsRouter(registrationRequests));
   v1.use('/shepherding', shepherdingRouter(shepherding));
 

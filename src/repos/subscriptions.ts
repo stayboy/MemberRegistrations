@@ -14,7 +14,7 @@ import {
   ValidationError,
 } from '../errors/domain-errors.js';
 import { sqlState } from '../errors/sqlstate.js';
-import type { Db, DbClient, Row } from '../db/sql.js';
+import type { Db, DbClient, ReadDb, Row } from '../db/sql.js';
 import { ageInYears } from '../domain/age.js';
 import type { Gender, RelationshipType } from '../domain/member-types.js';
 import { isEligible, type EligibilityMember } from './subscription-products.js';
@@ -339,7 +339,10 @@ function relationshipFromHolder(
 }
 
 export class SubscriptionRepository {
-  constructor(private readonly db: Db) {}
+  constructor(
+    private readonly db: Db,
+    private readonly readDb: ReadDb = db,
+  ) {}
 
   // -- member reads --------------------------------------------------------
 
@@ -348,8 +351,8 @@ export class SubscriptionRepository {
    * Legacy rows keep their kind and carry null product, payer and period fields.
    */
   async memberSubscriptions(memberNo: string): Promise<MemberSubscriptionDto[]> {
-    const member = await this.requireMember(this.db, memberNo);
-    const rows = await this.db.query<SubscriptionRow>(
+    const member = await this.requireMember(this.readDb, memberNo);
+    const rows = await this.readDb.query<SubscriptionRow>(
       `select ${SUBSCRIPTION_COLUMNS}
          ${SUBSCRIPTION_FROM}
         where s.policyholder_member_id = $1
@@ -368,7 +371,7 @@ export class SubscriptionRepository {
       const owned = row.policyholder_member_id === member.id;
       const relationship = owned
         ? null
-        : await this.relationshipFrom(this.db, row.policyholder_member_id, member.id);
+        : await this.relationshipFrom(this.readDb, row.policyholder_member_id, member.id);
       items.push(this.memberSubscriptionFromRow(row, member.id, relationship));
     }
 
@@ -383,7 +386,7 @@ export class SubscriptionRepository {
 
   /** The member-detail shape, delegating to the same projection. */
   async detailSubscriptions(memberId: string): Promise<SubscriptionDto[]> {
-    const rows = await this.db.query<SubscriptionRow>(
+    const rows = await this.readDb.query<SubscriptionRow>(
       `select ${SUBSCRIPTION_COLUMNS}
          ${SUBSCRIPTION_FROM}
         where s.policyholder_member_id = $1
@@ -603,8 +606,8 @@ export class SubscriptionRepository {
   // -- payments ------------------------------------------------------------
 
   async listPayments(subscriptionId: string): Promise<SubscriptionPaymentDto[]> {
-    await this.requireSubscription(this.db, subscriptionId);
-    const rows = await this.db.query<PaymentRow>(
+    await this.requireSubscription(this.readDb, subscriptionId);
+    const rows = await this.readDb.query<PaymentRow>(
       `select ${PAYMENT_COLUMNS}
          from subscription_payments
         where subscription_id = $1
@@ -711,8 +714,8 @@ export class SubscriptionRepository {
   // -- claims --------------------------------------------------------------
 
   async listClaims(subscriptionId: string): Promise<SubscriptionClaimDto[]> {
-    await this.requireSubscription(this.db, subscriptionId);
-    const rows = await this.db.query<ClaimRow>(
+    await this.requireSubscription(this.readDb, subscriptionId);
+    const rows = await this.readDb.query<ClaimRow>(
       `select ${CLAIM_COLUMNS}
          from subscription_claims c
          join members m on m.id = c.member_id
@@ -861,7 +864,7 @@ export class SubscriptionRepository {
     return this.memberSubscriptionFromRow(row, memberId, null);
   }
 
-  private async requireProduct(db: DbClient, code: string): Promise<SubscriptionProductDto> {
+  private async requireProduct(db: ReadDb, code: string): Promise<SubscriptionProductDto> {
     const [product] = await db.query<{
       id: string;
       code: string;
@@ -915,10 +918,7 @@ export class SubscriptionRepository {
     };
   }
 
-  private async requireSubscription(
-    db: DbClient,
-    subscriptionId: string,
-  ): Promise<SubscriptionRow> {
+  private async requireSubscription(db: ReadDb, subscriptionId: string): Promise<SubscriptionRow> {
     const [row] = await db.query<SubscriptionRow>(
       `select ${SUBSCRIPTION_COLUMNS}
          ${SUBSCRIPTION_FROM}
@@ -929,7 +929,7 @@ export class SubscriptionRepository {
     return row;
   }
 
-  private async requireMember(db: DbClient, memberNo: string): Promise<MemberRow> {
+  private async requireMember(db: ReadDb, memberNo: string): Promise<MemberRow> {
     const [row] = await db.query<MemberRow>(
       `select id, member_no, first_name, last_name, other_names, gender, dob, joined_on,
               membership_card_no,
@@ -950,7 +950,7 @@ export class SubscriptionRepository {
     return row;
   }
 
-  private async requireMemberById(db: DbClient, memberId: string): Promise<MemberRow> {
+  private async requireMemberById(db: ReadDb, memberId: string): Promise<MemberRow> {
     const [row] = await db.query<MemberRow>(
       `select id, member_no, first_name, last_name, other_names, gender, dob, joined_on,
               membership_card_no,
@@ -1069,7 +1069,7 @@ export class SubscriptionRepository {
 
   /** Relationship types from the covered member to the policyholder. */
   private async relationshipTypes(
-    db: DbClient,
+    db: ReadDb,
     holderId: string,
     coveredId: string,
   ): Promise<RelationshipType[]> {
@@ -1093,7 +1093,7 @@ export class SubscriptionRepository {
   }
 
   private async relationshipEdges(
-    db: DbClient,
+    db: ReadDb,
     holderId: string,
     coveredId: string,
   ): Promise<
@@ -1116,7 +1116,7 @@ export class SubscriptionRepository {
   }
 
   private async relationshipFrom(
-    db: DbClient,
+    db: ReadDb,
     holderId: string,
     coveredId: string,
   ): Promise<RelationshipType | null> {

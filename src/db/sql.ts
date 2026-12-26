@@ -7,13 +7,22 @@ import type { Orm } from './orm.js';
 
 export type Row = Record<string, unknown>;
 
+/**
+ * The narrow read seam: parameterised read `query` only. No `exec`,
+ * `transaction` or ORM handle, so a declared pure-read method cannot write by
+ * construction. With `DATABASE_READ_URL` unset it aliases the write handle;
+ * when set it is the optional read replica with write fallback.
+ */
+export interface ReadDb {
+  query<T extends Row = Row>(text: string, params?: readonly unknown[]): Promise<T[]>;
+}
+
 /** The ORM handle a CRUD repository needs; a transaction client satisfies it. */
 export interface OrmClient {
   readonly orm: Orm;
 }
 
-export interface DbClient extends OrmClient {
-  query<T extends Row = Row>(text: string, params?: readonly unknown[]): Promise<T[]>;
+export interface DbClient extends ReadDb, OrmClient {
   /** Multi-statement SQL, used only by migrations. */
   exec(text: string): Promise<void>;
 }

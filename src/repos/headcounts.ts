@@ -1,4 +1,4 @@
-import type { Db, DbClient, Row } from '../db/sql.js';
+import type { Db, DbClient, ReadDb, Row } from '../db/sql.js';
 import { NotFoundError, SessionClosedError, ValidationError } from '../errors/domain-errors.js';
 import { sqlState } from '../errors/sqlstate.js';
 import { assertDate } from '../domain/contacts.js';
@@ -207,7 +207,10 @@ function toHeadcount(row: HeadcountRow, supersededBy: string | null): Headcount 
  * different number and never reads this table.
  */
 export class HeadcountRepository {
-  constructor(private readonly db: Db) {}
+  constructor(
+    private readonly db: Db,
+    private readonly readDb: ReadDb = db,
+  ) {}
 
   /**
    * One session's lanes. Without a mode filter `current` carries the four live
@@ -216,9 +219,9 @@ export class HeadcountRepository {
    */
   async get(eventId: string, date: string, mode?: HeadcountReadMode): Promise<HeadcountPage> {
     const sessionDate = assertDate(date, 'sessionDate');
-    await this.requireEventSession(eventId, sessionDate);
+    await this.requireEventSession(this.readDb, eventId, sessionDate);
 
-    const rows = await this.db.query<HeadcountRow>(
+    const rows = await this.readDb.query<HeadcountRow>(
       `select ${COLUMNS}
          ${FROM_OCCURRENCE}
         where o.event_id = $1 and o.date = $2
@@ -255,7 +258,7 @@ export class HeadcountRepository {
 
   /** One observation, scoped to its event; another event's row is invisible. */
   async getById(eventId: string, headcountId: string): Promise<Headcount | null> {
-    const [row] = await this.db.query<HeadcountRow>(
+    const [row] = await this.readDb.query<HeadcountRow>(
       `select ${COLUMNS}
          ${FROM_OCCURRENCE}
         where h.id = $1 and o.event_id = $2`,
@@ -263,7 +266,7 @@ export class HeadcountRepository {
     );
     if (!row) return null;
 
-    const [successor] = await this.db.query<{ id: string }>(
+    const [successor] = await this.readDb.query<{ id: string }>(
       'select id from event_session_headcounts where supersedes_id = $1',
       [headcountId],
     );
@@ -272,7 +275,7 @@ export class HeadcountRepository {
 
   async record(eventId: string, input: RecordHeadcountInput, actor: string): Promise<Headcount> {
     const sessionDate = assertDate(input.sessionDate, 'sessionDate');
-    const event = await this.requireEventSession(eventId, sessionDate);
+    const event = await this.requireEventSession(this.db, eventId, sessionDate);
     // The close is checked before the calendar-day rule: a session a late
     // import already closed answers `session_closed`, not a date refusal.
     if (await sessionIsClosed(this.db, eventId, sessionDate)) {
@@ -508,10 +511,11 @@ export class HeadcountRepository {
   }
 
   private async requireEventSession(
+    db: ReadDb,
     eventId: string,
     sessionDate: string,
   ): Promise<{ timezone: string; occurrenceId: string }> {
-    const [event] = await this.db.query<{
+    const [event] = await db.query<{
       id: string;
       timezone: string;
       event_type: string;

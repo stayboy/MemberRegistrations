@@ -1,5 +1,5 @@
 import { createHmac, randomInt, randomBytes } from 'node:crypto';
-import type { Db, DbClient, Row } from '../db/sql.js';
+import type { Db, DbClient, ReadDb, Row } from '../db/sql.js';
 import { assertDate } from '../domain/contacts.js';
 import {
   AlreadyClockedError,
@@ -111,6 +111,7 @@ export class AttendanceCodeRepository {
   constructor(
     private readonly db: Db,
     private readonly codePepper: string,
+    private readonly readDb: ReadDb = db,
   ) {}
 
   private hash(code: string): string {
@@ -148,7 +149,7 @@ export class AttendanceCodeRepository {
     status?: CodeStatus,
   ): Promise<{ items: CodeListItem[] }> {
     const date = assertDate(sessionDate, 'sessionDate');
-    const rows = await this.db.query<StoredCodeRow & { used_by_member_no: string | null }>(
+    const rows = await this.readDb.query<StoredCodeRow & { used_by_member_no: string | null }>(
       `select c.id, c.code_hash, c.purpose, c.occurrence_id, o.event_id, c.session_date,
               c.issued_at, c.expires_at, c.used_at, c.used_by_member_id,
               c.registration_request_id, c.voided_at, m.member_no as used_by_member_no

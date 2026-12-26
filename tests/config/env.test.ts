@@ -324,6 +324,21 @@ describe('environment', () => {
     expect(() => base({ NODE_ENV: 'test', PAYMENTS_ENABLED: 'yes' })).toThrow(/PAYMENTS_ENABLED/);
   });
 
+  it('keeps DATABASE_READ_URL optional, accepts a URL and refuses a malformed one', () => {
+    // Unset is the single-database mode; production must not require it.
+    expect(base({ NODE_ENV: 'test' }).DATABASE_READ_URL).toBeUndefined();
+    expect(base({ ...production, ...productionSecrets }).DATABASE_READ_URL).toBeUndefined();
+    expect(
+      base({
+        NODE_ENV: 'test',
+        DATABASE_READ_URL: 'postgresql://reader:secret@replica.example.test:5432/members',
+      }).DATABASE_READ_URL,
+    ).toBe('postgresql://reader:secret@replica.example.test:5432/members');
+    expect(() => base({ NODE_ENV: 'test', DATABASE_READ_URL: 'not-a-url' })).toThrow(
+      /DATABASE_READ_URL/,
+    );
+  });
+
   it('refuses to boot without NOTIFICATION_TRIGGER_MINUTES and decodes the cadence', () => {
     // No default in code: an unset value is a boot failure, not a silent 1.
     expect(() => loadEnv({ NODE_ENV: 'test' })).toThrow(/NOTIFICATION_TRIGGER_MINUTES/);

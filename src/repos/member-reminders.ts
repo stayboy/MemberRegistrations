@@ -10,7 +10,7 @@ import {
   ValidationError,
 } from '../errors/domain-errors.js';
 import { sqlState } from '../errors/sqlstate.js';
-import type { Db, DbClient, Row } from '../db/sql.js';
+import type { Db, DbClient, ReadDb, Row } from '../db/sql.js';
 import type { Queue } from '../queue/port.js';
 import {
   NotificationSendError,
@@ -73,7 +73,7 @@ export interface MemberCalendarItem {
 }
 
 async function activeMember(
-  db: DbClient,
+  db: ReadDb,
   memberNo: string,
 ): Promise<{ id: string; member_no: string }> {
   const [row] = await db.query<{ id: string; member_no: string }>(
@@ -102,7 +102,7 @@ function assertDateNotPast(scheduledFor: string): string {
 /** The channels a member can actually be reached on (own or guardian destination). */
 export async function memberReminderChannels(
   memberNo: string,
-  db: Db,
+  db: ReadDb,
 ): Promise<ReminderChannelOption[]> {
   const member = await activeMember(db, memberNo);
   const resolved = await resolveRecipients(db, [member.id], new Date());
@@ -129,7 +129,7 @@ async function assertChannelReachable(
 
 /** The member's combined upcoming calendar: pending pledge reminders + pending member-added reminders. */
 export async function listMemberCalendar(
-  db: DbClient,
+  db: ReadDb,
   memberNo: string,
   now: Date = new Date(),
 ): Promise<MemberCalendarItem[]> {
@@ -778,7 +778,7 @@ export async function cancelMemberEventReminder(
 
 /** List a member's own member-added event reminders (private to the member's record). */
 export async function listMemberEventReminders(
-  db: DbClient,
+  db: ReadDb,
   memberNo: string,
 ): Promise<Array<ReturnType<typeof eventReminderItem>>> {
   const member = await activeMember(db, memberNo);

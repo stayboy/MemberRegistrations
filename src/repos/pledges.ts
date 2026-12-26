@@ -1,4 +1,4 @@
-import type { Db, DbClient } from '../db/sql.js';
+import type { Db, DbClient, ReadDb } from '../db/sql.js';
 import { assertDate } from '../domain/contacts.js';
 import {
   ConflictError,
@@ -266,6 +266,7 @@ export class PledgeRepository {
   constructor(
     private readonly db: Db,
     private readonly queue?: Queue,
+    private readonly readDb: ReadDb = db,
   ) {}
 
   async create(input: CreatePledgeInput, actor: string): Promise<CreatedPledge> {
@@ -465,7 +466,7 @@ export class PledgeRepository {
         return inserted!.id;
       });
 
-      return { created: true, pledge: await this.getById(id) };
+      return { created: true, pledge: await this.get(this.db, id) };
     } catch (error) {
       if (sqlState(error) === '23505') {
         const duplicate = await this.findByKey(this.db, input.idempotencyKey);
@@ -477,13 +478,14 @@ export class PledgeRepository {
     }
   }
 
+  /** Declared pure-read: pledge detail (write responses use `get(this.db, id)`). */
   async getById(id: string): Promise<PledgeItem> {
-    return this.get(this.db, id);
+    return this.get(this.readDb, id);
   }
 
   async list(query: PledgeListQuery): Promise<{ items: PledgeItem[]; nextCursor?: string }> {
     const today = todayUtcDate();
-    const rows = await this.db.query<PledgeRow>(
+    const rows = await this.readDb.query<PledgeRow>(
       `select ${PLEDGE_COLUMNS}
          ${PLEDGE_FROM}
         where ($1::text is null or lower(m.member_no) = lower($1::text))
@@ -532,7 +534,7 @@ export class PledgeRepository {
       );
       await cancelPendingRemindersForPledge(tx, pledge.id, 'pledge_honored', actor, 'admin');
     });
-    return this.getById(id);
+    return this.get(this.db, id);
   }
 
   /**
@@ -612,7 +614,7 @@ export class PledgeRepository {
       await cancelPendingRemindersForPledge(tx, id, 'pledge_settled', actor, 'admin');
     });
 
-    return this.getById(id);
+    return this.get(this.db, id);
   }
 
   async dishonor(id: string, reason: string, actor: string): Promise<PledgeItem> {
@@ -627,7 +629,7 @@ export class PledgeRepository {
       );
       await cancelPendingRemindersForPledge(tx, pledge.id, 'pledge_dishonored', actor, 'admin');
     });
-    return this.getById(id);
+    return this.get(this.db, id);
   }
 
   async reassign(
@@ -655,7 +657,7 @@ export class PledgeRepository {
         [pledge.id, actor, trimmed, pledge.officer_member_id, officer.id],
       );
     });
-    return this.getById(id);
+    return this.get(this.db, id);
   }
 
   async addReminder(id: string, input: AddReminderInput, actor: string): Promise<ReminderItem> {
@@ -795,10 +797,10 @@ export class PledgeRepository {
   }
 
   async listReminders(id: string): Promise<ReminderItem[]> {
-    const [pledge] = await this.db.query('select 1 from pledges where id = $1', [id]);
+    const [pledge] = await this.readDb.query('select 1 from pledges where id = $1', [id]);
     if (!pledge) throw new NotFoundError(`Pledge ${id} was not found`);
 
-    const rows = await this.db.query<ReminderRow>(
+    const rows = await this.readDb.query<ReminderRow>(
       `select ${REMINDER_COLUMNS}
          from reminders
         where pledge_id = $1
@@ -808,7 +810,7 @@ export class PledgeRepository {
     return rows.map(reminderFromRow);
   }
 
-  private async get(db: DbClient, id: string): Promise<PledgeItem> {
+  private async get(db: ReadDb, id: string): Promise<PledgeItem> {
     const [row] = await db.query<PledgeRow>(
       `select ${PLEDGE_COLUMNS}
          ${PLEDGE_FROM}
