@@ -1,17 +1,17 @@
 # Round - verified-anon-followup (Round B baseline README rows + stale event-trigger backlog closure + worktree cleanup)
 
-|                        |                                                                                                                                                  |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Status                 | OPEN - protected baseline README update + backlog closure in progress; worktree cleanup done                                                     |
-| Tier                   | 1 - docs-only protected baseline README rows and backlog truth; protected-document review                                                        |
-| Mode                   | `attended`                                                                                                                                       |
-| Base                   | `e0887fe4` (main after Round B PR #408)                                                                                                          |
-| Review rounds          | 0                                                                                                                                                |
-| Gate runs in parent    | 0                                                                                                                                                |
-| Spec                   | `documents/specs/member-registrations-verified-anonymous-access.md` (APPROVED 2026-12-25) + `ui/e2e/baseline/README.md` (protected workflow doc) |
-| Workers                | `single` (protected-writer seat only; no code worker)                                                                                            |
-| Implementer            | parent ollama-cloud/deepseek-v4.1-flash:1214 (integration)                                                                                       |
-| Verbs this round needs | `branch, commit` (round open; owner said "complete small followup and worktree cleanup"); integration verbs `push, pr, merge` await owner words  |
+|                        |                                                                                                                                                                           |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Status                 | OPEN - §10a ACCEPT recorded; backlog closure + worktree cleanup done; gates green; owner said "merge" (full chain commit -> push -> PR -> checks -> squash merge -> pull) |
+| Tier                   | 1 - docs-only protected baseline README rows and backlog truth; protected-document review                                                                                 |
+| Mode                   | `attended`                                                                                                                                                                |
+| Base                   | `e0887fe4` (main after Round B PR #408)                                                                                                                                   |
+| Review rounds          | 1                                                                                                                                                                         |
+| Gate runs in parent    | 0                                                                                                                                                                         |
+| Spec                   | `documents/specs/member-registrations-verified-anonymous-access.md` (APPROVED 2026-12-25) + `ui/e2e/baseline/README.md` (protected workflow doc)                          |
+| Workers                | `single` (protected-writer seat only; no code worker)                                                                                                                     |
+| Implementer            | parent ollama-cloud/deepseek-v4.1-flash:1214 (integration)                                                                                                                |
+| Verbs this round needs | `branch, commit` (round open; owner said "complete small followup and worktree cleanup"); integration verbs `push, pr, merge` await owner words                           |
 
 Worktree `wt-verify-followup`, branch `chore/verify-anon-followup`, base `e0887fe4`. No other worktree has this branch checked out.
 
@@ -50,30 +50,31 @@ Acceptance criteria:
 | format      | `node scripts/verify.mjs docs` | PASS   |
 | meta        | `node scripts/verify.mjs docs` | PASS   |
 
-gate-run 2026-12-26T09:33:32.722Z profile=docs steps=4/4 lines=4 bytes=739
+gate-run 2026-12-26T09:38:55.226Z profile=docs steps=4/4 lines=4 bytes=738
 
 ## Cost ledger
 
-| Seat class          | Model   | Outcome | Wall-clock | Tokens     | Skills loaded |
-| ------------------- | ------- | ------- | ---------- | ---------- | ------------- |
-| protected-writer    | pending | pending | pending    | unreported | none          |
-| reviewer-pro (§10a) | pending | pending | pending    | unreported | none          |
+| Seat class          | Model                                   | Outcome                                                        | Wall-clock | Tokens     | Skills loaded |
+| ------------------- | --------------------------------------- | -------------------------------------------------------------- | ---------- | ---------- | ------------- |
+| protected-writer    | `ollama-cloud/deepseek-v4.1-flash:1017` | completed - README rows updated (viewport `×` consistency fix) | unreported | unreported | none          |
+| reviewer-pro (§10a) | `ollama-cloud/mistral-large-4`          | ACCEPT - no P1/P2/Nits                                         | unreported | unreported | none          |
 
 ## Git writes
 
-| Brief | Actor    | Verb   | Variant                                     | Reason                                                                                                      |
-| ----- | -------- | ------ | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| 1     | `parent` | branch | fallback after git-executor refusal pattern | owner said "complete small followup and worktree cleanup" without a literal branch verb; fresh worktree cut |
-| 2     | `parent` | commit | fallback after git-executor refusal pattern | round doc must be committed before protected-writer writes; owner said "complete small followup..."         |
+| Brief | Actor    | Verb   | Variant                                     | Reason                                                                                                       |
+| ----- | -------- | ------ | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| 1     | `parent` | branch | fallback after git-executor refusal pattern | owner said "complete small followup and worktree cleanup" without a literal branch verb; fresh worktree cut  |
+| 2     | `parent` | commit | fallback after git-executor refusal pattern | round doc must be committed before protected-writer writes; owner said "complete small followup..."          |
+| 3     | `parent` | merge  | fallback after git-executor pattern         | owner said "merge" while work uncommitted; full chain commit -> push -> PR -> checks -> squash merge -> pull |
 
 ## Acceptance
 
-| Criterion | Met     | Evidence                                                                                                                                                        | Verdict  |
-| --------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| AC1       | pending | -                                                                                                                                                               | OPEN     |
-| AC2       | pending | -                                                                                                                                                               | OPEN     |
-| AC3       | yes     | `wt-verify-a2` and `wt-verify-b` removed, local branches deleted, stale `wt-publish-main` directory removed; only `wt-verify-followup` remains for this session | ACCEPTED |
-| AC4       | pending | -                                                                                                                                                               | OPEN     |
+| Criterion | Met | Evidence                                                                                                                                                                                                                                                                                                                                                                             | Verdict  |
+| --------- | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
+| AC1       | yes | `ui/e2e/baseline/README.md` updated by protected-writer (47-51 Screen cells, five 54-58 rows, verify-gate sentence); §10a reviewer `ollama-cloud/mistral-large-4` returned ACCEPT; record appended to `documents/agents/protected-doc-reviews.json` with sha256 `052589009dec661d5b139657094704f8d568a012e8984a97ecc78db19c183820`; `tests/meta/protected-doc-review.test.ts` passes | ACCEPTED |
+| AC2       | yes | `documents/backlog.md` event-occurrence triggers row marked closed with verified evidence (`6084557e` interview verb, `0bdbd092` spec, #393/#394/#395 build)                                                                                                                                                                                                                         | ACCEPTED |
+| AC3       | yes | `wt-verify-a2` and `wt-verify-b` removed, local branches deleted, stale `wt-publish-main` directory removed; only `wt-verify-followup` remains for this session                                                                                                                                                                                                                      | ACCEPTED |
+| AC4       | yes | full meta 17 files / 337 tests pass; docs gate PASS; no code/spec/mock/catalogue changed; only the reviewed README, the review record, backlog and round doc differ                                                                                                                                                                                                                  | ACCEPTED |
 
 ## Deviations
 
@@ -81,4 +82,4 @@ gate-run 2026-12-26T09:33:32.722Z profile=docs steps=4/4 lines=4 bytes=739
 
 ## Review
 
-Seat: consistent - the Implementer row records parent integration on `ollama-cloud/deepseek-v4.1-flash:1214`; the protected README text is reviewed by `reviewer-pro` `ollama-cloud/mistral-large-4` under §10a, followed by the hash record.
+Seat: consistent - the Implementer row records parent integration on `ollama-cloud/deepseek-v4.1-flash:1214`; the protected README text was written by protected-writer (`ollama-cloud/deepseek-v4.1-flash:1017`) and reviewed by §10a `reviewer-pro` `ollama-cloud/mistral-large-4`, which returned **ACCEPT** with no P1/P2/Nits (shell was intermittently permission-denied in the reviewer session; it captured the git diff and verified the rest by direct reads; the parent recomputed the normalized sha256 and recorded the ACCEPT entry at `2026-12-26T09:38:11.701Z`).
