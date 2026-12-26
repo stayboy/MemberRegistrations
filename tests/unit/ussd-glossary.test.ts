@@ -3,13 +3,16 @@ import { GLOSSARY, GLOSSARY_KEYS, full, t, type GlossaryKey } from '../../src/us
 import { money, parseAmount, parseUssdDate, shortDate, truncate } from '../../src/ussd/format.js';
 import {
   STATES,
+  advance,
   parentOf,
   render,
   type UssdContext,
   type UssdServices,
   type UssdSessionInfo,
 } from '../../src/ussd/machine.js';
+import { domainForState, screenForState } from '../../src/ussd/screens.js';
 import {
+  accessContext,
   emptyInboxContext,
   emptyMutedContext,
   notificationBlocks,
@@ -258,6 +261,7 @@ function contextFor(state: (typeof STATES)[number]): UssdContext {
     welfareServicesPage: 0,
     welfareSubscription: { id: 's-00000000-0000-0000-0000-000000000000', paidBy: 'member' },
     ...notificationsContext(),
+    ...accessContext(),
   };
 
   if (state === 'notifications.block' || state === 'notifications.block_done') {
@@ -476,17 +480,23 @@ describe('USSD display glossary', () => {
   it('shows the fixed footer keys where a parent or a page exists', () => {
     const main = render('main', contextFor('main'), memberSession, services);
     expect(main.options.map((option) => option.key)).toEqual(['1', '2', '3', '4', '5', '6', '7']);
-    expect(main.text).toContain('2 Activities');
+    expect(main.text).toContain('2 Events');
     expect(main.text).toContain('3 Attendance');
     expect(main.text).toContain('4 Welfare');
     expect(main.text).toContain('5 Notifications');
     expect(main.text).toContain('6 Profile');
     expect(main.text).toContain('7 Exit');
+    expect(main.text).not.toContain('Event access');
     expect(main.text).not.toContain('00 Main');
 
     const anonymous = render('main', contextFor('main'), anonymousSession, services);
+    expect(anonymous.options.map((option) => option.key)).toEqual(['1', '2', '3', '4', '5', '6']);
     expect(anonymous.text).toContain('1 Register');
-    expect(anonymous.text).toContain('5 Exit');
+    expect(anonymous.text).toContain('2 Offerings');
+    expect(anonymous.text).toContain('3 Events');
+    expect(anonymous.text).toContain('4 Attendance');
+    expect(anonymous.text).toContain('5 Event access');
+    expect(anonymous.text).toContain('6 Exit');
 
     const select = render(
       'offerings.select',
@@ -661,6 +671,245 @@ describe('USSD display glossary', () => {
     ]) {
       expect(keys.has(key as GlossaryKey)).toBe(true);
     }
+  });
+});
+
+describe('USSD verified Event access flow (round B)', () => {
+  it('carries the approved Events and access.* glossary copy and keeps activities.* keys', () => {
+    expect(GLOSSARY['menu.activities']).toEqual({ full: 'Events', short: 'Events' });
+    expect(GLOSSARY['menu.event_access']).toEqual({
+      full: 'Event access',
+      short: 'Event access',
+    });
+    expect(GLOSSARY['prompt.event_code']).toEqual({
+      full: 'Enter event code',
+      short: 'Event code',
+    });
+    expect(GLOSSARY['access.activities']).toEqual({ full: 'Activities', short: 'Activities' });
+    expect(GLOSSARY['access.empty']).toEqual({
+      full: 'No media or activities',
+      short: 'No items',
+    });
+    expect(GLOSSARY['access.link_fallback']).toEqual({
+      full: 'Ask the office for the link',
+      short: 'Ask office',
+    });
+    expect(GLOSSARY['activities.media']).toEqual({ full: 'Media', short: 'Media' });
+    expect(GLOSSARY['activities.media_link_sms']).toEqual({
+      full: 'Link sent by SMS',
+      short: 'Link by SMS',
+    });
+  });
+
+  it('keeps the access.* states a host sub-flow, not a blockable domain or screen', () => {
+    for (const state of [
+      'access.code',
+      'access.event',
+      'access.activities',
+      'access.media',
+    ] as const) {
+      expect(STATES).toContain(state);
+      expect(domainForState(state)).toBeNull();
+      expect(screenForState(state)).toBeNull();
+    }
+    expect(parentOf('access.code')).toBe('main');
+    expect(parentOf('access.event')).toBe('main');
+    expect(parentOf('access.activities')).toBe('access.event');
+    expect(parentOf('access.media')).toBe('access.event');
+  });
+
+  it('renders the anonymous menu with Event access and the member menu without it', () => {
+    const anonymous = render('main', contextFor('main'), anonymousSession, services);
+    expect(anonymous.text).toBe(
+      [
+        'Main',
+        '1 Register',
+        '2 Offerings',
+        '3 Events',
+        '4 Attendance',
+        '5 Event access',
+        '6 Exit',
+      ].join('\n'),
+    );
+    expect(anonymous.text).not.toContain('Activities');
+
+    const member = render('main', contextFor('main'), memberSession, services);
+    expect(member.text).toContain('2 Events');
+    expect(member.text).not.toContain('Event access');
+    expect(member.text).toContain('7 Exit');
+  });
+
+  it('renders access.code with the prompt only and no format hint', () => {
+    const rendered = render('access.code', contextFor('access.code'), anonymousSession, services);
+    expect(rendered.text).toBe(
+      ['Event access', 'Enter event code', '9 Back', '00 Main'].join('\n'),
+    );
+    expect(rendered.options.map((option) => option.key)).toEqual(['9', '00']);
+  });
+
+  it('matches the signed access.event, access.activities and access.media frames at 182 and 120', () => {
+    const hub182 = render('access.event', contextFor('access.event'), sessionFor(182), services);
+    expect(hub182.text).toBe(
+      [
+        'Event access',
+        'Harvest Service',
+        '9 Nov 2026 - 09:00',
+        'Main Auditorium',
+        '',
+        '1 Activities',
+        '2 Media',
+        '9 Back',
+        '00 Main',
+      ].join('\n'),
+    );
+    expect(hub182.text.length).toBe(100);
+    expect(hub182.options.map((option) => option.key)).toEqual(['1', '2', '9', '00']);
+
+    const hub120 = render('access.event', contextFor('access.event'), sessionFor(120), services);
+    expect(hub120.text).not.toContain('Main Auditorium');
+    expect(hub120.text).toContain('1 Activities');
+    expect(hub120.text).toContain('2 Media');
+    expect(hub120.text.length).toBeLessThanOrEqual(120);
+
+    const activities182 = render(
+      'access.activities',
+      contextFor('access.activities'),
+      sessionFor(182),
+      services,
+    );
+    expect(activities182.text).toBe(
+      [
+        'Activities',
+        'Harvest Service',
+        '9 Nov 2026 - 09:00',
+        '',
+        'Welcome and notices 09:00-09:10',
+        'Sermon 09:45-10:30',
+        '0 More',
+        '9 Back',
+        '00 Main',
+      ].join('\n'),
+    );
+    expect(activities182.text.length).toBe(119);
+    expect(activities182.options.map((option) => option.key)).toEqual(['0', '9', '00']);
+
+    const activities120 = render(
+      'access.activities',
+      contextFor('access.activities'),
+      sessionFor(120),
+      services,
+    );
+    expect(activities120.text).toBe(
+      [
+        'Activities',
+        'Harvest Service',
+        '9 Nov 2026 - 09:00',
+        '',
+        'Welcome and notices 09:00-09:10',
+        '0 More',
+        '9 Back',
+        '00 Main',
+      ].join('\n'),
+    );
+    expect(activities120.text.length).toBe(100);
+
+    const media182 = render('access.media', contextFor('access.media'), sessionFor(182), services);
+    expect(media182.text).toBe(
+      [
+        'Media - Harvest Service',
+        '9 Nov 2026 - 09:00',
+        'Main Auditorium',
+        '',
+        'Order of service',
+        'PDF - bit.ly/9c1e4a7b2d',
+        'Watch the service live',
+        'Link - bit.ly/4b7d2e9a0c',
+        '9 Back',
+        '00 Main',
+      ].join('\n'),
+    );
+    expect(media182.text.length).toBe(163);
+    expect(media182.text).not.toContain('Link sent by SMS');
+    expect(media182.text).not.toContain('Link by SMS');
+    expect(media182.options.map((option) => option.key)).toEqual(['9', '00']);
+
+    const media120 = render('access.media', contextFor('access.media'), sessionFor(120), services);
+    expect(media120.text).toBe(
+      [
+        'Media - Harvest Service',
+        '9 Nov 2026 - 09:00',
+        '',
+        'Order of service',
+        'PDF - bit.ly/9c1e4a7b2d',
+        '0 More',
+        '9 Back',
+        '00 Main',
+      ].join('\n'),
+    );
+    expect(media120.text.length).toBe(106);
+    expect(media120.options.map((option) => option.key)).toEqual(['0', '9', '00']);
+  });
+
+  it('shows the honest empty hub copy and the truthful link fallback, never the SMS copy', () => {
+    const context = contextFor('access.event');
+    const empty = render(
+      'access.event',
+      {
+        ...context,
+        accessVerified: {
+          ...context.accessVerified!,
+          subActivities: [],
+          media: [],
+        },
+      },
+      sessionFor(182),
+      services,
+    );
+    expect(empty.text).toContain(full('access.empty'));
+    expect(empty.text).not.toContain('1 Activities');
+    expect(empty.text).not.toContain('2 Media');
+    expect(empty.options.map((option) => option.key)).toEqual(['9', '00']);
+    expect(empty.text.length).toBe(102);
+
+    const longPath =
+      'abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwx/9c1e4a7b2d';
+    const fallback = render(
+      'access.media',
+      {
+        ...contextFor('access.media'),
+        accessVerified: {
+          ...contextFor('access.media').accessVerified!,
+          media: [
+            {
+              id: 'm1',
+              title: 'A very long media title over',
+              kind: 'pdf',
+              shortPath: longPath,
+            },
+          ],
+        },
+      },
+      sessionFor(120),
+      services,
+    );
+    expect(fallback.text.length).toBeLessThanOrEqual(120);
+    expect(fallback.text).toContain('PDF - Ask office');
+    expect(fallback.text).not.toContain('Link by SMS');
+    expect(fallback.text).not.toContain('Link sent by SMS');
+    expect(fallback.text).not.toContain(longPath.slice(0, 12));
+  });
+
+  it('refuses an identified member a direct input inside access.code', async () => {
+    const result = await advance(
+      'access.code',
+      contextFor('access.code'),
+      '123456',
+      memberSession,
+      services,
+    );
+    expect(result.state).toBe('access.code');
+    expect(result.context.notice).toBe('error.invalid_choice');
+    expect(services).toEqual({});
   });
 });
 

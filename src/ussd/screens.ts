@@ -55,7 +55,7 @@ export const USSD_DOMAINS: readonly UssdDomainDef[] = [
   },
   {
     key: 'activities',
-    label: 'Activities',
+    label: 'Events',
     screens: [
       { key: 'activities.today', label: 'Today' },
       { key: 'activities.week', label: 'This week' },
@@ -170,6 +170,8 @@ export function domainState(
 /** The top-level domain a state belongs to, or null for main/error. */
 export function domainForState(state: UssdState): UssdDomainKey | null {
   if (state === 'main' || state === 'error') return null;
+  // The verified anonymous Event access flow is a host sub-flow, not a domain.
+  if (state.startsWith('access.')) return null;
   if (
     state === 'offerings' ||
     state.startsWith('offerings.') ||
@@ -193,6 +195,7 @@ export function domainForState(state: UssdState): UssdDomainKey | null {
  * follows only the whole-domain block, not one child screen.
  */
 export function screenForState(state: UssdState, context: UssdContext = {}): UssdScreenKey | null {
+  if (state.startsWith('access.')) return null;
   switch (state) {
     case 'offerings.name':
       return 'offerings.give';

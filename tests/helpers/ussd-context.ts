@@ -232,6 +232,37 @@ export function emptyMutedContext(): UssdContext {
   return { ...contextFor('notifications.muted_items'), mutes: [], notificationPage: 0 };
 }
 
+/** The verified anonymous Event access fixtures, shaped to the signed mocks 63-67. */
+export function accessContext(): Partial<UssdContext> {
+  const codeId = '00000000-0000-0000-0000-00000000c0de';
+  const occurrenceId = '00000000-0000-0000-0000-00000000a11c';
+  return {
+    accessCodeId: codeId,
+    accessOccurrenceId: occurrenceId,
+    accessPage: 0,
+    accessVerified: {
+      codeId,
+      occurrenceId,
+      eventId: 'e1',
+      eventName: 'Harvest Service',
+      occurrenceDate: '2026-11-09',
+      timezone: 'UTC',
+      startTime: '09:00',
+      endTime: '10:30',
+      venue: 'Main Auditorium',
+      subActivities: [
+        { id: 'sa1', name: 'Welcome and notices', startTime: '09:00', endTime: '09:10' },
+        { id: 'sa2', name: 'Sermon', startTime: '09:45', endTime: '10:30' },
+        { id: 'sa3', name: 'Closing prayer', startTime: '10:30', endTime: null },
+      ],
+      media: [
+        { id: 'm1', title: 'Order of service', kind: 'pdf', shortPath: 'bit.ly/9c1e4a7b2d' },
+        { id: 'm2', title: 'Watch the service live', kind: 'link', shortPath: 'bit.ly/4b7d2e9a0c' },
+      ],
+    },
+  };
+}
+
 export function offerings(): NonNullable<UssdContext['offerings']> {
   return [
     { id: 'o1', name: 'Welfare Fund Appeal 1', currency: 'GHS' },
@@ -444,6 +475,7 @@ export function contextFor(state: (typeof STATES)[number]): UssdContext {
     upcoming: upcomingRows(),
     upcomingPage: 0,
     ...notificationsContext(),
+    ...accessContext(),
   };
 
   if (state === 'notifications.block' || state === 'notifications.block_done') {

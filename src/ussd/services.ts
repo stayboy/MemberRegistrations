@@ -27,6 +27,7 @@ import type { OfferingRepository } from '../repos/offerings.js';
 import type { PaymentGroupRepository } from '../repos/payment-groups.js';
 import type { PledgeRepository } from '../repos/pledges.js';
 import type { NotificationPreferenceRepository } from '../repos/notification-preferences.js';
+import type { OccurrenceAccessCodeRepository } from '../repos/occurrence-access-codes.js';
 import type { OccurrenceMediaRepository } from '../repos/occurrence-media.js';
 import { eventPeriodId } from '../repos/notification-recipients.js';
 import { listUpcomingSends } from '../repos/member-upcoming.js';
@@ -84,6 +85,8 @@ export interface UssdServiceDeps {
   preferences: NotificationPreferenceRepository;
   /** Q19/Q20: the member-scoped media read the occurrence detail uses. */
   occurrenceMedia: OccurrenceMediaRepository;
+  /** Verified anonymous access: event code redemption and live verified reads. */
+  occurrenceAccessCodes: OccurrenceAccessCodeRepository;
 }
 
 type CurrentEventRow = {
@@ -661,6 +664,29 @@ export function createUssdServices(deps: UssdServiceDeps): UssdServices {
         throw new ValidationError('The code is not an attendance code');
       }
       return { eventId: result.eventId, sessionDate: result.sessionDate };
+    },
+
+    async redeemEventAccess(input: { code: string; phoneHash: string; anonymous: boolean }) {
+      // The repository consumes one `event-access:<phoneHash>` attempt, checks
+      // live eligibility and increments the aggregate redemption once.
+      return deps.occurrenceAccessCodes.redeem({
+        code: input.code,
+        phoneHash: input.phoneHash,
+        anonymous: input.anonymous,
+      });
+    },
+
+    async readVerifiedEventAccess(input: {
+      codeId: string;
+      occurrenceId: string;
+      anonymous: boolean;
+    }) {
+      // Repeat frames and every access.* render re-check live without incrementing.
+      return deps.occurrenceAccessCodes.readVerified({
+        codeId: input.codeId,
+        occurrenceId: input.occurrenceId,
+        anonymous: input.anonymous,
+      });
     },
 
     async createRegistration(input: {

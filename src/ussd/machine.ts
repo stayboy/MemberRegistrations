@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { SEPARATOR, toGsm7 } from '../domain/gsm7.js';
+import { normalizeAccessCode } from '../domain/occurrence-access.js';
 import {
   ConflictError,
   DeliveryUnavailableError,
@@ -91,6 +92,10 @@ export const STATES = [
   'register.first',
   'register.last',
   'register.done',
+  'access.code',
+  'access.event',
+  'access.activities',
+  'access.media',
   'error',
 ] as const;
 
@@ -144,6 +149,33 @@ export interface UssdOccurrenceMedia {
   kind: 'link' | 'pdf';
   /** `<short-host>/<10-char code>`, no scheme. */
   shortPath: string;
+}
+
+/** One scheduled sub-activity of a verified occurrence. */
+export interface UssdVerifiedSubActivity {
+  id: string;
+  name: string;
+  startTime: string;
+  endTime: string | null;
+}
+
+/**
+ * The live verified occurrence the anonymous Event access flow reads
+ * (member-registrations-verified-anonymous-access.md Q7, Q14). It carries no
+ * PII: the occurrence context, scheduled sub-activities and allowed live media.
+ */
+export interface UssdVerifiedAccess {
+  codeId: string;
+  occurrenceId: string;
+  eventId: string;
+  eventName: string;
+  occurrenceDate: string;
+  timezone: string;
+  startTime: string | null;
+  endTime: string | null;
+  venue: string;
+  subActivities: UssdVerifiedSubActivity[];
+  media: UssdOccurrenceMedia[];
 }
 
 /** One held event session in Activities. */
@@ -441,6 +473,18 @@ export interface UssdServices {
     phoneHash: string;
     phone: string;
   }): Promise<{ reference: string }>;
+  /** Verified anonymous access: redeem a six-digit event code for the session. */
+  redeemEventAccess(input: {
+    code: string;
+    phoneHash: string;
+    anonymous: boolean;
+  }): Promise<UssdVerifiedAccess>;
+  /** Verified anonymous access: re-run the live checks without counting a redemption. */
+  readVerifiedEventAccess(input: {
+    codeId: string;
+    occurrenceId: string;
+    anonymous: boolean;
+  }): Promise<UssdVerifiedAccess>;
   clockIn(input: {
     eventId: string;
     sessionDate: string;
@@ -658,6 +702,13 @@ export interface UssdContext {
   upcomingPage?: number;
   /** Which child screen opened the current derived state, for block staleness. */
   screenOrigin?: UssdScreenKey;
+  // -- verified anonymous Event access (host sub-flow) -----------------------
+  /** The verified code/occurrence ids stored in the session context only. */
+  accessCodeId?: string;
+  accessOccurrenceId?: string;
+  /** The live verified occurrence data, refreshed on every read/render. */
+  accessVerified?: UssdVerifiedAccess;
+  accessPage?: number;
 }
 
 export interface UssdOption {
@@ -956,6 +1007,10 @@ const PARENTS: Record<UssdState, UssdState | null> = {
   'register.first': 'register.code',
   'register.last': 'register.first',
   'register.done': 'main',
+  'access.code': 'main',
+  'access.event': 'main',
+  'access.activities': 'access.event',
+  'access.media': 'access.event',
   error: null,
 };
 
@@ -1496,6 +1551,7 @@ function mediaItemLines(
   nav: readonly string[],
   items: readonly UssdOccurrenceMedia[],
   budget: number,
+  fallbackKey: GlossaryKey = 'activities.media_link_sms',
 ): string[] {
   const titles = items.map((item) => truncateTo(item.title, 24));
   const useLink = items.map(() => true);
@@ -1504,8 +1560,7 @@ function mediaItemLines(
     items.forEach((item, index) => {
       out.push(titles[index]!);
       const type = mediaTypeLabel(item.kind);
-      const link =
-        useLink[index] && item.shortPath ? item.shortPath : t('activities.media_link_sms');
+      const link = useLink[index] && item.shortPath ? item.shortPath : t(fallbackKey);
       out.push(`${type}${SEPARATOR}${link}`);
     });
     return out;
@@ -1563,6 +1618,103 @@ function renderedActivitiesMedia(context: UssdContext, session: UssdSessionInfo)
   const nav = navLines('activities.media', context, more, false);
   const itemLines = mediaItemLines(head, nav.lines, visible, budget);
   return screen('activities.media', context, [...head, ...itemLines, ...nav.lines], nav.options);
+}
+
+/** `9 Nov 2026 - 09:00` in the occurrence's own date/time, no timezone shift. */
+function occurrenceWhenLine(date: string, startTime: string | null | undefined): string {
+  return `${shortDate(date)}${startTime ? `${SEPARATOR}${startTime}` : ''}`;
+}
+
+/** `Events - Today`, `Events - This week` or `Events - 9 Nov 2026` on the wire. */
+function eventsHeading(state: 'activities' | 'activities.week', context: UssdContext): string {
+  const qualifier =
+    state === 'activities.week'
+      ? t('activities.this_week')
+      : (context.activitiesDate ?? todayIso()) === todayIso()
+        ? t('activities.today')
+        : shortDate(context.activitiesDate ?? todayIso());
+  return `${t('menu.activities')}${SEPARATOR}${qualifier}`;
+}
+
+function renderedAccessEvent(context: UssdContext, session: UssdSessionInfo): Rendered {
+  const verified = context.accessVerified;
+  const head = [
+    ...noticeLines(context),
+    t('menu.event_access'),
+    truncate('event', verified?.eventName ?? ''),
+    occurrenceWhenLine(verified?.occurrenceDate ?? '', verified?.startTime),
+  ];
+  // Nalo 120 drops the venue line so the actions and empty copy stay on the page.
+  if (screenBudget(session) > 120 && verified?.venue) {
+    head.push(truncate('event', verified.venue));
+  }
+  head.push('');
+  const subActivities = verified?.subActivities ?? [];
+  const media = verified?.media ?? [];
+  const actions: string[] = [];
+  const options: UssdOption[] = [];
+  if (subActivities.length > 0) {
+    actions.push(`1 ${t('access.activities')}`);
+    options.push({ key: '1', label: t('access.activities') });
+  }
+  if (media.length > 0) {
+    actions.push(`2 ${t('activities.media')}`);
+    options.push({ key: '2', label: t('activities.media') });
+  }
+  if (subActivities.length === 0 && media.length === 0) {
+    // Signed mock 67 draws the full honest copy on the empty hub.
+    actions.push(full('access.empty'));
+  }
+  return fittedScreen('access.event', context, session, { head, actions, data: [], options });
+}
+
+function renderedAccessActivities(context: UssdContext, session: UssdSessionInfo): Rendered {
+  const verified = context.accessVerified;
+  const all = verified?.subActivities ?? [];
+  const size = mediaPageSize(session);
+  const pageCount = Math.max(1, Math.ceil(all.length / size));
+  const page = Math.min(context.accessPage ?? 0, pageCount - 1);
+  const visible = all.slice(page * size, (page + 1) * size);
+  const more = all.length > (page + 1) * size;
+  const head = [
+    ...noticeLines(context),
+    t('access.activities'),
+    truncate('event', verified?.eventName ?? ''),
+    occurrenceWhenLine(verified?.occurrenceDate ?? '', verified?.startTime),
+    '',
+  ];
+  const rows = visible.map((sub) => {
+    const range = sub.endTime ? `${sub.startTime}-${sub.endTime}` : sub.startTime;
+    return `${truncate('event', sub.name)} ${range}`;
+  });
+  return fittedScreen('access.activities', context, session, {
+    head,
+    actions: [],
+    data: rows,
+    options: [],
+    more,
+  });
+}
+
+function renderedAccessMedia(context: UssdContext, session: UssdSessionInfo): Rendered {
+  const verified = context.accessVerified;
+  const all = verified?.media ?? [];
+  const budget = screenBudget(session);
+  const size = mediaPageSize(session);
+  const pageCount = Math.max(1, Math.ceil(all.length / size));
+  const page = Math.min(context.accessPage ?? 0, pageCount - 1);
+  const visible = all.slice(page * size, (page + 1) * size);
+  const more = all.length > (page + 1) * size;
+  const head = [
+    ...noticeLines(context),
+    `${t('activities.media')}${SEPARATOR}${truncate('event', verified?.eventName ?? '')}`,
+    occurrenceWhenLine(verified?.occurrenceDate ?? '', verified?.startTime),
+  ];
+  if (budget > 120 && verified?.venue) head.push(truncate('event', verified.venue));
+  head.push('');
+  const nav = navLines('access.media', context, more, true);
+  const itemLines = mediaItemLines(head, nav.lines, visible, budget, 'access.link_fallback');
+  return screen('access.media', context, [...head, ...itemLines, ...nav.lines], nav.options);
 }
 
 function renderedPledgeConfirmOne(context: UssdContext, session: UssdSessionInfo): Rendered {
@@ -2597,11 +2749,7 @@ function listActivities(
     ? state === 'activities.week'
       ? t('activities.zero_week')
       : t('activities.zero_today')
-    : state === 'activities.week'
-      ? t('activities.this_week')
-      : (context.activitiesDate ?? todayIso()) === todayIso()
-        ? t('activities.today')
-        : shortDate(context.activitiesDate ?? todayIso());
+    : eventsHeading(state, context);
   const head = [...noticeLines(context), heading];
   const actions: string[] = [];
   const options: UssdOption[] = [];
@@ -2976,7 +3124,7 @@ const DOMAIN_MENU_KEY: Record<UssdDomainKey, GlossaryKey> = {
 interface MainMenuEntry {
   key: string;
   label: string;
-  action: UssdDomainKey | 'exit';
+  action: UssdDomainKey | 'exit' | 'event_access';
 }
 
 function mainMenuEntries(session: UssdSessionInfo): MainMenuEntry[] {
@@ -2989,6 +3137,14 @@ function mainMenuEntries(session: UssdSessionInfo): MainMenuEntry[] {
     label: t(DOMAIN_MENU_KEY[domain]),
     action: domain,
   }));
+  // Q22: Event access stays on the anonymous menu always, with no global existence check.
+  if (session.anonymous) {
+    entries.push({
+      key: String(entries.length + 1),
+      label: t('menu.event_access'),
+      action: 'event_access',
+    });
+  }
   entries.push({ key: String(entries.length + 1), label: t('menu.exit'), action: 'exit' });
   return entries;
 }
@@ -3212,6 +3368,20 @@ export function render(
     case 'register.last':
     case 'register.done':
       return renderedRegister(state, context, session);
+    case 'access.code':
+      return renderedPrompt(
+        'access.code',
+        context,
+        session,
+        full('menu.event_access'),
+        full('prompt.event_code'),
+      );
+    case 'access.event':
+      return renderedAccessEvent(context, session);
+    case 'access.activities':
+      return renderedAccessActivities(context, session);
+    case 'access.media':
+      return renderedAccessMedia(context, session);
     case 'error':
       return renderedError(context, session);
   }
@@ -3697,6 +3867,101 @@ async function openNotificationSettings(
  * One accepted frame. Global navigation wins first; the state handler then
  * consumes the input. Any write happens only on an explicit accept.
  */
+/** True for the verified sub-flow states whose every read re-checks live access. */
+export function isAccessVerifiedState(state: UssdState): boolean {
+  return state === 'access.event' || state === 'access.activities' || state === 'access.media';
+}
+
+/** Drop the verified context and show the generic invalid-code notice on access.code. */
+function clearAccess(_context: UssdContext): UssdContext {
+  return { invalid: 0, notice: 'error.code_invalid' };
+}
+
+export interface AccessRefresh {
+  state: UssdState;
+  context: UssdContext;
+  invalidated: boolean;
+}
+
+/**
+ * Re-run the live eligibility checks before an access.* screen or list read
+ * (Q8, Q14). A failed read clears the verified code/occurrence ids and returns
+ * to `access.code` with the generic `error.code_invalid`, never naming removed
+ * items or revealing which check failed.
+ */
+export async function refreshAccessState(
+  state: UssdState,
+  context: UssdContext,
+  session: UssdSessionInfo,
+  services: UssdServices,
+): Promise<AccessRefresh> {
+  if (!isAccessVerifiedState(state)) return { state, context, invalidated: false };
+  const codeId = context.accessCodeId;
+  const occurrenceId = context.accessOccurrenceId;
+  if (!session.anonymous || !codeId || !occurrenceId) {
+    return { state: 'access.code', context: clearAccess(context), invalidated: true };
+  }
+  try {
+    const verified = await services.readVerifiedEventAccess({
+      codeId,
+      occurrenceId,
+      anonymous: true,
+    });
+    return {
+      state,
+      context: { ...context, accessVerified: verified, notice: undefined },
+      invalidated: false,
+    };
+  } catch {
+    return { state: 'access.code', context: clearAccess(context), invalidated: true };
+  }
+}
+
+/** `5 Event access`: open the live verified hub, or the code prompt. */
+async function openEventAccess(
+  context: UssdContext,
+  services: UssdServices,
+  session: UssdSessionInfo,
+): Promise<AdvanceResult> {
+  const codeId = context.accessCodeId;
+  const occurrenceId = context.accessOccurrenceId;
+  if (session.anonymous && codeId && occurrenceId) {
+    try {
+      const verified = await services.readVerifiedEventAccess({
+        codeId,
+        occurrenceId,
+        anonymous: true,
+      });
+      return {
+        state: 'access.event',
+        context: {
+          ...baseContext(context),
+          accessCodeId: verified.codeId,
+          accessOccurrenceId: verified.occurrenceId,
+          accessVerified: verified,
+          accessPage: 0,
+          notice: undefined,
+        },
+        done: false,
+      };
+    } catch {
+      return { state: 'access.code', context: clearAccess(context), done: false };
+    }
+  }
+  return {
+    state: 'access.code',
+    context: {
+      ...baseContext(context),
+      accessCodeId: undefined,
+      accessOccurrenceId: undefined,
+      accessVerified: undefined,
+      accessPage: undefined,
+      notice: undefined,
+    },
+    done: false,
+  };
+}
+
 export async function advance(
   state: UssdState,
   context: UssdContext,
@@ -3713,7 +3978,14 @@ export async function advance(
   }
 
   if (value === '00') {
-    return { state: 'main', context: baseContext(context), done: false };
+    // A same-session return to main keeps the verified ids so re-entering
+    // Event access still live-checks and opens the hub directly (Q8).
+    const next = baseContext(context);
+    if (state.startsWith('access.')) {
+      next.accessCodeId = context.accessCodeId;
+      next.accessOccurrenceId = context.accessOccurrenceId;
+    }
+    return { state: 'main', context: next, done: false };
   }
   if (value === '9') {
     const parent = parentOf(state, context);
@@ -3784,6 +4056,21 @@ export async function advance(
     return invalid(state, context, 'error.invalid_choice');
   }
 
+  // Q13: an identified member or guardian never reaches the verified anonymous flow.
+  if (!session.anonymous && state.startsWith('access.')) {
+    return invalid(state, context, 'error.invalid_choice');
+  }
+
+  // Every list/detail read in the verified sub-flow re-runs the live checks first.
+  if (isAccessVerifiedState(state)) {
+    const refreshed = await refreshAccessState(state, context, session, services);
+    if (refreshed.invalidated) {
+      return { state: refreshed.state, context: refreshed.context, done: false };
+    }
+    state = refreshed.state;
+    context = refreshed.context;
+  }
+
   if (state === 'main') {
     const entry = mainMenuEntries(session).find((candidate) => candidate.key === value);
     if (!entry) return invalid(state, context, 'error.invalid_choice');
@@ -3827,6 +4114,9 @@ export async function advance(
           },
           done: false,
         };
+      }
+      if (entry.action === 'event_access') {
+        return openEventAccess(context, services, session);
       }
       return invalid(state, context, 'error.invalid_choice');
     }
@@ -5982,6 +6272,105 @@ export async function advance(
     } catch (error) {
       return invalid(state, context, codeErrorKey(error, 'error.code_used'));
     }
+  }
+
+  if (state === 'access.code') {
+    if (!session.anonymous) return invalid(state, context, 'error.invalid_choice');
+    const normalized = normalizeAccessCode(value);
+    try {
+      // Every submission is one redemption attempt; the repository consumes the
+      // fixed-window slot before validating and answers the generic refusals.
+      const verified = await services.redeemEventAccess({
+        code: normalized ?? value,
+        phoneHash: session.phoneHash,
+        anonymous: true,
+      });
+      return {
+        state: 'access.event',
+        context: {
+          invalid: 0,
+          accessCodeId: verified.codeId,
+          accessOccurrenceId: verified.occurrenceId,
+          accessVerified: verified,
+          accessPage: 0,
+          notice: undefined,
+        },
+        done: false,
+      };
+    } catch (error) {
+      const key: GlossaryKey =
+        (error as { code?: string }).code === 'too_many_tries'
+          ? 'error.too_many_tries'
+          : 'error.code_invalid';
+      return {
+        state: 'access.code',
+        context: {
+          ...context,
+          accessCodeId: undefined,
+          accessOccurrenceId: undefined,
+          accessVerified: undefined,
+          accessPage: undefined,
+          invalid: 0,
+          notice: key,
+        },
+        done: false,
+      };
+    }
+  }
+
+  if (state === 'access.event') {
+    const verified = context.accessVerified;
+    const hasActivities = (verified?.subActivities.length ?? 0) > 0;
+    const hasMedia = (verified?.media.length ?? 0) > 0;
+    if (value === '1') {
+      if (!hasActivities) return invalid(state, context, 'error.invalid_choice');
+      return {
+        state: 'access.activities',
+        context: { ...context, accessPage: 0, notice: undefined },
+        done: false,
+      };
+    }
+    if (value === '2') {
+      if (!hasMedia) return invalid(state, context, 'error.invalid_choice');
+      return {
+        state: 'access.media',
+        context: { ...context, accessPage: 0, notice: undefined },
+        done: false,
+      };
+    }
+    return invalid(state, context, 'error.invalid_choice');
+  }
+
+  if (state === 'access.activities') {
+    const all = context.accessVerified?.subActivities ?? [];
+    const size = mediaPageSize(session);
+    const page = context.accessPage ?? 0;
+    if (value === '0') {
+      if (!(all.length > (page + 1) * size)) return invalid(state, context, 'error.invalid_choice');
+      return {
+        state,
+        context: { ...context, accessPage: page + 1, notice: undefined },
+        done: false,
+      };
+    }
+    // Read-only: rows are not selectable; only 0 More, 9 Back and 00 Main.
+    return invalid(state, context, 'error.invalid_choice');
+  }
+
+  if (state === 'access.media') {
+    const all = context.accessVerified?.media ?? [];
+    const size = mediaPageSize(session);
+    const page = context.accessPage ?? 0;
+    if (value === '0') {
+      if (!(all.length > (page + 1) * size)) return invalid(state, context, 'error.invalid_choice');
+      return {
+        state,
+        context: { ...context, accessPage: page + 1, notice: undefined },
+        done: false,
+      };
+    }
+    // Read-only: never authoring or selecting an item; only 0 More, 9 Back, 00 Main.
+    return invalid(state, context, 'error.invalid_choice');
   }
 
   if (state === 'payments.summary') {

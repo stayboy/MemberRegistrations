@@ -622,4 +622,32 @@ export const useEventStyles = makeStyles({
     color: tokens.colorNeutralForeground3,
     fontSize: tokens.fontSizeBase200,
   },
+  // The media table lives in the ~800 px main column beside the summary rail:
+  // eight columns including Verified access and the row kebab. It shares the
+  // column widths of mock 47/54 through its colgroup instead of the 1180 px
+  // occurrence-session floor, so every column is visible at 1440 without a
+  // horizontal scroll; narrower viewports still scroll inside the wrap.
+  mediaTable: {
+    width: '100%',
+    minWidth: '720px',
+    tableLayout: 'fixed',
+  },
+  accessPanelBody: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalS,
+    padding: tokens.spacingVerticalL,
+  },
+  accessCodeLine: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalS,
+    flexWrap: 'wrap',
+  },
+  accessCodeValue: {
+    fontFamily: tokens.fontFamilyMonospace,
+    fontSize: tokens.fontSizeBase600,
+    fontWeight: tokens.fontWeightSemibold,
+    letterSpacing: '0.25em',
+  },
 });

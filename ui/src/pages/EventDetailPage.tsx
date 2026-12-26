@@ -1335,6 +1335,8 @@ export function EventDetailPage() {
                         occurrence={selectedOccurrence}
                         eventName={event.name}
                         venue={eventVenue}
+                        timezone={event.timezone}
+                        eventEndTime={event.endTime ?? null}
                         readOnly={panelsReadOnly}
                         items={mediaItems}
                         loading={mediaQuery.isPending}

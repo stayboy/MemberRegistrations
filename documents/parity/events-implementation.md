@@ -62,18 +62,18 @@ named title. A row cannot rot silently; a rename fails the gate.
 | `44-sub-activities` | `EventDetailPage.tsx` | - | not implemented; Sub-activities tab with inherited venue drawn, build pending |
 | `45-sub-activity-dialog` | `EventDetailPage.tsx` | - | not implemented; sub-activity add/edit dialog drawn, build pending |
 | `46-sub-activity-cancel` | `EventDetailPage.tsx` | - | not implemented; cancel sub-activity confirmation drawn, build pending |
-| `47-occurrence-media` | `EventDetailPage.tsx` | - | not implemented; Media tab Draft/Live/Ended list drawn, build pending |
-| `48-media-add` | `EventDetailPage.tsx` | - | not implemented; compact add-media dialog with PDF dropzone and Copy to future drawn, build pending |
-| `49-media-post` | `EventDetailPage.tsx` | - | not implemented; Post live confirmation with counts and typed ack drawn, build pending |
-| `50-media-post-no-notice` | `EventDetailPage.tsx` | - | not implemented; Post live with no trigger content (record-only) drawn, build pending |
-| `51-media-withdraw` | `EventDetailPage.tsx` | - | not implemented; Stop sharing confirmation drawn, build pending |
-| `52-occurrence-readonly` | `EventDetailPage.tsx` | - | not implemented; cancelled occurrence read-only panels drawn, build pending |
-| `53-occurrence-row-menu` | `EventDetailPage.tsx` | - | not implemented; open occurrence-row kebab menu drawn, build pending |
-| `54-media-verified-allowed` | `EventDetailPage.tsx` | - | not implemented; allowed verified-access badges, masked code hint and redemptions explanation drawn, build pending |
-| `55-event-access-code-issued` | `EventDetailPage.tsx` | - | not implemented; show-once event access code dialog drawn, build pending |
-| `56-event-access-code-list` | `EventDetailPage.tsx` | - | not implemented; event access code list with masked hints and redemptions explanation drawn, build pending |
-| `57-media-edit` | `EventDetailPage.tsx` | - | not implemented; edit media dialog with verified-access checkbox drawn, build pending |
-| `58-media-row-menu` | `EventDetailPage.tsx` | - | not implemented; open media-row kebab menu drawn, build pending |
+| `47-occurrence-media` | `OccurrenceMediaPanel.tsx` | `ui/src/pages/OccurrenceMedia.dom.test.tsx :: shows Draft/Live/Ended media, creates a link and a PDF, edits, replaces, posts and stops sharing` | implemented; Media tab with the read-only Verified access badge column and per-row kebab menus |
+| `48-media-add` | `OccurrenceMediaPanel.tsx` | `ui/src/pages/OccurrenceMedia.dom.test.tsx :: adds a media item with the checkbox off by default and create-then-PATCH when checked` | implemented; Add media dialog with PDF dropzone, Copy to future and the verified-access checkbox/warning |
+| `49-media-post` | `OccurrenceMediaPanel.tsx` | `ui/src/pages/OccurrenceMedia.dom.test.tsx :: shows the verified-access state line in the Post and Stop sharing dialogs` | implemented; Post live confirmation with counts, typed acknowledgement and verified-access state line |
+| `50-media-post-no-notice` | `OccurrenceMediaPanel.tsx` | `ui/src/pages/OccurrenceMedia.dom.test.tsx :: posts live with the no-notice variant and without an acknowledgement` | implemented; Post live record-only variant with verified-access state line |
+| `51-media-withdraw` | `OccurrenceMediaPanel.tsx` | `ui/src/pages/OccurrenceMedia.dom.test.tsx :: shows the verified-access state line in the Post and Stop sharing dialogs` | implemented; Stop sharing confirmation with verified-access state line |
+| `52-occurrence-readonly` | `OccurrenceMediaPanel.tsx` | `ui/src/pages/OccurrenceMedia.dom.test.tsx :: keeps a cancelled occurrence read-only with no row menu and no Event access code panel` | implemented; cancelled occurrence read-only panels, no row menu or access-code panel |
+| `53-occurrence-row-menu` | `EventDetailPage.tsx` | `ui/src/pages/EventDetailPage.dom.test.tsx :: cancels an occurrence from its row, refusing a blank reason first` | implemented; occurrence row kebab menu |
+| `54-media-verified-allowed` | `OccurrenceMediaPanel.tsx` | `ui/src/pages/OccurrenceMedia.dom.test.tsx :: shows read-only Allowed, Off and read-only badges with per-row kebab menus` | implemented; Allowed/Off/read-only badges, active code hint panel and redemptions explanation |
+| `55-event-access-code-issued` | `OccurrenceMediaPanel.tsx` | `ui/src/pages/OccurrenceMedia.dom.test.tsx :: issues a default-expiry code, shows it once with Copy, and forgets it on close` | implemented; show-once event access code dialog with Copy |
+| `56-event-access-code-list` | `OccurrenceMediaPanel.tsx` | `ui/src/pages/OccurrenceMedia.dom.test.tsx :: lists code history hints, statuses, redemptions and voids an active code with a reason` | implemented; code history dialog with masked hints, statuses, redemptions and void |
+| `57-media-edit` | `OccurrenceMediaPanel.tsx` | `ui/src/pages/OccurrenceMedia.dom.test.tsx :: shows the Edit dialog checkbox on and patches allowVerifiedAnonymous with the warning copy` | implemented; Edit media dialog with verified-access checkbox and warning |
+| `58-media-row-menu` | `OccurrenceMediaPanel.tsx` | `ui/src/pages/OccurrenceMedia.dom.test.tsx :: shows read-only Allowed, Off and read-only badges with per-row kebab menus` | implemented; media row kebab menu |
 
 ## The notification states U1a built
 
