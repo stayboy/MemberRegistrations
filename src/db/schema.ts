@@ -1541,6 +1541,7 @@ export const occurrenceMediaRevisions = pgTable(
  * HMAC-SHA-256 hash is stored; the plaintext six-digit code is returned once at
  * issue and never stored or listed. At most one active code per occurrence is
  * enforced transactionally by the issue operation; expired rows stay as history.
+ * 0052 adds the nullable masked display hint `NN***N`; legacy rows stay null.
  */
 export const occurrenceAccessCodes = pgTable(
   'occurrence_access_codes',
@@ -1550,6 +1551,7 @@ export const occurrenceAccessCodes = pgTable(
       .notNull()
       .references(() => eventOccurrences.id, { onDelete: 'restrict' }),
     codeHash: text('code_hash').notNull(),
+    codeHint: text('code_hint'),
     issuedBy: text('issued_by').notNull(),
     issuedAt: timestamp('issued_at', { withTimezone: true }).notNull().defaultNow(),
     expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
@@ -1567,6 +1569,10 @@ export const occurrenceAccessCodes = pgTable(
       table.id,
     ),
     check('occurrence_access_codes_code_hash_check', sql`${table.codeHash} ~ '^[a-f0-9]{64}$'`),
+    check(
+      'occurrence_access_codes_code_hint_check',
+      sql`${table.codeHint} is null or ${table.codeHint} ~ '^[0-9]{2}\\*{3}[0-9]$'`,
+    ),
     check(
       'occurrence_access_codes_expires_after_issued_check',
       sql`${table.expiresAt} > ${table.issuedAt}`,

@@ -11,6 +11,7 @@ import {
   ACCESS_CODE_ATTEMPT_LIMIT,
   ACCESS_CODE_ATTEMPT_WINDOW_MINUTES,
   ACCESS_CODE_RATE_LIMIT_PREFIX,
+  accessCodeHint,
   deriveAccessCodeStatus,
   generateAccessCode,
   hashAccessCode,
@@ -33,7 +34,8 @@ import { loadOccurrenceContext, assertOccurrenceEligible } from './occurrence-sh
  * (member-registrations-verified-anonymous-access.md, Q3–Q7, Q10, Q14–Q17).
  *
  * Officer operations (issue/list/void) store only the domain-separated HMAC
- * hash. The verified-read engine resolves a live code for an anonymous USSD
+ * hash and the masked display hint `NN***N` (never the plaintext). The
+ * verified-read engine resolves a live code for an anonymous USSD
  * session, applies the live eligibility set and returns that one occurrence's
  * context, scheduled sub-activities and flagged live media. It creates no
  * member, registration, attendance, headcount, contribution or notification
@@ -42,8 +44,8 @@ import { loadOccurrenceContext, assertOccurrenceEligible } from './occurrence-sh
  */
 
 const ACCESS_CODE_COLUMNS = `
-  id, occurrence_id, issued_by, issued_at, expires_at, voided_at, voided_by,
-  void_reason, redemption_count, last_redeemed_at`;
+  id, occurrence_id, code_hint, issued_by, issued_at, expires_at, voided_at,
+  voided_by, void_reason, redemption_count, last_redeemed_at`;
 
 export type AccessEventAction =
   'media_flag_set' | 'media_flag_cleared' | 'code_issued' | 'code_voided' | 'code_superseded';
@@ -79,6 +81,7 @@ export async function appendAccessEvent(client: DbClient, event: AccessEventInpu
 interface AccessCodeRow extends Row {
   id: string;
   occurrence_id: string;
+  code_hint: string | null;
   issued_by: string;
   issued_at: Date | string;
   expires_at: Date | string;
@@ -171,6 +174,7 @@ function toAccessCode(row: AccessCodeRow, now: Date): AccessCode {
     voidReason: row.void_reason,
     redemptionCount: Number(row.redemption_count),
     lastRedeemedAt: iso(row.last_redeemed_at),
+    codeHint: row.code_hint,
   };
 }
 
@@ -331,11 +335,18 @@ export class OccurrenceAccessCodeRepository {
         }
         const rows = await tx.query<AccessCodeRow>(
           `insert into occurrence_access_codes
-             (occurrence_id, code_hash, issued_by, issued_at, expires_at)
-           values ($1, $2, $3, $4, $5)
+             (occurrence_id, code_hash, code_hint, issued_by, issued_at, expires_at)
+           values ($1, $2, $3, $4, $5, $6)
            on conflict (code_hash) do nothing
            returning ${ACCESS_CODE_COLUMNS}`,
-          [occurrenceId, hashAccessCode(candidate, this.codePepper), actor, now, expiresAt],
+          [
+            occurrenceId,
+            hashAccessCode(candidate, this.codePepper),
+            accessCodeHint(candidate),
+            actor,
+            now,
+            expiresAt,
+          ],
         );
         if (rows.length > 0) {
           inserted = rows[0];

@@ -4030,4 +4030,21 @@ create index if not exists occurrence_access_events_occurrence
   on occurrence_access_events (occurrence_id, at desc, id desc);
 `,
   },
+  {
+    version: '0052_occurrence_access_code_hint',
+    sql: `
+-- Masked access-code display hint (member-registrations-verified-anonymous-access.md,
+-- 0052_occurrence_access_code_hint): nullable NN***N derived from the plaintext
+-- at issue; pre-existing rows stay null and display ******. Additive on both
+-- drivers; no plaintext is stored, backfilled or recoverable.
+
+alter table occurrence_access_codes
+  add column if not exists code_hint text;
+alter table occurrence_access_codes
+  drop constraint if exists occurrence_access_codes_code_hint_check;
+alter table occurrence_access_codes
+  add constraint occurrence_access_codes_code_hint_check
+  check (code_hint is null or code_hint ~ '^[0-9]{2}\\*{3}[0-9]$');
+`,
+  },
 ];

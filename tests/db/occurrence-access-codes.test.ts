@@ -272,6 +272,7 @@ async function runSuite(
         voidReason: null,
         redemptionCount: 0,
         lastRedeemedAt: null,
+        codeHint: '00***3',
       });
 
       const [stored] = await db.query<Record<string, unknown>>(
@@ -279,6 +280,7 @@ async function runSuite(
         [issued.item.id],
       );
       expect(stored!.code_hash).toBe(hashAccessCode('000123', PEPPER));
+      expect(stored!.code_hint).toBe('00***3');
       expect(stored!.code_hash).not.toBe('000123');
       expect(JSON.stringify(stored)).not.toContain('000123');
 
@@ -289,6 +291,66 @@ async function runSuite(
       );
       expect(listed).toEqual([issued.item]);
       expect(JSON.stringify(listed)).not.toMatch(/code_hash|"code"/);
+    });
+
+    it('stores the masked NN***N hint for new codes, never plaintext, and maps legacy null rows to codeHint null', async () => {
+      const { eventId, occurrenceId } = await newOccurrence(db);
+      const fixed = new OccurrenceAccessCodeRepository(db, PEPPER, {
+        codeFactory: () => '482911',
+      });
+      const issued = await fixed.issue(eventId, occurrenceId, {}, 'officer', NOW);
+      expect(issued.code).toBe('482911');
+      expect(issued.item.codeHint).toBe('48***1');
+
+      const [stored] = await db.query<{ code_hash: string; code_hint: string | null }>(
+        `select code_hash, code_hint from occurrence_access_codes where id = $1`,
+        [issued.item.id],
+      );
+      expect(stored).toEqual({
+        code_hash: hashAccessCode('482911', PEPPER),
+        code_hint: '48***1',
+      });
+      const [raw] = await db.query<Record<string, unknown>>(
+        `select * from occurrence_access_codes where id = $1`,
+        [issued.item.id],
+      );
+      expect(JSON.stringify(raw)).not.toContain('482911');
+
+      const listed = await fixed.list(eventId, occurrenceId, new Date(NOW.getTime() + 60_000));
+      expect(listed[0]!.codeHint).toBe('48***1');
+      const voided = await fixed.void(
+        eventId,
+        occurrenceId,
+        issued.item.id,
+        {},
+        'officer-2',
+        new Date(NOW.getTime() + 120_000),
+      );
+      expect(voided.codeHint).toBe('48***1');
+
+      // Pre-existing rows from before 0052 have no hint and map to codeHint null.
+      const legacyOccurrence = await newOccurrence(db);
+      const [legacy] = await db.query<{ id: string }>(
+        `insert into occurrence_access_codes
+           (occurrence_id, code_hash, issued_by, issued_at, expires_at)
+         values ($1, $2, 'legacy-officer', $3, $4)
+         returning id`,
+        [
+          legacyOccurrence.occurrenceId,
+          hashAccessCode('739216', PEPPER),
+          NOW,
+          new Date(NOW.getTime() + 3 * 60 * 60 * 1000),
+        ],
+      );
+      expect(legacy!.id).toBeTruthy();
+      const legacyListed = await fixed.list(
+        legacyOccurrence.eventId,
+        legacyOccurrence.occurrenceId,
+        new Date(NOW.getTime() + 60_000),
+      );
+      expect(legacyListed).toHaveLength(1);
+      expect(legacyListed[0]).toMatchObject({ id: legacy!.id, codeHint: null });
+      expect(JSON.stringify(legacyListed)).not.toMatch(/code_hash|codeHash|"code"/);
     });
 
     it('falls back to event end time then end of occurrence date in the event timezone', async () => {
