@@ -1,0 +1,1455 @@
+{
+  "spec": "documents/specs/member-registrations-mobile.md",
+  "ussdSource": "documents/specs/member-registrations-ussd.md",
+  "ussdStateNote": "An optional per-state `ussdState` value is the matching state id in documents/mock-claims/ussd.json; states without it are mobile-only or have no 1:1 USSD state.",
+  "version": 1,
+  "states": [
+    {
+      "id": "member-main-menu",
+      "journey": "shell-navigation",
+      "screen": "Home",
+      "mockStateId": "member-main-menu",
+      "ussdState": "member-main",
+      "acs": ["AC-MOB-1", "AC-MOB-2"],
+      "tests": [
+        "mobile/src/features/shell/__tests__/home.test.tsx::renders the member menu as the Home tab"
+      ]
+    },
+    {
+      "id": "anonymous-main-menu",
+      "journey": "shell-navigation",
+      "screen": "Anonymous Home",
+      "mockStateId": "anonymous-main-menu",
+      "ussdState": "anonymous-main",
+      "acs": ["AC-MOB-2", "AC-MOB-61", "AC-MOB-75"],
+      "tests": [
+        "mobile/src/features/shell/__tests__/anonymous-menu.test.tsx::renders anonymous Register Visitor Giving and Activities entries"
+      ]
+    },
+    {
+      "id": "home-loading",
+      "journey": "shell-navigation",
+      "screen": "Home",
+      "mockStateId": "home-loading",
+      "acs": ["AC-MOB-4"],
+      "tests": [
+        "mobile/src/features/shell/__tests__/home.test.tsx::shows the Home loading skeleton"
+      ]
+    },
+    {
+      "id": "home-offline",
+      "journey": "shell-navigation",
+      "screen": "Home",
+      "mockStateId": "home-offline",
+      "acs": ["AC-MOB-4", "AC-MOB-44"],
+      "tests": [
+        "mobile/src/features/shell/__tests__/offline.test.tsx::shows the offline banner with reads labelled stale"
+      ]
+    },
+    {
+      "id": "four-tab-shell-populated",
+      "journey": "shell-navigation",
+      "screen": "Shell tab bar",
+      "mockStateId": "four-tab-shell-populated",
+      "acs": ["AC-MOB-1", "AC-MOB-2"],
+      "tests": [
+        "mobile/src/features/shell/__tests__/tabs.test.tsx::renders Home Give Activities and Profile tabs with short labels"
+      ]
+    },
+    {
+      "id": "deferred-domain-hidden",
+      "journey": "shell-navigation",
+      "screen": "Shell navigation",
+      "mockStateId": "deferred-domain-hidden",
+      "acs": ["AC-MOB-2"],
+      "tests": [
+        "mobile/src/features/shell/__tests__/navigation.test.tsx::hides deferred V5 and live domains"
+      ]
+    },
+    {
+      "id": "root-error-boundary",
+      "journey": "shell-navigation",
+      "screen": "Root error boundary",
+      "mockStateId": "root-error-boundary",
+      "acs": ["AC-MOB-71"],
+      "tests": [
+        "mobile/src/ui/__tests__/error-boundary.test.tsx::renders the RN-core fallback with route reset after a screen crash"
+      ]
+    },
+    {
+      "id": "copy-map-glossary-drift",
+      "journey": "shell-navigation",
+      "screen": "Copy map",
+      "mockStateId": "copy-map-glossary-drift",
+      "acs": ["AC-MOB-3"],
+      "tests": [
+        "mobile/src/copy/__tests__/copy-map.test.ts::matches shared USSD glossary full forms and owns mobile-only keys"
+      ]
+    },
+    {
+      "id": "accessibility-baseline",
+      "journey": "shell-navigation",
+      "screen": "Accessibility",
+      "mockStateId": "accessibility-baseline",
+      "acs": ["AC-MOB-70", "AC-MOB-72", "AC-MOB-5", "AC-MOB-73"],
+      "tests": [
+        "mobile/src/ui/__tests__/accessibility.test.tsx::enforces roles labels 44pt tap targets and reduced motion"
+      ]
+    },
+    {
+      "id": "otp-request-idle",
+      "journey": "authentication",
+      "screen": "OTP request",
+      "mockStateId": "otp-request-idle",
+      "acs": ["AC-MOB-6"],
+      "tests": [
+        "mobile/src/features/auth/__tests__/otp-request.test.tsx::requests a six-digit SMS OTP for a typed phone number"
+      ]
+    },
+    {
+      "id": "otp-request-loading",
+      "journey": "authentication",
+      "screen": "OTP request",
+      "mockStateId": "otp-request-loading",
+      "acs": ["AC-MOB-4", "AC-MOB-6"],
+      "tests": [
+        "mobile/src/features/auth/__tests__/otp-request.test.tsx::disables submit while the OTP request is in flight"
+      ]
+    },
+    {
+      "id": "otp-request-error",
+      "journey": "authentication",
+      "screen": "OTP request",
+      "mockStateId": "otp-request-error",
+      "acs": ["AC-MOB-6", "AC-MOB-7"],
+      "tests": [
+        "mobile/src/features/auth/__tests__/otp-request.test.tsx::shows rate-limit and generic errors without account enumeration"
+      ]
+    },
+    {
+      "id": "otp-verify-idle",
+      "journey": "authentication",
+      "screen": "OTP verify",
+      "mockStateId": "otp-verify-idle",
+      "acs": ["AC-MOB-6", "AC-MOB-37"],
+      "tests": [
+        "mobile/src/features/auth/__tests__/otp-verify.test.tsx::verifies a typed six-digit SMS OTP"
+      ]
+    },
+    {
+      "id": "otp-verify-error-invalid",
+      "journey": "authentication",
+      "screen": "OTP verify",
+      "mockStateId": "otp-verify-error-invalid",
+      "acs": ["AC-MOB-6"],
+      "tests": [
+        "mobile/src/features/auth/__tests__/otp-verify.test.tsx::shows invalid code error for a single-use short-lived OTP"
+      ]
+    },
+    {
+      "id": "otp-unmatched-anonymous",
+      "journey": "authentication",
+      "screen": "OTP request",
+      "mockStateId": "otp-unmatched-anonymous",
+      "acs": ["AC-MOB-7"],
+      "tests": [
+        "mobile/src/features/auth/__tests__/owned-contact.test.tsx::leaves unmatched and linked-only numbers anonymous without creating a member"
+      ]
+    },
+    {
+      "id": "sign-in-success-session",
+      "journey": "authentication",
+      "screen": "Sign-in success",
+      "mockStateId": "sign-in-success-session",
+      "acs": ["AC-MOB-8", "AC-MOB-68"],
+      "tests": [
+        "mobile/src/features/auth/__tests__/session.test.tsx::stores the member session credential in OS secure storage only with sliding 30-day and 90-day caps"
+      ]
+    },
+    {
+      "id": "session-expired",
+      "journey": "authentication",
+      "screen": "Session expired",
+      "mockStateId": "session-expired",
+      "acs": ["AC-MOB-10", "AC-MOB-11", "AC-MOB-68"],
+      "tests": [
+        "mobile/src/features/auth/__tests__/session.test.tsx::clears the session and lands on SMS OTP re-auth after 401"
+      ]
+    },
+    {
+      "id": "portal-sessions-panel",
+      "journey": "authentication",
+      "screen": "Portal member Sessions panel",
+      "mockStateId": "portal-sessions-panel",
+      "acs": ["AC-MOB-9"],
+      "tests": [
+        "mobile/src/features/auth/__tests__/device-label.test.tsx::records platform device model and app version label for revoked sessions"
+      ]
+    },
+    {
+      "id": "sign-out-confirmation-sheet-open",
+      "journey": "authentication",
+      "screen": "Confirmation sheet",
+      "mockStateId": "sign-out-confirmation-sheet-open",
+      "acs": ["AC-MOB-10"],
+      "tests": [
+        "mobile/src/features/profile/__tests__/sign-out.test.tsx::confirms sign-out then revokes the current session and clears local data"
+      ]
+    },
+    {
+      "id": "give-events-populated",
+      "journey": "giving",
+      "screen": "Give events",
+      "mockStateId": "give-events-populated",
+      "acs": ["AC-MOB-12"],
+      "tests": [
+        "mobile/src/features/giving/__tests__/give-events.test.tsx::lists today's events with active offerings only"
+      ]
+    },
+    {
+      "id": "give-events-empty",
+      "journey": "giving",
+      "screen": "Give events",
+      "mockStateId": "give-events-empty",
+      "acs": ["AC-MOB-4", "AC-MOB-12"],
+      "tests": [
+        "mobile/src/features/giving/__tests__/give-events.test.tsx::shows no event today with no offerings"
+      ]
+    },
+    {
+      "id": "give-amount-idle",
+      "journey": "giving",
+      "screen": "Give amount",
+      "mockStateId": "give-amount-idle",
+      "acs": ["AC-MOB-13"],
+      "tests": [
+        "mobile/src/features/giving/__tests__/give-amount.test.tsx::enters an amount before selecting offerings"
+      ]
+    },
+    {
+      "id": "give-offerings-select",
+      "journey": "giving",
+      "screen": "Give offerings",
+      "mockStateId": "give-offerings-select",
+      "acs": ["AC-MOB-13"],
+      "tests": [
+        "mobile/src/features/giving/__tests__/give-offerings.test.tsx::selects one offering and skips the split editor"
+      ]
+    },
+    {
+      "id": "give-split-editor",
+      "journey": "giving",
+      "screen": "Give split editor",
+      "mockStateId": "give-split-editor",
+      "acs": ["AC-MOB-13", "AC-MOB-14"],
+      "tests": [
+        "mobile/src/features/giving/__tests__/give-split.test.tsx::keeps split shares in selection order and summing to the amount"
+      ]
+    },
+    {
+      "id": "give-split-mismatch-error",
+      "journey": "giving",
+      "screen": "Give split editor",
+      "mockStateId": "give-split-mismatch-error",
+      "acs": ["AC-MOB-13"],
+      "tests": [
+        "mobile/src/features/giving/__tests__/give-split.test.tsx::refuses a split that does not sum to the amount"
+      ]
+    },
+    {
+      "id": "give-confirmation-sheet-open",
+      "journey": "giving",
+      "screen": "Confirmation sheet",
+      "mockStateId": "give-confirmation-sheet-open",
+      "acs": ["AC-MOB-14"],
+      "tests": [
+        "mobile/src/features/giving/__tests__/give-confirm.test.tsx::renders the API-returned lay restatement on the confirmation sheet"
+      ]
+    },
+    {
+      "id": "give-single-success",
+      "journey": "giving",
+      "screen": "Give success",
+      "mockStateId": "give-single-success",
+      "acs": ["AC-MOB-15", "AC-MOB-20"],
+      "tests": [
+        "mobile/src/features/giving/__tests__/give-success.test.tsx::commits a single-offering group with no name prompt and shows its reference"
+      ]
+    },
+    {
+      "id": "give-split-success",
+      "journey": "giving",
+      "screen": "Give success",
+      "mockStateId": "give-split-success",
+      "acs": ["AC-MOB-15", "AC-MOB-16"],
+      "tests": [
+        "mobile/src/features/giving/__tests__/give-success.test.tsx::writes deterministic child keys under one payment group in one transaction"
+      ]
+    },
+    {
+      "id": "give-commit-key-replay",
+      "journey": "giving",
+      "screen": "Give confirmation",
+      "mockStateId": "give-commit-key-replay",
+      "acs": ["AC-MOB-16", "AC-MOB-17"],
+      "tests": [
+        "mobile/src/features/giving/__tests__/commit-key.test.tsx::replays the same UUID v4 commit key after timeout and generates a new key only on payload change"
+      ]
+    },
+    {
+      "id": "give-idempotency-conflict",
+      "journey": "giving",
+      "screen": "Give confirmation",
+      "mockStateId": "give-idempotency-conflict",
+      "acs": ["AC-MOB-18"],
+      "tests": [
+        "mobile/src/features/giving/__tests__/commit-key.test.tsx::surfaces 409 idempotency_conflict clearly"
+      ]
+    },
+    {
+      "id": "give-payment-gate-disabled",
+      "journey": "giving",
+      "screen": "Give confirmation",
+      "mockStateId": "give-payment-gate-disabled",
+      "acs": ["AC-MOB-19", "AC-MOB-90"],
+      "tests": [
+        "mobile/src/features/giving/__tests__/gateway-stub.test.ts::keeps real Pay disabled behind the PaymentGateway stub port"
+      ]
+    },
+    {
+      "id": "give-offline",
+      "journey": "giving",
+      "screen": "Give confirmation",
+      "mockStateId": "give-offline",
+      "acs": ["AC-MOB-4", "AC-MOB-44"],
+      "tests": [
+        "mobile/src/features/giving/__tests__/give-offline.test.tsx::disables the give confirmation while offline"
+      ]
+    },
+    {
+      "id": "pledges-list-populated",
+      "journey": "pledges",
+      "screen": "My pledges",
+      "mockStateId": "pledges-list-populated",
+      "ussdState": "my-pledges",
+      "acs": ["AC-MOB-23"],
+      "tests": [
+        "mobile/src/features/pledges/__tests__/pledges.test.tsx::lists the member's own pending pledges"
+      ]
+    },
+    {
+      "id": "pledges-empty",
+      "journey": "pledges",
+      "screen": "My pledges",
+      "mockStateId": "pledges-empty",
+      "acs": ["AC-MOB-4"],
+      "tests": [
+        "mobile/src/features/pledges/__tests__/pledges.test.tsx::shows no pending pledges empty state"
+      ]
+    },
+    {
+      "id": "pledge-form-idle",
+      "journey": "pledges",
+      "screen": "Pledge form",
+      "mockStateId": "pledge-form-idle",
+      "acs": ["AC-MOB-21", "AC-MOB-22"],
+      "tests": [
+        "mobile/src/features/pledges/__tests__/pledge-form.test.tsx::creates a pledge on one existing offering with amount and expected date"
+      ]
+    },
+    {
+      "id": "pledge-one-offering-error",
+      "journey": "pledges",
+      "screen": "Pledge form",
+      "mockStateId": "pledge-one-offering-error",
+      "acs": ["AC-MOB-21"],
+      "tests": [
+        "mobile/src/features/pledges/__tests__/pledge-form.test.tsx::refuses a multi-offering pledge with Choose one offering"
+      ]
+    },
+    {
+      "id": "pledge-past-date-error",
+      "journey": "pledges",
+      "screen": "Pledge form",
+      "mockStateId": "pledge-past-date-error",
+      "acs": ["AC-MOB-21"],
+      "tests": [
+        "mobile/src/features/pledges/__tests__/pledge-form.test.tsx::refuses a past expected date before any write"
+      ]
+    },
+    {
+      "id": "pledge-officer-required-error",
+      "journey": "pledges",
+      "screen": "Pledge form",
+      "mockStateId": "pledge-officer-required-error",
+      "acs": ["AC-MOB-22"],
+      "tests": [
+        "mobile/src/features/pledges/__tests__/pledge-form.test.tsx::refuses a pledge with officer_required when no eligible officer exists"
+      ]
+    },
+    {
+      "id": "pledge-confirmation-sheet-open",
+      "journey": "pledges",
+      "screen": "Confirmation sheet",
+      "mockStateId": "pledge-confirmation-sheet-open",
+      "acs": ["AC-MOB-14", "AC-MOB-22"],
+      "tests": [
+        "mobile/src/features/pledges/__tests__/pledge-form.test.tsx::restates pledge amount and expected date on the confirmation sheet"
+      ]
+    },
+    {
+      "id": "pledge-success",
+      "journey": "pledges",
+      "screen": "Pledge success",
+      "mockStateId": "pledge-success",
+      "acs": ["AC-MOB-22"],
+      "tests": [
+        "mobile/src/features/pledges/__tests__/pledge-form.test.tsx::stores the pledge with the idempotency key as its reference"
+      ]
+    },
+    {
+      "id": "pledge-redeem-confirmation-sheet-open",
+      "journey": "pledges",
+      "screen": "Confirmation sheet",
+      "mockStateId": "pledge-redeem-confirmation-sheet-open",
+      "acs": ["AC-MOB-23"],
+      "tests": [
+        "mobile/src/features/pledges/__tests__/redeem.test.tsx::confirms redemption of a pending pledge in lay terms"
+      ]
+    },
+    {
+      "id": "pledge-redeem-success",
+      "journey": "pledges",
+      "screen": "Redeem success",
+      "mockStateId": "pledge-redeem-success",
+      "acs": ["AC-MOB-23"],
+      "tests": [
+        "mobile/src/features/pledges/__tests__/redeem.test.tsx::creates one payment group carrying the pledge and leaves it pending without callback"
+      ]
+    },
+    {
+      "id": "pledge-already-terminal-error",
+      "journey": "pledges",
+      "screen": "Redeem",
+      "mockStateId": "pledge-already-terminal-error",
+      "acs": ["AC-MOB-24"],
+      "tests": [
+        "mobile/src/features/pledges/__tests__/redeem.test.tsx::settles at most once and shows 409 pledge_already_terminal"
+      ]
+    },
+    {
+      "id": "payments-summary-populated",
+      "journey": "payments",
+      "screen": "My payments",
+      "mockStateId": "payments-summary-populated",
+      "acs": ["AC-MOB-25"],
+      "tests": [
+        "mobile/src/features/payments/__tests__/summary.test.tsx::renders week quarter year totals and last paid from the member aggregate"
+      ]
+    },
+    {
+      "id": "payments-summary-empty",
+      "journey": "payments",
+      "screen": "My payments",
+      "mockStateId": "payments-summary-empty",
+      "acs": ["AC-MOB-4", "AC-MOB-25"],
+      "tests": [
+        "mobile/src/features/payments/__tests__/summary.test.tsx::shows zero totals and no last paid when nothing was paid"
+      ]
+    },
+    {
+      "id": "payments-top-events-populated",
+      "journey": "payments",
+      "screen": "Top events",
+      "mockStateId": "payments-top-events-populated",
+      "acs": ["AC-MOB-26"],
+      "tests": [
+        "mobile/src/features/payments/__tests__/top-events.test.tsx::lists at most three events ordered by paid amount then name in GHS"
+      ]
+    },
+    {
+      "id": "payments-offline",
+      "journey": "payments",
+      "screen": "My payments",
+      "mockStateId": "payments-offline",
+      "acs": ["AC-MOB-4"],
+      "tests": [
+        "mobile/src/features/payments/__tests__/summary.test.tsx::shows the offline state with in-process cached totals"
+      ]
+    },
+    {
+      "id": "welfare-eligible-list-populated",
+      "journey": "welfare",
+      "screen": "Welfare & Services",
+      "mockStateId": "welfare-eligible-list-populated",
+      "acs": ["AC-MOB-27"],
+      "tests": [
+        "mobile/src/features/welfare/__tests__/welfare.test.tsx::shows only eligible products with premium period payer and cover"
+      ]
+    },
+    {
+      "id": "welfare-empty",
+      "journey": "welfare",
+      "screen": "Welfare & Services",
+      "mockStateId": "welfare-empty",
+      "acs": ["AC-MOB-4", "AC-MOB-27"],
+      "tests": [
+        "mobile/src/features/welfare/__tests__/welfare.test.tsx::shows no services when no product is eligible"
+      ]
+    },
+    {
+      "id": "welfare-subscribe-confirmation-sheet-open",
+      "journey": "welfare",
+      "screen": "Confirmation sheet",
+      "mockStateId": "welfare-subscribe-confirmation-sheet-open",
+      "acs": ["AC-MOB-28"],
+      "tests": [
+        "mobile/src/features/welfare/__tests__/subscribe.test.tsx::confirms a member-paid subscription without asking who pays"
+      ]
+    },
+    {
+      "id": "welfare-subscribe-success",
+      "journey": "welfare",
+      "screen": "Subscribe success",
+      "mockStateId": "welfare-subscribe-success",
+      "acs": ["AC-MOB-28", "AC-MOB-30"],
+      "tests": [
+        "mobile/src/features/welfare/__tests__/subscribe.test.tsx::subscribes with paid_by member and shows status"
+      ]
+    },
+    {
+      "id": "welfare-church-paid-row",
+      "journey": "welfare",
+      "screen": "My services",
+      "mockStateId": "welfare-church-paid-row",
+      "acs": ["AC-MOB-28"],
+      "tests": [
+        "mobile/src/features/welfare/__tests__/subscribe.test.tsx::shows a church-paid plan as Paid by the church with no payment"
+      ]
+    },
+    {
+      "id": "welfare-either-not-offered",
+      "journey": "welfare",
+      "screen": "Welfare & Services",
+      "mockStateId": "welfare-either-not-offered",
+      "acs": ["AC-MOB-28"],
+      "tests": [
+        "mobile/src/features/welfare/__tests__/subscribe.test.tsx::hides either and church-paid products from self-subscribe"
+      ]
+    },
+    {
+      "id": "welfare-dependents-select",
+      "journey": "welfare",
+      "screen": "Dependents",
+      "mockStateId": "welfare-dependents-select",
+      "acs": ["AC-MOB-29"],
+      "tests": [
+        "mobile/src/features/welfare/__tests__/dependents.test.tsx::limits dependents to the cap and allowed active relationships"
+      ]
+    },
+    {
+      "id": "welfare-my-services-populated",
+      "journey": "welfare",
+      "screen": "My services",
+      "mockStateId": "welfare-my-services-populated",
+      "acs": ["AC-MOB-30"],
+      "tests": [
+        "mobile/src/features/welfare/__tests__/my-services.test.tsx::shows status payer period expiry and total claimed"
+      ]
+    },
+    {
+      "id": "welfare-expired-plan",
+      "journey": "welfare",
+      "screen": "My services",
+      "mockStateId": "welfare-expired-plan",
+      "acs": ["AC-MOB-30"],
+      "tests": [
+        "mobile/src/features/welfare/__tests__/my-services.test.tsx::renders an unpaid period at periodEnd as Expired"
+      ]
+    },
+    {
+      "id": "welfare-inherited-cover",
+      "journey": "welfare",
+      "screen": "My services",
+      "mockStateId": "welfare-inherited-cover",
+      "acs": ["AC-MOB-30"],
+      "tests": [
+        "mobile/src/features/welfare/__tests__/my-services.test.tsx::labels inherited cover by relationship and shared policyholder identity read-only"
+      ]
+    },
+    {
+      "id": "welfare-offline",
+      "journey": "welfare",
+      "screen": "Welfare & Services",
+      "mockStateId": "welfare-offline",
+      "acs": ["AC-MOB-4", "AC-MOB-44"],
+      "tests": [
+        "mobile/src/features/welfare/__tests__/welfare.test.tsx::disables subscription writes while offline"
+      ]
+    },
+    {
+      "id": "activities-agenda-populated",
+      "journey": "activities",
+      "screen": "Activities",
+      "mockStateId": "activities-agenda-populated",
+      "ussdState": "upcoming",
+      "acs": ["AC-MOB-31", "AC-MOB-34"],
+      "tests": [
+        "mobile/src/features/activities/__tests__/agenda.test.tsx::groups events by date in priority tier and start-time order"
+      ]
+    },
+    {
+      "id": "activities-empty-today",
+      "journey": "activities",
+      "screen": "Activities",
+      "mockStateId": "activities-empty-today",
+      "ussdState": "upcoming-empty",
+      "acs": ["AC-MOB-32"],
+      "tests": [
+        "mobile/src/features/activities/__tests__/agenda.test.tsx::shows 0 events today with the next applicable day within 14 days"
+      ]
+    },
+    {
+      "id": "activity-detail-populated",
+      "journey": "activities",
+      "screen": "Event detail",
+      "mockStateId": "activity-detail-populated",
+      "ussdState": "activity-detail",
+      "acs": ["AC-MOB-31"],
+      "tests": [
+        "mobile/src/features/activities/__tests__/activity-detail.test.tsx::shows event detail with Give and Attendance actions"
+      ]
+    },
+    {
+      "id": "activity-detail-headcount-only",
+      "journey": "activities",
+      "screen": "Event detail",
+      "mockStateId": "activity-detail-headcount-only",
+      "acs": ["AC-MOB-33"],
+      "tests": [
+        "mobile/src/features/activities/__tests__/activity-detail.test.tsx::shows a headcount-only event with current headcount and no attendance action"
+      ]
+    },
+    {
+      "id": "activity-detail-offline",
+      "journey": "activities",
+      "screen": "Event detail",
+      "mockStateId": "activity-detail-offline",
+      "acs": ["AC-MOB-4", "AC-MOB-44"],
+      "tests": [
+        "mobile/src/features/activities/__tests__/activity-detail.test.tsx::shows the offline state with stale label"
+      ]
+    },
+    {
+      "id": "attendance-status-today",
+      "journey": "attendance",
+      "screen": "Attendance",
+      "mockStateId": "attendance-status-today",
+      "acs": ["AC-MOB-35"],
+      "tests": [
+        "mobile/src/features/attendance/__tests__/attendance-status.test.tsx::shows today's attendance count and per-event list"
+      ]
+    },
+    {
+      "id": "attendance-day-picker",
+      "journey": "attendance",
+      "screen": "Attendance day",
+      "mockStateId": "attendance-day-picker",
+      "acs": ["AC-MOB-35"],
+      "tests": [
+        "mobile/src/features/attendance/__tests__/attendance-day.test.tsx::checks attendance for a specific DDMMYYYY day"
+      ]
+    },
+    {
+      "id": "attendance-period-summary",
+      "journey": "attendance",
+      "screen": "Attendance period",
+      "mockStateId": "attendance-period-summary",
+      "acs": ["AC-MOB-35"],
+      "tests": [
+        "mobile/src/features/attendance/__tests__/attendance-period.test.tsx::shows month quarter and year attendance summaries"
+      ]
+    },
+    {
+      "id": "attendance-code-confirm-sheet-open",
+      "journey": "attendance",
+      "screen": "Confirmation sheet",
+      "mockStateId": "attendance-code-confirm-sheet-open",
+      "acs": ["AC-MOB-14", "AC-MOB-36"],
+      "tests": [
+        "mobile/src/features/attendance/__tests__/attendance-code.test.tsx::confirms attendance code redemption in lay terms"
+      ]
+    },
+    {
+      "id": "attendance-code-success",
+      "journey": "attendance",
+      "screen": "Attendance success",
+      "mockStateId": "attendance-code-success",
+      "acs": ["AC-MOB-36"],
+      "tests": [
+        "mobile/src/features/attendance/__tests__/attendance-code.test.tsx::redeems an attendance_punch code for today's session"
+      ]
+    },
+    {
+      "id": "attendance-code-error-invalid",
+      "journey": "attendance",
+      "screen": "Attendance code",
+      "mockStateId": "attendance-code-error-invalid",
+      "acs": ["AC-MOB-36", "AC-MOB-37"],
+      "tests": [
+        "mobile/src/features/attendance/__tests__/attendance-code.test.tsx::refuses expired used voided or wrong-session codes"
+      ]
+    },
+    {
+      "id": "attendance-code-too-many-attempts",
+      "journey": "attendance",
+      "screen": "Attendance code",
+      "mockStateId": "attendance-code-too-many-attempts",
+      "acs": ["AC-MOB-36"],
+      "tests": [
+        "mobile/src/features/attendance/__tests__/attendance-code.test.tsx::shows Too many attempts after five failed attempts in 15 minutes"
+      ]
+    },
+    {
+      "id": "attendance-headcount-only-absent",
+      "journey": "attendance",
+      "screen": "Attendance",
+      "mockStateId": "attendance-headcount-only-absent",
+      "acs": ["AC-MOB-33", "AC-MOB-35"],
+      "tests": [
+        "mobile/src/features/attendance/__tests__/attendance-status.test.tsx::excludes headcount-only events from per-member attendance"
+      ]
+    },
+    {
+      "id": "attendance-offline",
+      "journey": "attendance",
+      "screen": "Attendance code",
+      "mockStateId": "attendance-offline",
+      "acs": ["AC-MOB-4", "AC-MOB-44"],
+      "tests": [
+        "mobile/src/features/attendance/__tests__/attendance-code.test.tsx::disables code redemption while offline"
+      ]
+    },
+    {
+      "id": "presbyter-surface-hidden",
+      "journey": "presbyter",
+      "screen": "Clocking",
+      "mockStateId": "presbyter-surface-hidden",
+      "acs": ["AC-MOB-38"],
+      "tests": [
+        "mobile/src/features/presbyter/__tests__/role-gate.test.tsx::hides presbyter surfaces without server role facts"
+      ]
+    },
+    {
+      "id": "presbyter-clock-in-idle",
+      "journey": "presbyter",
+      "screen": "Clocking",
+      "mockStateId": "presbyter-clock-in-idle",
+      "acs": ["AC-MOB-39"],
+      "tests": [
+        "mobile/src/features/presbyter/__tests__/clock-in.test.tsx::clocks in an actively shepherded member"
+      ]
+    },
+    {
+      "id": "presbyter-clock-in-not-shepherd-error",
+      "journey": "presbyter",
+      "screen": "Clocking",
+      "mockStateId": "presbyter-clock-in-not-shepherd-error",
+      "acs": ["AC-MOB-39"],
+      "tests": [
+        "mobile/src/features/presbyter/__tests__/clock-in.test.tsx::shows not_shepherd for a member outside the presbyter's shepherding"
+      ]
+    },
+    {
+      "id": "presbyter-clock-in-already-clocked-error",
+      "journey": "presbyter",
+      "screen": "Clocking",
+      "mockStateId": "presbyter-clock-in-already-clocked-error",
+      "acs": ["AC-MOB-39"],
+      "tests": [
+        "mobile/src/features/presbyter/__tests__/clock-in.test.tsx::shows already_clocked for a repeated clock-in"
+      ]
+    },
+    {
+      "id": "presbyter-clock-in-success",
+      "journey": "presbyter",
+      "screen": "Clocking success",
+      "mockStateId": "presbyter-clock-in-success",
+      "acs": ["AC-MOB-39"],
+      "tests": [
+        "mobile/src/features/presbyter/__tests__/clock-in.test.tsx::records attendance and shows Attendance recorded"
+      ]
+    },
+    {
+      "id": "presbyter-senior-clock-in",
+      "journey": "presbyter",
+      "screen": "Clocking",
+      "mockStateId": "presbyter-senior-clock-in",
+      "acs": ["AC-MOB-40"],
+      "tests": [
+        "mobile/src/features/presbyter/__tests__/senior-clock-in.test.tsx::requires delegation before a non-present senior presbyter clocks in another member"
+      ]
+    },
+    {
+      "id": "presbyter-delegate-form",
+      "journey": "presbyter",
+      "screen": "Delegate",
+      "mockStateId": "presbyter-delegate-form",
+      "acs": ["AC-MOB-40"],
+      "tests": [
+        "mobile/src/features/presbyter/__tests__/delegate.test.tsx::delegates clocking duty for the session to another presbyter with a reason"
+      ]
+    },
+    {
+      "id": "presbyter-headcount-lanes",
+      "journey": "presbyter",
+      "screen": "Headcount",
+      "mockStateId": "presbyter-headcount-lanes",
+      "acs": ["AC-MOB-41"],
+      "tests": [
+        "mobile/src/features/presbyter/__tests__/headcount-lanes.test.tsx::offers four lanes with last-mode preselection only for Adult and Children"
+      ]
+    },
+    {
+      "id": "presbyter-headcount-lane-current",
+      "journey": "presbyter",
+      "screen": "Headcount lane",
+      "mockStateId": "presbyter-headcount-lane-current",
+      "acs": ["AC-MOB-41", "AC-MOB-43"],
+      "tests": [
+        "mobile/src/features/presbyter/__tests__/headcount-lanes.test.tsx::shows lane current count and asOf and keeps retired Mixed readable"
+      ]
+    },
+    {
+      "id": "presbyter-headcount-new-entry",
+      "journey": "presbyter",
+      "screen": "Headcount entry",
+      "mockStateId": "presbyter-headcount-new-entry",
+      "acs": ["AC-MOB-42"],
+      "tests": [
+        "mobile/src/features/presbyter/__tests__/headcount-entry.test.tsx::steps three labelled buckets within 0 to 10000 and total 30000"
+      ]
+    },
+    {
+      "id": "presbyter-headcount-confirm-sheet-open",
+      "journey": "presbyter",
+      "screen": "Confirmation sheet",
+      "mockStateId": "presbyter-headcount-confirm-sheet-open",
+      "acs": ["AC-MOB-14", "AC-MOB-42"],
+      "tests": [
+        "mobile/src/features/presbyter/__tests__/headcount-entry.test.tsx::restates headcount figures in lay terms before save"
+      ]
+    },
+    {
+      "id": "presbyter-headcount-new-success",
+      "journey": "presbyter",
+      "screen": "Headcount success",
+      "mockStateId": "presbyter-headcount-new-success",
+      "acs": ["AC-MOB-42"],
+      "tests": [
+        "mobile/src/features/presbyter/__tests__/headcount-entry.test.tsx::appends a new count with asOf now superseding that lane's current"
+      ]
+    },
+    {
+      "id": "presbyter-headcount-correct-success",
+      "journey": "presbyter",
+      "screen": "Headcount success",
+      "mockStateId": "presbyter-headcount-correct-success",
+      "acs": ["AC-MOB-42", "AC-MOB-43"],
+      "tests": [
+        "mobile/src/features/presbyter/__tests__/headcount-entry.test.tsx::supersedes the count keeping original asOf and records correction metadata"
+      ]
+    },
+    {
+      "id": "presbyter-offline-banner",
+      "journey": "presbyter",
+      "screen": "Offline banner",
+      "mockStateId": "presbyter-offline-banner",
+      "acs": ["AC-MOB-44", "AC-MOB-82"],
+      "tests": [
+        "mobile/src/features/presbyter/__tests__/offline.test.tsx::shows offline banner and disables clock-in and headcount writes without queuing"
+      ]
+    },
+    {
+      "id": "inbox-populated",
+      "journey": "notifications",
+      "screen": "Notifications",
+      "mockStateId": "inbox-populated",
+      "ussdState": "inbox",
+      "acs": ["AC-MOB-45"],
+      "tests": [
+        "mobile/src/features/notifications/__tests__/inbox.test.tsx::lists notifications pending-first with unread state and paging"
+      ]
+    },
+    {
+      "id": "inbox-empty",
+      "journey": "notifications",
+      "screen": "Notifications",
+      "mockStateId": "inbox-empty",
+      "ussdState": "inbox-empty",
+      "acs": ["AC-MOB-45"],
+      "tests": [
+        "mobile/src/features/notifications/__tests__/inbox.test.tsx::shows You have no notifications when the inbox is empty"
+      ]
+    },
+    {
+      "id": "inbox-item-open",
+      "journey": "notifications",
+      "screen": "Inbox item",
+      "mockStateId": "inbox-item-open",
+      "ussdState": "item-body",
+      "acs": ["AC-MOB-46"],
+      "tests": [
+        "mobile/src/features/notifications/__tests__/inbox-item.test.tsx::opens an item shows the rendered body and marks it read"
+      ]
+    },
+    {
+      "id": "inbox-item-mark-read",
+      "journey": "notifications",
+      "screen": "Inbox item summary",
+      "mockStateId": "inbox-item-mark-read",
+      "ussdState": "item-summary",
+      "acs": ["AC-MOB-46"],
+      "tests": [
+        "mobile/src/features/notifications/__tests__/inbox-item.test.tsx::marks a pending item read without opening it"
+      ]
+    },
+    {
+      "id": "inbox-mute-confirm-sheet-open",
+      "journey": "notifications",
+      "screen": "Confirmation sheet",
+      "mockStateId": "inbox-mute-confirm-sheet-open",
+      "acs": ["AC-MOB-47"],
+      "tests": [
+        "mobile/src/features/notifications/__tests__/mute.test.tsx::confirms mute event or period duration in lay terms"
+      ]
+    },
+    {
+      "id": "inbox-mute-success",
+      "journey": "notifications",
+      "screen": "Muted items",
+      "mockStateId": "inbox-mute-success",
+      "ussdState": "muted-items",
+      "acs": ["AC-MOB-47"],
+      "tests": [
+        "mobile/src/features/notifications/__tests__/mute.test.tsx::mutes event or period for 30 90 or 365 days and lists it for unmute"
+      ]
+    },
+    {
+      "id": "inbox-settings-populated",
+      "journey": "notifications",
+      "screen": "Alert settings",
+      "mockStateId": "inbox-settings-populated",
+      "ussdState": "settings",
+      "acs": ["AC-MOB-48"],
+      "tests": [
+        "mobile/src/features/notifications/__tests__/alert-settings.test.tsx::shows muted items and blocked channels with inbox-stays copy"
+      ]
+    },
+    {
+      "id": "inbox-block-confirm-sheet-open",
+      "journey": "notifications",
+      "screen": "Confirmation sheet",
+      "mockStateId": "inbox-block-confirm-sheet-open",
+      "ussdState": "block-confirm",
+      "acs": ["AC-MOB-48"],
+      "tests": [
+        "mobile/src/features/notifications/__tests__/block.test.tsx::confirms channel block with Blocked until and inbox stays copy"
+      ]
+    },
+    {
+      "id": "inbox-block-success",
+      "journey": "notifications",
+      "screen": "Blocked channels",
+      "mockStateId": "inbox-block-success",
+      "ussdState": "blocked-channels",
+      "acs": ["AC-MOB-48"],
+      "tests": [
+        "mobile/src/features/notifications/__tests__/block.test.tsx::blocks a channel for 30 90 or 365 days and keeps inbox messages arriving"
+      ]
+    },
+    {
+      "id": "inbox-offline",
+      "journey": "notifications",
+      "screen": "Notifications",
+      "mockStateId": "inbox-offline",
+      "acs": ["AC-MOB-4", "AC-MOB-44"],
+      "tests": [
+        "mobile/src/features/notifications/__tests__/inbox.test.tsx::disables mute and block writes while offline"
+      ]
+    },
+    {
+      "id": "push-permission-request",
+      "journey": "push",
+      "screen": "Push permission",
+      "mockStateId": "push-permission-request",
+      "acs": ["AC-MOB-53"],
+      "tests": [
+        "mobile/src/features/push/__tests__/permission.test.tsx::requests permission and acquires a device token via expo-notifications only"
+      ]
+    },
+    {
+      "id": "push-token-register",
+      "journey": "push",
+      "screen": "Push token",
+      "mockStateId": "push-token-register",
+      "acs": ["AC-MOB-50", "AC-MOB-53"],
+      "tests": [
+        "mobile/src/features/push/__tests__/token.test.tsx::registers a session-scoped device token with platform label and removes it on sign-out"
+      ]
+    },
+    {
+      "id": "push-nudge-landing-auth",
+      "journey": "push",
+      "screen": "Inbox message landing",
+      "mockStateId": "push-nudge-landing-auth",
+      "acs": ["AC-MOB-51", "AC-MOB-77"],
+      "tests": [
+        "mobile/src/features/push/__tests__/nudge-landing.test.tsx::opens the inbox message route after authentication and fetches the rendered row"
+      ]
+    },
+    {
+      "id": "push-nudge-landing-unknown",
+      "journey": "push",
+      "screen": "Inbox message not found",
+      "mockStateId": "push-nudge-landing-unknown",
+      "acs": ["AC-MOB-77"],
+      "tests": [
+        "mobile/src/features/push/__tests__/nudge-landing.test.tsx::shows the not-found landing for an unknown inbox message"
+      ]
+    },
+    {
+      "id": "push-permitted-when-ready-gate",
+      "journey": "push",
+      "screen": "Push release gate",
+      "mockStateId": "push-permitted-when-ready-gate",
+      "acs": ["AC-MOB-49", "AC-MOB-52", "AC-MOB-54"],
+      "tests": [
+        "mobile/src/features/push/__tests__/release-gate.test.ts::keeps production push disabled until provider terms and §16 approval are recorded"
+      ]
+    },
+    {
+      "id": "profile-populated",
+      "journey": "profile",
+      "screen": "My Profile",
+      "mockStateId": "profile-populated",
+      "ussdState": "my-profile-regular",
+      "acs": ["AC-MOB-55"],
+      "tests": [
+        "mobile/src/features/profile/__tests__/profile.test.tsx::shows identity label member number demographics ministries attendance status and shepherd"
+      ]
+    },
+    {
+      "id": "profile-non-regular",
+      "journey": "profile",
+      "screen": "My Profile",
+      "mockStateId": "profile-non-regular",
+      "ussdState": "my-profile-non-regular",
+      "acs": ["AC-MOB-55"],
+      "tests": [
+        "mobile/src/features/profile/__tests__/profile.test.tsx::shows Non-Regular attendance status and Not assigned shepherd"
+      ]
+    },
+    {
+      "id": "profile-verify-contact-action",
+      "journey": "profile",
+      "screen": "My Profile",
+      "mockStateId": "profile-verify-contact-action",
+      "ussdState": "verify-profile",
+      "acs": ["AC-MOB-55", "AC-MOB-56"],
+      "tests": [
+        "mobile/src/features/profile/__tests__/verify-contact.test.tsx::offers Verify contact on the profile"
+      ]
+    },
+    {
+      "id": "verify-contact-initiate",
+      "journey": "profile",
+      "screen": "Verify contact",
+      "mockStateId": "verify-contact-initiate",
+      "acs": ["AC-MOB-56"],
+      "tests": [
+        "mobile/src/features/profile/__tests__/verify-contact.test.tsx::initiates verification and shows the masked destination and expiry"
+      ]
+    },
+    {
+      "id": "verify-contact-initiated",
+      "journey": "profile",
+      "screen": "Verify contact",
+      "mockStateId": "verify-contact-initiated",
+      "acs": ["AC-MOB-57"],
+      "tests": [
+        "mobile/src/features/profile/__tests__/verify-contact.test.tsx::shows A code was sent copy after initiation"
+      ]
+    },
+    {
+      "id": "verify-contact-browser-handoff",
+      "journey": "profile",
+      "screen": "Verify contact",
+      "mockStateId": "verify-contact-browser-handoff",
+      "acs": ["AC-MOB-56"],
+      "tests": [
+        "mobile/src/features/profile/__tests__/verify-contact.test.tsx::opens the acceptance page in the system browser via Linking with no in-app code entry"
+      ]
+    },
+    {
+      "id": "profile-offline",
+      "journey": "profile",
+      "screen": "My Profile",
+      "mockStateId": "profile-offline",
+      "acs": ["AC-MOB-4", "AC-MOB-44"],
+      "tests": [
+        "mobile/src/features/profile/__tests__/profile.test.tsx::shows the profile offline state with cached data labelled stale"
+      ]
+    },
+    {
+      "id": "register-code-entry",
+      "journey": "register",
+      "screen": "Register",
+      "mockStateId": "register-code-entry",
+      "acs": ["AC-MOB-58"],
+      "tests": [
+        "mobile/src/features/register/__tests__/register.test.tsx::enters a registration code then first and last name"
+      ]
+    },
+    {
+      "id": "register-code-invalid-error",
+      "journey": "register",
+      "screen": "Register",
+      "mockStateId": "register-code-invalid-error",
+      "acs": ["AC-MOB-59"],
+      "tests": [
+        "mobile/src/features/register/__tests__/register.test.tsx::refuses expired used voided or wrong-session registration codes"
+      ]
+    },
+    {
+      "id": "register-too-many-attempts",
+      "journey": "register",
+      "screen": "Register",
+      "mockStateId": "register-too-many-attempts",
+      "acs": ["AC-MOB-59"],
+      "tests": [
+        "mobile/src/features/register/__tests__/register.test.tsx::shows Too many attempts after five failed codes in 15 minutes"
+      ]
+    },
+    {
+      "id": "register-success-reference",
+      "journey": "register",
+      "screen": "Register success",
+      "mockStateId": "register-success-reference",
+      "acs": ["AC-MOB-58", "AC-MOB-60"],
+      "tests": [
+        "mobile/src/features/register/__tests__/register.test.tsx::creates only a pending request with no member row and shows the reference to show at the desk"
+      ]
+    },
+    {
+      "id": "register-offline",
+      "journey": "register",
+      "screen": "Register",
+      "mockStateId": "register-offline",
+      "acs": ["AC-MOB-4", "AC-MOB-44"],
+      "tests": [
+        "mobile/src/features/register/__tests__/register.test.tsx::disables registration submission while offline"
+      ]
+    },
+    {
+      "id": "anonymous-attendance-absent",
+      "journey": "register",
+      "screen": "Anonymous Home",
+      "mockStateId": "anonymous-attendance-absent",
+      "acs": ["AC-MOB-59"],
+      "tests": [
+        "mobile/src/features/register/__tests__/anonymous-menu.test.tsx::omits anonymous Attendance from the anonymous menu"
+      ]
+    },
+    {
+      "id": "anon-activities-agenda-populated",
+      "journey": "anonymous",
+      "screen": "Anonymous Activities",
+      "mockStateId": "anon-activities-agenda-populated",
+      "acs": ["AC-MOB-61"],
+      "tests": [
+        "mobile/src/features/anonymous/__tests__/activities.test.tsx::lists events visible to anonymous callers grouped by date"
+      ]
+    },
+    {
+      "id": "anon-visitor-give-form",
+      "journey": "anonymous",
+      "screen": "Visitor giving",
+      "mockStateId": "anon-visitor-give-form",
+      "acs": ["AC-MOB-62", "AC-MOB-74"],
+      "tests": [
+        "mobile/src/features/anonymous/__tests__/visitor-giving.test.tsx::prompts visitor name before amount then offering and validates fields"
+      ]
+    },
+    {
+      "id": "anon-visitor-give-confirm-sheet-open",
+      "journey": "anonymous",
+      "screen": "Confirmation sheet",
+      "mockStateId": "anon-visitor-give-confirm-sheet-open",
+      "acs": ["AC-MOB-14", "AC-MOB-62"],
+      "tests": [
+        "mobile/src/features/anonymous/__tests__/visitor-giving.test.tsx::restates the visitor gift in lay terms on the confirmation sheet"
+      ]
+    },
+    {
+      "id": "anon-visitor-give-success",
+      "journey": "anonymous",
+      "screen": "Visitor giving success",
+      "mockStateId": "anon-visitor-give-success",
+      "acs": ["AC-MOB-62", "AC-MOB-67"],
+      "tests": [
+        "mobile/src/features/anonymous/__tests__/visitor-giving.test.tsx::submits visitorName and visitorPhone hashed server-side with no member row and shows confirmation"
+      ]
+    },
+    {
+      "id": "anon-visitor-give-offline",
+      "journey": "anonymous",
+      "screen": "Visitor giving",
+      "mockStateId": "anon-visitor-give-offline",
+      "acs": ["AC-MOB-4", "AC-MOB-44"],
+      "tests": [
+        "mobile/src/features/anonymous/__tests__/visitor-giving.test.tsx::disables visitor giving submission while offline"
+      ]
+    },
+    {
+      "id": "anon-rate-limited",
+      "journey": "anonymous",
+      "screen": "Anonymous routes",
+      "mockStateId": "anon-rate-limited",
+      "acs": ["AC-MOB-61", "AC-MOB-62", "AC-MOB-63"],
+      "tests": [
+        "mobile/src/features/anonymous/__tests__/rate-limit.test.tsx::rate-limits allowlisted anonymous Activities and visitor giving routes"
+      ]
+    },
+    {
+      "id": "gateway-route-allowlist",
+      "journey": "privacy",
+      "screen": "Member gateway",
+      "mockStateId": "gateway-route-allowlist",
+      "acs": ["AC-MOB-63"],
+      "tests": [
+        "mobile/src/api/__tests__/gateway.test.ts::refuses unlisted routes and allows only member-safe routes through member-auth and member-gateway"
+      ]
+    },
+    {
+      "id": "gateway-api-bearer-injection",
+      "journey": "privacy",
+      "screen": "Member gateway",
+      "mockStateId": "gateway-api-bearer-injection",
+      "acs": ["AC-MOB-63"],
+      "tests": [
+        "mobile/src/api/__tests__/gateway.test.ts::injects the API bearer server-side and never returns it to the app"
+      ]
+    },
+    {
+      "id": "gateway-actor-derivation",
+      "journey": "privacy",
+      "screen": "Member gateway",
+      "mockStateId": "gateway-actor-derivation",
+      "acs": ["AC-MOB-65"],
+      "tests": [
+        "mobile/src/api/__tests__/gateway.test.ts::discards client X-Actor-Id and derives member actor on writes"
+      ]
+    },
+    {
+      "id": "gateway-own-member-scoping",
+      "journey": "privacy",
+      "screen": "Member gateway",
+      "mockStateId": "gateway-own-member-scoping",
+      "acs": ["AC-MOB-66"],
+      "tests": [
+        "mobile/src/api/__tests__/gateway.test.ts::refuses mismatched memberNo in path or body"
+      ]
+    },
+    {
+      "id": "gateway-cache-control-no-store",
+      "journey": "privacy",
+      "screen": "Member gateway",
+      "mockStateId": "gateway-cache-control-no-store",
+      "acs": ["AC-MOB-67"],
+      "tests": [
+        "mobile/src/api/__tests__/gateway.test.ts::sends Cache-Control no-store and never logs or returns a raw phone"
+      ]
+    },
+    {
+      "id": "privacy-bundle-no-secrets",
+      "journey": "privacy",
+      "screen": "App configuration",
+      "mockStateId": "privacy-bundle-no-secrets",
+      "acs": ["AC-MOB-64"],
+      "tests": [
+        "mobile/src/api/__tests__/env.test.ts::exposes only public EXPO_PUBLIC_GATEWAY_URL and contains no bearer session secret or provider key"
+      ]
+    },
+    {
+      "id": "privacy-secure-store-keys",
+      "journey": "privacy",
+      "screen": "Secure storage",
+      "mockStateId": "privacy-secure-store-keys",
+      "acs": ["AC-MOB-68"],
+      "tests": [
+        "mobile/src/auth/__tests__/storage.test.ts::stores only session credential commit key and push metadata in expo-secure-store"
+      ]
+    },
+    {
+      "id": "privacy-query-cache-scope",
+      "journey": "privacy",
+      "screen": "Query cache",
+      "mockStateId": "privacy-query-cache-scope",
+      "acs": ["AC-MOB-68", "AC-MOB-69"],
+      "tests": [
+        "mobile/src/api/__tests__/query-cache.test.ts::scopes query keys by member and session and clears the in-memory cache on sign-out"
+      ]
+    },
+    {
+      "id": "privacy-no-realtime",
+      "journey": "privacy",
+      "screen": "Query cache",
+      "mockStateId": "privacy-no-realtime",
+      "acs": ["AC-MOB-69"],
+      "tests": [
+        "mobile/src/api/__tests__/no-realtime.test.ts::uses no SSE WebSocket EventSource or polling timer and follows refresh and retry policy"
+      ]
+    },
+    {
+      "id": "deep-link-unauth-landing",
+      "journey": "deep-links",
+      "screen": "Deep link landing",
+      "mockStateId": "deep-link-unauth-landing",
+      "acs": ["AC-MOB-76"],
+      "tests": [
+        "mobile/src/features/deep-links/__tests__/deep-link.test.tsx::redirects an unauthenticated custom-scheme link to OTP sign-in"
+      ]
+    },
+    {
+      "id": "deep-link-post-otp-resume",
+      "journey": "deep-links",
+      "screen": "Deep link landing",
+      "mockStateId": "deep-link-post-otp-resume",
+      "acs": ["AC-MOB-76"],
+      "tests": [
+        "mobile/src/features/deep-links/__tests__/deep-link.test.tsx::resumes the intended target after OTP sign-in"
+      ]
+    },
+    {
+      "id": "deep-link-resume-cleared-signout",
+      "journey": "deep-links",
+      "screen": "Deep link landing",
+      "mockStateId": "deep-link-resume-cleared-signout",
+      "acs": ["AC-MOB-76"],
+      "tests": [
+        "mobile/src/features/deep-links/__tests__/deep-link.test.tsx::clears resume targets on sign-out"
+      ]
+    },
+    {
+      "id": "deep-link-push-inbox-unknown",
+      "journey": "deep-links",
+      "screen": "Inbox message not found",
+      "mockStateId": "deep-link-push-inbox-unknown",
+      "acs": ["AC-MOB-77"],
+      "tests": [
+        "mobile/src/features/deep-links/__tests__/deep-link.test.tsx::shows not-found landing for an unknown inbox message with no content in the link"
+      ]
+    },
+    {
+      "id": "contract-drift-check",
+      "journey": "verification",
+      "screen": "Mobile API contract",
+      "mockStateId": "contract-drift-check",
+      "acs": ["AC-MOB-78"],
+      "tests": [
+        "mobile/src/api/__tests__/contract-drift.test.ts::fails when openapi.json and committed schema.d.ts disagree"
+      ]
+    },
+    {
+      "id": "verify-mobile-standalone",
+      "journey": "verification",
+      "screen": "Verification gates",
+      "mockStateId": "verify-mobile-standalone",
+      "acs": ["AC-MOB-79", "AC-MOB-80", "AC-MOB-88", "AC-MOB-89"],
+      "tests": [
+        "mobile/e2e/__tests__/verify-mobile.test.ts::runs standalone verify:mobile profile not chained from root verify"
+      ]
+    },
+    {
+      "id": "playwright-baseline-viewports",
+      "journey": "verification",
+      "screen": "Baseline capture",
+      "mockStateId": "playwright-baseline-viewports",
+      "acs": ["AC-MOB-81", "AC-MOB-85"],
+      "tests": [
+        "mobile/e2e/playwright/verify.spec.ts::verifies 360x740 and 390x844 baselines at zero tolerance in the pinned container"
+      ]
+    },
+    {
+      "id": "maestro-smoke-flow",
+      "journey": "verification",
+      "screen": "Native smoke",
+      "mockStateId": "maestro-smoke-flow",
+      "acs": ["AC-MOB-82"],
+      "tests": [
+        "mobile/e2e/maestro/smoke.yaml::launches signs in opens inbox presbyter surface and offline banner"
+      ]
+    },
+    {
+      "id": "ci-mobile-jobs-always",
+      "journey": "verification",
+      "screen": "CI workflows",
+      "mockStateId": "ci-mobile-jobs-always",
+      "acs": ["AC-MOB-83"],
+      "tests": [
+        "mobile/e2e/__tests__/ci-workflow.test.ts::creates mobile and mobile-e2e jobs always with no-op heavy steps"
+      ]
+    },
+    {
+      "id": "classifier-path-specific",
+      "journey": "verification",
+      "screen": "CI classifier",
+      "mockStateId": "classifier-path-specific",
+      "acs": ["AC-MOB-84"],
+      "tests": [
+        "mobile/e2e/__tests__/classifier.test.ts::routes mobile catalogue and mockups to the mobile lane only"
+      ]
+    },
+    {
+      "id": "mock-set-catalogue-signed",
+      "journey": "verification",
+      "screen": "Mock catalogue",
+      "mockStateId": "mock-set-catalogue-signed",
+      "acs": ["AC-MOB-85", "AC-MOB-87"],
+      "tests": [
+        "mobile/e2e/__tests__/mock-catalogue.test.ts::catalogues live PNGs with surface viewport capture and signed states"
+      ]
+    },
+    {
+      "id": "registry-completeness",
+      "journey": "verification",
+      "screen": "Journey-state registry",
+      "mockStateId": "registry-completeness",
+      "acs": ["AC-MOB-86"],
+      "tests": [
+        "mobile/src/__tests__/journey-registry.test.ts::every registry state has a mock state an AC-MOB id and a test title"
+      ]
+    },
+    {
+      "id": "read-split-routing",
+      "journey": "verification",
+      "screen": "Read database routing",
+      "mockStateId": "read-split-routing",
+      "acs": ["AC-MOB-90"],
+      "tests": [
+        "mobile/src/api/__tests__/read-split.test.ts::keeps single-database mode when unset and routes only allowlisted reads to the replica"
+      ]
+    },
+    {
+      "id": "read-split-fallback-drill",
+      "journey": "verification",
+      "screen": "Read database fallback",
+      "mockStateId": "read-split-fallback-drill",
+      "acs": ["AC-MOB-91", "AC-MOB-92"],
+      "tests": [
+        "mobile/src/api/__tests__/read-split.test.ts::falls back to write on unreachable slow or over-budget replica and records the disable-replica drill"
+      ]
+    }
+  ]
+}
