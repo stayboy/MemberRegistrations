@@ -246,6 +246,10 @@ Durable process rules live in `documents/lessons.md`; `npm run verify` and `veri
 
 - Tier 1–2 work gets one `documents/rounds/<slug>.md` with `## Plan`, `## Verification` and
   `## Acceptance`; see `documents/rounds/README.md`. It is committed but ephemeral.
+- Every round doc carries a `## Cost ledger` (R10) — one row per seat dispatch, six fields,
+  dispatches per finished task per seat class; the shape, denominator table and three-round
+  baseline live in `documents/rounds/README.md` ("Cost ledger"). A seat dispatch is a dispatch,
+  never a billable action.
 - Durable lessons go to `documents/lessons.md`, newest first; its Admission governs what a proposal must
   carry. Propose an entry in the reply and write it only when the owner accepts it.
 - Deferred work goes to `documents/backlog.md`. Never silently descope.

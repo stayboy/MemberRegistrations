@@ -8,7 +8,7 @@ description: Use when adding or changing a page workflow or capability in the pa
 This is a **protected document** under `AGENTS.md` section 10a: edit it only through the
 `protected-writer` seat and re-record its hash in `documents/agents/protected-doc-reviews.json` in the
 same commit. Its policy owners are `documents/specs/member-registrations-assistant.md` (decisions
-14-27, AC-1..AC-25) and the canonical orchestrator skill (`~/.agents/skills/orchestrator/`); this file
+14-28, AC-1..AC-26) and the canonical orchestrator skill (`~/.agents/skills/orchestrator/`); this file
 runs their procedure and never restates their rules.
 
 It is **documentation and review scaffolding**. It never generates, writes or enables a workflow or
@@ -50,6 +50,13 @@ Non-negotiables, each already settled in the owning spec:
 - **Batch by page or topic.** Additions are normally batched by page or topic per wave; a standalone
   addition is only for an independent read/navigate capability that changes no signed pixels
   (decision 25).
+- **Four-lever design declaration.** Every capability declares its `design` block —
+  `businessQuestion`, `prejoined`, `deterministic`, `modelUse` and (when model use is not `none`)
+  `minimumLevel` — with all 32 existing entries `modelUse: 'none'` (decision 28, AC-26). Admission is
+  meta-tested for shape and resolving sources/seams, and judged at the onboarding grill for
+  business-question grain and code-before-model choices. Deterministic paths stay zero-action; the
+  model is reserved for unmatched free text, why/rule questions, consented extraction and
+  workflow-scoped questions.
 - **Owner approvals stay separate.** Spec approval, mock sign-off and each git verb are distinct
   (`AGENTS.md` §9); the CI/meta validation job supplements, never replaces, the owner's review.
 
@@ -75,6 +82,17 @@ For the route <PAGE_ROUTE> report:
 8. Which capability wave applies (1 read/navigate/prefill, 2 preview-then-confirm, 3 high-risk, purge
    last) and whether the page's feature flag is on.
 9. Anything absent or unbuilt that must say "not available yet" (AC-20).
+10. The one officer business question each capability answers, in officer words (not an API resource or
+    verb), and any routine step currently planned for the model that belongs in ordinary code.
+11. Data the page publishes and the capability routinely needs together (the `prejoined` sources); what
+    stays lazy/client-side; and confirmation that member names, contacts, records, drafts and alias
+    lists are never pre-joined.
+12. Which steps must be deterministic (palette match, page explanation, guided flow, validation, Quick
+    Paste, confirmations, handoff, contact guard) and which may call the model; name each deterministic
+    code seam.
+13. Whether the capability calls a model (`modelUse: none | free-text | extract`) and, if so, its
+    declared `minimumLevel` (`quick | thoughtful | deep`) and why Quick cannot answer; include the
+    route-descriptor explanation copy if the page draws it.
 
 Output a short table plus the file:line evidence for every claim. No recommendations yet.
 ```
@@ -165,6 +183,19 @@ lands in the spec.
 31. Which hard gates does the round touch — wire contract, migration, DPA, auth, security, tenant
     isolation, or deleting a public route?
 
+**J. Four-lever design declaration (decision 28, AC-26).**
+
+32. What one officer question does this capability answer, in officer words? Is any sub-question needed
+    beyond a deterministic flow step or a closed `choice` inside the single response (never a second
+    model call)?
+33. Which data does it routinely need together, which sources does the page already publish (the
+    closed `prejoined` enum), and what stays lazy or is never pre-joined (full registry, off-route
+    capabilities, raw spec, member names/contacts/records, drafts/form state, alias list)?
+34. Which steps must be deterministic (decision 28's MUST list), which may call the model, and what
+    are the named `deterministic` code seams?
+35. If `modelUse` is not `none`, why is the declared `minimumLevel` (`quick | thoughtful | deep`) the
+    lowest that works, and what actions per answered turn do you expect? Who owns the action count?
+
 ### 3.4 Follow-up grill, when the owner changes direction
 
 A direction change (new required fields, a clarified model boundary, a capacity change) opens a
@@ -189,10 +220,10 @@ seat got wrong is corrected in a note beside the round, never by rewriting its t
 3. **Owner approval is a separate explicit step.** Drafting the text does not approve it, and spec
    approval does not authorise a commit, push, PR or merge (`AGENTS.md` §9).
 4. **Independent spec review before any implementer builds.** Non-code reviews (spec and protected
-   text) follow the `reviewer-pro` class order — 1214 first, 0813 second — with the candidate order and
-   rungs in `documents/agents/seats.json` and `AGENTS.md` §3/§10a; an over-budget attended round asks
-   the owner, and a 1214 dispatch that fails mid-review parks rather than falling to 0813. The round
-   records the reviewed sha256 and the verdict.
+   text) follow the `reviewer-pro` class: `ollama-cloud/mistral-large-4` leads in both windows (owner,
+   2026-12-25), with the window's following rungs in `documents/agents/seats.json` and `AGENTS.md`
+   §3/§10a; an over-budget attended round asks the owner, and an unavailable rung falls to the next
+   with a recorded reason. The round records the reviewed sha256 and the verdict.
 5. **Hard gates park unless the owner names _that round and that gate_** — wire contract, migration,
    DPA/data-processor, auth, security, tenant isolation, deleting a public route (`AGENTS.md` §17).
    No implementation code until the frontier is empty and the amended spec is approved.
@@ -227,29 +258,33 @@ surface.
 
 ### 6.1 Registry entry — `ui/src/assistant/capabilities.ts`
 
-| Field           | Content                                                                              |
-| --------------- | ------------------------------------------------------------------------------------ |
-| `id`            | Stable capability id; mirrored server-side                                           |
-| `label`         | Title Case officer-facing label                                                      |
-| `prePrompt`     | Registry-owned canonical opening message, never model-generated                      |
-| `aliases`       | Palette match strings (labels, verbs, nouns)                                         |
-| `purpose`       | One line, product vocabulary                                                         |
-| `rules`         | One-line rules/refusal summary for prompt metadata                                   |
-| `tier`          | `read` / `low` / `high` (four-tier table, Q9; voice never confirms)                  |
-| `applicability` | Pure predicate over route pattern, page context, wave, availability                  |
-| `surfaceId`     | Owning surface, resolved through `surfaces.ts`                                       |
-| `wave`          | 1 / 2 / 3                                                                            |
-| `availability`  | Built / unavailable / placeholder                                                    |
-| `intake`        | Optional: `kind: 'guided' \| 'none'`, steps, fields, validators, `toPrefill`, target |
+| Field           | Content                                                                                                                                                                                          |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `id`            | Stable capability id; mirrored server-side                                                                                                                                                       |
+| `label`         | Title Case officer-facing label                                                                                                                                                                  |
+| `prePrompt`     | Registry-owned canonical opening message, never model-generated                                                                                                                                  |
+| `aliases`       | Palette match strings (labels, verbs, nouns)                                                                                                                                                     |
+| `purpose`       | One line, product vocabulary                                                                                                                                                                     |
+| `rules`         | One-line rules/refusal summary for prompt metadata                                                                                                                                               |
+| `tier`          | `read` / `low` / `high` (four-tier table, Q9; voice never confirms)                                                                                                                              |
+| `applicability` | Pure predicate over route pattern, page context, wave, availability                                                                                                                              |
+| `surfaceId`     | Owning surface, resolved through `surfaces.ts`                                                                                                                                                   |
+| `wave`          | 1 / 2 / 3                                                                                                                                                                                        |
+| `availability`  | Built / unavailable / placeholder                                                                                                                                                                |
+| `intake`        | Optional: `kind: 'guided' \| 'none'`, steps, fields, validators, `toPrefill`, target                                                                                                             |
+| `design`        | `businessQuestion`, `prejoined` (closed enum), `deterministic` (named code seams), `modelUse` (`none` \| `free-text` \| `extract`), `minimumLevel` (required unless `none`) — decision 28, AC-26 |
 
 ### 6.2 Wiring
 
 1. **Server id mirror.** Add the id to `ASSISTANT_CAPABILITY_IDS` in `src/assistant/tools.ts` for
-   **every** capability — not "where relevant" (decision 25).
+   **every** capability — not "where relevant" (decision 25). From R5 the server mirror also carries
+   each capability's `prejoined` and `minimumLevel` (decision 28).
 2. **Surfaces.** Map the surface id in `ui/src/assistant/surfaces.ts` to the real Fluent/shared
    component; no arbitrary HTML, JS or URLs (AC-8).
 3. **Route descriptor.** Add the page to `ui/src/assistant/routes.ts` with `routePattern`, `section`,
-   `label`, one-line purpose and `pageKind`. It feeds the built-route navigation directory.
+   `label`, one-line purpose, `pageKind` and the authored reviewed `explanation` (one or two sentences
+   from the purpose and built surfaces). It feeds the built-route navigation directory and the
+   deterministic page explanation (decision 28, AC-26).
 4. **Sidebar selector membership.** Add the curated rank to the decision-14 selector; the capability
    joins the route's declared curated capability set that `assistant_settings.sidebar_order` validates
    against in R4 (AC-25: declared state-conditional ids are accepted; unknown, out-of-set and duplicate
@@ -326,11 +361,28 @@ AC-24):
   never adds, hides or enables.
 - A state-dependent capability has a publisher test (typed minimal context, StrictMode-idempotent,
   cleared on unmount or path change); a route-only capability publishes nothing.
+- Every capability has a complete `design` block; all 32 existing entries declare `modelUse: 'none'`
+  (25 active, 7 named-unavailable intents); `modelUse: 'none'` declares no `minimumLevel`, and every
+  model-using capability declares a valid `minimumLevel` (decision 28, AC-26).
+- Every named `design.prejoined` source resolves (a descriptor field exists, a context field exists on
+  that route's publisher type, a registry prompt source exists); every capability names at least one
+  source; a route with no publisher declares `route-descriptor` only. Every named
+  `design.deterministic` seam resolves to a real code export or test.
+- Each built route's deterministic explanation equals its descriptor `explanation` copy, and
+  `explain-page-actions` derives from the route's capability list.
+- A `modelUse: 'none'` capability never appears in an R5 model request payload.
 
 ## 7. Step 6 — Tests, baselines, round doc
 
 - **DOM zero-write tests.** A suggestion click, pre-prompt, palette match and `Open <Surface>`
   handoff issue no write request; a low/high capability opens the real owning dialog prefilled.
+- **Zero-model-call assertions (decision 28, AC-26).** DOM tests assert no `/v1/assistant/chat`
+  request for a palette match, pre-prompt, sidebar click, deterministic page explanation, guided flow,
+  unavailable reply, typed confirmation, Quick Paste parse and contact guard. Prompt-builder tests
+  assert the fixed pre-join order, only declared page-context fields, `displayLabel`/names/contacts/
+  records excluded, no DB/API read during assembly, palette-first dispatch, and `modelUse: 'none'`
+  never in a payload; server unit tests assert effective level = max(requested level, capability
+  minimum), no cross-level escalation, and at most two candidate attempts (configurable down to one).
 - **Flow tests.** Step advance and blocking with the owning validator's messages, `Back` / `Skip`,
   masked summary, draft cleared on close, and no flow value in any request payload.
 - **Publisher tests.** A state-dependent capability's publisher publishes typed minimal context and
@@ -346,7 +398,8 @@ AC-24):
 - **Baselines.** Shoot the changed screens with `npm run ui:capture` and run the asserting twin.
 - **AC proof table.** Mark each AC claimed, supporting-only, or deferred with its round — never claim
   a deferred AC.
-- **Round doc.** `Mock coverage:` and `Seats` lines, the tier, the worktree and branch, and
+- **Round doc.** `Mock coverage:` and `Seats` lines, the tier, the worktree and branch, `## Cost ledger`
+  rows (dispatches per finished task per seat class; tokens `unreported`; no percentage claim), and
   `Verbs this round needs:`. Commit, push, PR and merge each need the owner's verb.
 
 ## 8. Worked exemplar — member registration in R3
@@ -413,8 +466,9 @@ Settled — do not reopen
 - Feature flag off by default (AC-21).
 
 Sources to read (read-only)
-- documents/specs/member-registrations-assistant.md (decisions 14-27, AC-1..AC-25); the owning
-  UI/API/member-record spec; documents/mock-claims/<set>.json.
+- documents/specs/member-registrations-assistant.md (decisions 14-28, AC-1..AC-26); the owning
+  UI/API/member-record spec; documents/mock-claims/<set>.json;
+  documents/specs/agent-workflow-harness-costs.md.
 - ui/src/assistant/*; ui/src/app/router.tsx; the page under ui/src/pages/; this round's worktree only.
 
 Task
@@ -423,8 +477,9 @@ Task
 2. Ask the WHOLE frontier in one numbered round, each question with a recommendation, its reason and
    its cost. Cover capability inventory and tiers; applicability; owning surfaces and the zero-write
    boundary; palette and contact guard; required-only flow fields and prefill seam; sidebar ranks and
-   capacity; whether the model is needed; admin ranking; flags; affected mock states; AC proof and
-   deferrals; R3-R6 staging; hard gates.
+   capacity; whether the model is needed; four-lever design declaration (business question, prejoined,
+   deterministic seams, model use/minimum level); admin ranking; flags; affected mock states; AC proof
+   and deferrals; R3-R6 staging; hard gates.
 
 Output
 - The seat line `Grill seat: grill-flash <provider/model> (<peak|off-peak>) - skill: grilling`.
