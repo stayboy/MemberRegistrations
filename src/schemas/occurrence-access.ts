@@ -6,7 +6,8 @@ import { z } from 'zod';
  *
  * Occurrence-scoped access codes are issued, listed and voided by any
  * authenticated officer. The plaintext six-digit code appears only in the 201
- * issue response; list and void return metadata and never the plaintext or hash.
+ * issue response; list and void return metadata (including the masked
+ * `codeHint`) and never the plaintext or hash.
  */
 
 export const ACCESS_CODE_STATUSES = ['active', 'expired', 'voided'] as const;
@@ -34,6 +35,12 @@ export const accessCodeSchema = z
     voidReason: z.string().nullable(),
     redemptionCount: z.number().int().nonnegative(),
     lastRedeemedAt: z.string().nullable(),
+    codeHint: z
+      .string()
+      .nullable()
+      .describe(
+        'Masked display hint `NN***N` (e.g. `48***1`) derived from the plaintext at issue; `null` for pre-existing legacy rows (clients display `******`). The full plaintext is never listed or recoverable.',
+      ),
   })
   .strict();
 export type AccessCode = z.infer<typeof accessCodeSchema>;

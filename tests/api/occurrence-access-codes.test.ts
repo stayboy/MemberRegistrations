@@ -544,6 +544,7 @@ describe('occurrence access-code routes', () => {
       voidReason: string | null;
       redemptionCount: number;
       lastRedeemedAt: string | null;
+      codeHint: string | null;
     };
     expect(item.occurrenceId).toBe(occurrenceId);
     expect(item.status).toBe('active');
@@ -553,13 +554,17 @@ describe('occurrence access-code routes', () => {
     );
     expect(item.redemptionCount).toBe(0);
     expect(item.voidedAt).toBeNull();
+    const expectedHint = `${plaintext.slice(0, 2)}***${plaintext.slice(5)}`;
+    expect(item.codeHint).toBe(expectedHint);
+    expect(item.codeHint).toMatch(/^[0-9]{2}\*{3}[0-9]$/);
 
-    const [stored] = await harness.db.query<{ code_hash: string }>(
-      `select code_hash from occurrence_access_codes where id = $1`,
+    const [stored] = await harness.db.query<{ code_hash: string; code_hint: string | null }>(
+      `select code_hash, code_hint from occurrence_access_codes where id = $1`,
       [item.id],
     );
     expect(stored?.code_hash).toBe(hashAccessCode(plaintext, CODE_PEPPER));
     expect(stored?.code_hash).toMatch(/^[a-f0-9]{64}$/);
+    expect(stored?.code_hint).toBe(expectedHint);
     const [raw] = await harness.db.query<Record<string, unknown>>(
       `select * from occurrence_access_codes where id = $1`,
       [item.id],
@@ -578,6 +583,57 @@ describe('occurrence access-code routes', () => {
     const output = logLines.join('');
     expect(output).toContain('/access-codes');
     expect(output).not.toContain(plaintext);
+  });
+
+  it('returns codeHint null for a pre-existing legacy row on list/void and the masked hint for new codes', async () => {
+    const { eventId, occurrenceIds } = await newEvent({ date: future1 });
+    const occurrenceId = occurrenceIds[future1]!;
+    const [legacy] = await harness.db.query<{ id: string }>(
+      `insert into occurrence_access_codes
+         (occurrence_id, code_hash, issued_by, issued_at, expires_at)
+       values ($1, $2, 'legacy-officer', now(), now() + interval '1 hour')
+       returning id`,
+      [occurrenceId, hashAccessCode('739216', CODE_PEPPER)],
+    );
+
+    const legacyListed = await listAccessCodes(eventId, occurrenceId);
+    expect(legacyListed.status).toBe(200);
+    expect(legacyListed.headers['cache-control']).toBe('no-store');
+    expect(legacyListed.body.items).toHaveLength(1);
+    expect(legacyListed.body.items[0]).toMatchObject({
+      id: legacy!.id,
+      issuedBy: 'legacy-officer',
+      codeHint: null,
+    });
+
+    const legacyVoid = await voidAccessCode(eventId, occurrenceId, legacy!.id);
+    expect(legacyVoid.status).toBe(200);
+    expect(legacyVoid.headers['cache-control']).toBe('no-store');
+    expect(legacyVoid.body).toMatchObject({
+      id: legacy!.id,
+      status: 'voided',
+      codeHint: null,
+    });
+
+    const issued = await issueAccessCode(eventId, occurrenceId);
+    expect(issued.status).toBe(201);
+    const plaintext = issued.body.code as string;
+    const expectedHint = `${plaintext.slice(0, 2)}***${plaintext.slice(5)}`;
+    expect(issued.body.item.codeHint).toBe(expectedHint);
+
+    const listed = await listAccessCodes(eventId, occurrenceId);
+    expect(listed.status).toBe(200);
+    expect(listed.headers['cache-control']).toBe('no-store');
+    const items = listed.body.items as Array<{ id: string; codeHint: string | null }>;
+    expect(items.find((item) => item.id === legacy!.id)?.codeHint).toBeNull();
+    expect(items.find((item) => item.id === issued.body.item.id)?.codeHint).toBe(expectedHint);
+    expect(JSON.stringify(listed.body)).not.toContain(plaintext);
+    expect(JSON.stringify(listed.body)).not.toMatch(/code_hash|codeHash|"code"/);
+
+    const voided = await voidAccessCode(eventId, occurrenceId, issued.body.item.id);
+    expect(voided.status).toBe(200);
+    expect(voided.body.codeHint).toBe(expectedHint);
+    expect(JSON.stringify(voided.body)).not.toContain(plaintext);
   });
 
   it('requires bearer and X-Actor-Id on writes', async () => {
@@ -687,6 +743,9 @@ describe('occurrence access-code routes', () => {
     );
     expect(second.status).toBe(201);
     expect(second.body.code).not.toBe(first.body.code);
+    const maskOf = (code: string): string => `${code.slice(0, 2)}***${code.slice(5)}`;
+    expect(first.body.item.codeHint).toBe(maskOf(first.body.code));
+    expect(second.body.item.codeHint).toBe(maskOf(second.body.code));
 
     const listed = await listAccessCodes(eventId, occurrenceId);
     expect(listed.status).toBe(200);
@@ -701,6 +760,10 @@ describe('occurrence access-code routes', () => {
     expect(listed.body.items[1]).toMatchObject({
       voidedBy: 'officer-two',
       voidReason: 'superseded',
+      codeHint: maskOf(first.body.code),
+    });
+    expect(listed.body.items[0]).toMatchObject({
+      codeHint: maskOf(second.body.code),
     });
     const auditAfterIssues = await auditRows(occurrenceId);
     expect(auditAfterIssues.filter((row) => row.action === 'code_issued')).toHaveLength(2);
@@ -736,8 +799,11 @@ describe('occurrence access-code routes', () => {
       status: 'voided',
       voidedBy: 'officer-three',
       voidReason: 'Leaked at venue',
+      codeHint: maskOf(second.body.code),
     });
     expect(voided.body.voidedAt).toBeTruthy();
+    expect(JSON.stringify(voided.body)).not.toContain(second.body.code);
+    expect(JSON.stringify(voided.body)).not.toMatch(/code_hash|codeHash|"code"/);
     const auditAfterVoid = await auditRows(occurrenceId);
     expect(auditAfterVoid.find((row) => row.action === 'code_voided')).toMatchObject({
       access_code_id: second.body.item.id,
@@ -761,10 +827,11 @@ describe('occurrence access-code routes', () => {
       [expiring.body.item.id],
     );
     const expiredList = await listAccessCodes(eventId, occurrenceId);
-    const expiredRow = (expiredList.body.items as Array<{ id: string; status: string }>).find(
-      (item) => item.id === expiring.body.item.id,
-    );
+    const expiredRow = (
+      expiredList.body.items as Array<{ id: string; status: string; codeHint: string | null }>
+    ).find((item) => item.id === expiring.body.item.id);
     expect(expiredRow?.status).toBe('expired');
+    expect(expiredRow?.codeHint).toBe(maskOf(expiring.body.code));
     const voidExpired = await voidAccessCode(eventId, occurrenceId, expiring.body.item.id);
     expect(voidExpired.status).toBe(409);
     expect(voidExpired.body.code).toBe('code_not_active');

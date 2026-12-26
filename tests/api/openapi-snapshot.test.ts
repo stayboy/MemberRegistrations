@@ -56,7 +56,12 @@ describe('OpenAPI contract snapshot', () => {
     const components = document.components as {
       schemas: Record<
         string,
-        { anyOf?: unknown[]; required?: string[]; properties?: Record<string, unknown> }
+        {
+          anyOf?: unknown[];
+          required?: string[];
+          properties?: Record<string, unknown>;
+          items?: unknown;
+        }
       >;
     };
     expect(components.schemas.OccurrenceMediaItem!.properties).toHaveProperty(
@@ -66,7 +71,44 @@ describe('OpenAPI contract snapshot', () => {
       'allowVerifiedAnonymous',
     );
     expect(components.schemas.OccurrenceAccessCode).toBeDefined();
+    expect(components.schemas.OccurrenceAccessCode!.properties).toHaveProperty('codeHint');
+    expect(components.schemas.OccurrenceAccessCode!.required).toContain('codeHint');
+    const codeHintSchema = (
+      components.schemas.OccurrenceAccessCode!.properties as Record<
+        string,
+        { type?: string[]; description?: string }
+      >
+    ).codeHint;
+    expect(codeHintSchema?.type).toEqual(['string', 'null']);
+    expect(codeHintSchema?.description).toContain('48***1');
+    expect(
+      (
+        components.schemas.OccurrenceAccessCodeIssueResult as {
+          properties?: {
+            item?: { properties?: Record<string, unknown>; required?: string[] };
+          };
+        }
+      ).properties?.item?.properties,
+    ).toHaveProperty('codeHint');
+    expect(
+      (
+        components.schemas.OccurrenceAccessCodeIssueResult as {
+          properties?: { item?: { required?: string[] } };
+        }
+      ).properties?.item?.required,
+    ).toContain('codeHint');
     expect(components.schemas.OccurrenceAccessCodeList).toBeDefined();
+
+    const accessCodes = paths['/v1/events/{eventId}/occurrences/{occurrenceId}/access-codes'] as {
+      get: { description?: string };
+      post: { description?: string };
+    };
+    expect(accessCodes.get.description).toContain('codeHint');
+    expect(accessCodes.post.description).toContain('codeHint');
+    const voidCode = paths[
+      '/v1/events/{eventId}/occurrences/{occurrenceId}/access-codes/{codeId}/void'
+    ] as { post: { description?: string } };
+    expect(voidCode.post.description).toContain('codeHint');
 
     const events = paths['/v1/events'] as {
       get: { responses: Record<string, { content?: Record<string, { examples?: unknown }> }> };

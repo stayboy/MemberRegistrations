@@ -9,7 +9,8 @@ import { createScratchDatabase } from '../helpers/scratch-db.js';
 /**
  * `0051_verified_anonymous_access` on both drivers: the access-code table
  * (hash only, no PII columns), the per-item allow flag columns and shape check,
- * and the append-only access audit table with its action check.
+ * the append-only access audit table with its action check, and `0052`
+ * nullable masked `code_hint` migration/check.
  */
 
 async function columns(db: Db, table: string): Promise<string[]> {
@@ -82,6 +83,7 @@ async function runSuite(
         'id',
         'occurrence_id',
         'code_hash',
+        'code_hint',
         'issued_by',
         'issued_at',
         'expires_at',
@@ -166,6 +168,114 @@ async function runSuite(
           where id = $1`,
         [item.id],
       );
+    });
+
+    it('adds nullable code_hint and enforces the NN***N mask check', async () => {
+      const { occurrenceId } = await seedParents(db);
+      const [legacy] = await db.query<{ id: string; code_hint: string | null }>(
+        `insert into occurrence_access_codes
+           (occurrence_id, code_hash, issued_by, expires_at)
+         values ($1, $2, 'officer', now() + interval '1 hour')
+         returning id, code_hint`,
+        [occurrenceId, freshHash()],
+      );
+      expect(legacy!.code_hint).toBeNull();
+
+      for (const hint of ['48***1', '00***0', '99***9']) {
+        await db.query(
+          `insert into occurrence_access_codes
+             (occurrence_id, code_hash, code_hint, issued_by, expires_at)
+           values ($1, $2, $3, 'officer', now() + interval '1 hour')`,
+          [occurrenceId, freshHash(), hint],
+        );
+      }
+
+      for (const malformed of [
+        '482911',
+        '48***',
+        '4***11',
+        '48**1',
+        '48****1',
+        '48***a',
+        'A8***1',
+        '48***11',
+        '***1',
+        '48***1 ',
+        '',
+      ]) {
+        await expect(
+          db.query(
+            `insert into occurrence_access_codes
+               (occurrence_id, code_hash, code_hint, issued_by, expires_at)
+             values ($1, $2, $3, 'officer', now() + interval '1 hour')`,
+            [occurrenceId, freshHash(), malformed],
+          ),
+        ).rejects.toThrow();
+      }
+
+      await expect(
+        db.query(`update occurrence_access_codes set code_hint = '482911' where id = $1`, [
+          legacy!.id,
+        ]),
+      ).rejects.toThrow();
+      await db.query(`update occurrence_access_codes set code_hint = '48***1' where id = $1`, [
+        legacy!.id,
+      ]);
+    });
+
+    it('applies 0052 to an existing 0051 database and leaves pre-existing rows null', async () => {
+      const fresh = await setup();
+      try {
+        await migrate(fresh.db);
+        // Recreate a database at 0051: drop the 0052 column/check and its ledger row.
+        await fresh.db.exec(`
+          alter table occurrence_access_codes
+            drop constraint if exists occurrence_access_codes_code_hint_check;
+          alter table occurrence_access_codes drop column if exists code_hint;
+          delete from schema_migrations where version = '0052_occurrence_access_code_hint';
+        `);
+        expect(await columns(fresh.db, 'occurrence_access_codes')).not.toContain('code_hint');
+
+        const { occurrenceId } = await seedParents(fresh.db);
+        const legacyHash = freshHash();
+        const [legacy] = await fresh.db.query<{ id: string }>(
+          `insert into occurrence_access_codes
+             (occurrence_id, code_hash, issued_by, issued_at, expires_at)
+           values ($1, $2, 'legacy-officer', now(), now() + interval '1 hour')
+           returning id`,
+          [occurrenceId, legacyHash],
+        );
+
+        const ran = await migrate(fresh.db);
+        expect(ran).toEqual(['0052_occurrence_access_code_hint']);
+        expect(await columns(fresh.db, 'occurrence_access_codes')).toContain('code_hint');
+
+        const [row] = await fresh.db.query<{
+          code_hash: string;
+          code_hint: string | null;
+          issued_by: string;
+        }>(`select code_hash, code_hint, issued_by from occurrence_access_codes where id = $1`, [
+          legacy!.id,
+        ]);
+        expect(row).toEqual({
+          code_hash: legacyHash,
+          code_hint: null,
+          issued_by: 'legacy-officer',
+        });
+
+        await expect(
+          fresh.db.query(`update occurrence_access_codes set code_hint = '482911' where id = $1`, [
+            legacy!.id,
+          ]),
+        ).rejects.toThrow();
+        await fresh.db.query(
+          `update occurrence_access_codes set code_hint = '48***1' where id = $1`,
+          [legacy!.id],
+        );
+      } finally {
+        await fresh.db.close();
+        await fresh.close();
+      }
     });
 
     it('enforces the access-code hash, expiry, redemption and void constraints', async () => {

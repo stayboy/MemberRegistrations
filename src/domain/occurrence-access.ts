@@ -7,13 +7,15 @@ import { zonedWallClockToUtc } from './notifications/plan.js';
  *
  * A six-digit numeric code from a CSPRNG (`000000`–`999999`, leading zeros
  * significant) is stored only as `HMAC-SHA-256(USSD_CODE_PEPPER,
- * 'event-access:' || sixDigits)` in lowercase hex. Input normalisation trims
- * the value, ignores ASCII whitespace and hyphens, and requires exactly six
- * ASCII digits.
+ * 'event-access:' || sixDigits)` in lowercase hex together with the masked
+ * display hint `NN***N` (first two digits, three mask characters and last
+ * digit). Input normalisation trims the value, ignores ASCII whitespace and
+ * hyphens, and requires exactly six ASCII digits.
  */
 
 export const ACCESS_CODE_DOMAIN_PREFIX = 'event-access:';
 export const ACCESS_CODE_DIGITS = 6;
+export const ACCESS_CODE_HINT_PATTERN = /^[0-9]{2}\*{3}[0-9]$/;
 export const ACCESS_CODE_EXPIRY_CAP_DAYS = 7;
 export const ACCESS_CODE_ATTEMPT_LIMIT = 5;
 export const ACCESS_CODE_ATTEMPT_WINDOW_MINUTES = 15;
@@ -36,6 +38,18 @@ export function isSixDigitAccessCode(value: string): boolean {
 /** A fresh six-digit CSPRNG code with leading zeros preserved. */
 export function generateAccessCode(): string {
   return randomInt(0, 1_000_000).toString().padStart(ACCESS_CODE_DIGITS, '0');
+}
+
+/**
+ * Masked display hint `NN***N`: first two digits, three mask characters and
+ * the last digit (`482911` -> `48***1`). Derived from the plaintext at issue
+ * before it is discarded; the plaintext itself is never stored.
+ */
+export function accessCodeHint(sixDigits: string): string {
+  if (!isSixDigitAccessCode(sixDigits)) {
+    throw new Error('An access code hint requires six ASCII digits');
+  }
+  return `${sixDigits.slice(0, 2)}***${sixDigits.slice(5)}`;
 }
 
 /**

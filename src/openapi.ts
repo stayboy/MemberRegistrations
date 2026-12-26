@@ -7244,7 +7244,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         get: {
           summary: "List an occurrence's event access codes",
           description:
-            'Newest-first access-code metadata (`id`, `occurrenceId`, derived `status` active/expired/voided, issuer, issue/expiry, void actor/time/optional reason, aggregate redemption count and last redeemed timestamp); never the plaintext code or hash. Unknown or mismatched occurrence `404 not_found`; non-shared (member-scoped) or member-date occurrence `422 occurrence_not_eligible`; draft/active/archived/cancelled occurrences return their readable history. `Cache-Control: no-store`.',
+            'Newest-first access-code metadata (`id`, `occurrenceId`, derived `status` active/expired/voided, issuer, issue/expiry, void actor/time/optional reason, aggregate redemption count, last redeemed timestamp and `codeHint` masked `NN***N` such as `48***1`, or `null` for pre-existing legacy rows which clients display as `******`); never the plaintext code or hash. Unknown or mismatched occurrence `404 not_found`; non-shared (member-scoped) or member-date occurrence `422 occurrence_not_eligible`; draft/active/archived/cancelled occurrences return their readable history. `Cache-Control: no-store`.',
           responses: {
             200: json('The access-code list.', 'OccurrenceAccessCodeList'),
             401: unauthorized,
@@ -7255,7 +7255,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         post: {
           summary: 'Issue an occurrence event access code',
           description:
-            'Issues one occurrence-scoped six-digit code (`201` `{ code: "NNNNNN", item }`), shown once and stored only as `HMAC-SHA-256(USSD_CODE_PEPPER, "event-access:" || code)` lowercase hex. Default expiry is the occurrence end in the event timezone; `expiresAt` must be a future instant no later than occurrence end + 7 days, and is required when issuing after the occurrence end. Atomically voids any active code on the occurrence with `void_reason = "superseded"` and appends `code_superseded`/`code_issued` audit rows. Shared, non-member-date, non-cancelled occurrence of an active event only: `409 event_archived`, `409 occurrence_cancelled`, `409 event_not_active`, `422 occurrence_not_eligible`, bad expiry `422 validation_error`. `X-Actor-Id` required; no per-officer authorization. `Cache-Control: no-store`.',
+            'Issues one occurrence-scoped six-digit code (`201` `{ code: "NNNNNN", item }`) with the full plaintext shown once only; `item.codeHint` carries the masked `NN***N` display hint (e.g. `48***1`) and the code is stored only as `HMAC-SHA-256(USSD_CODE_PEPPER, "event-access:" || code)` lowercase hex plus that hint, never the plaintext. Default expiry is the occurrence end in the event timezone; `expiresAt` must be a future instant no later than occurrence end + 7 days, and is required when issuing after the occurrence end. Atomically voids any active code on the occurrence with `void_reason = "superseded"` and appends `code_superseded`/`code_issued` audit rows. Shared, non-member-date, non-cancelled occurrence of an active event only: `409 event_archived`, `409 occurrence_cancelled`, `409 event_not_active`, `422 occurrence_not_eligible`, bad expiry `422 validation_error`. `X-Actor-Id` required; no per-officer authorization. `Cache-Control: no-store`.',
           parameters: [actorHeader],
           requestBody: {
             required: false,
@@ -7281,7 +7281,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         post: {
           summary: 'Void an active occurrence event access code',
           description:
-            'Sets `voidedAt`, `voidedBy` and the optional trimmed `reason` (1–500 chars), appends a `code_voided` audit row and returns the `OccurrenceAccessCode`. Allowed on archived/cancelled occurrence history as safe revocation; an already-voided or expired code answers `409 code_not_active`; unknown or wrong-occurrence code `404 not_found`; non-shared (member-scoped) or member-date occurrence `422 occurrence_not_eligible`. `X-Actor-Id` required; `Cache-Control: no-store`.',
+            'Sets `voidedAt`, `voidedBy` and the optional trimmed `reason` (1–500 chars), appends a `code_voided` audit row and returns the `OccurrenceAccessCode` including its masked `codeHint` (or `null` for a legacy row). Allowed on archived/cancelled occurrence history as safe revocation; an already-voided or expired code answers `409 code_not_active`; unknown or wrong-occurrence code `404 not_found`; non-shared (member-scoped) or member-date occurrence `422 occurrence_not_eligible`. `X-Actor-Id` required; `Cache-Control: no-store`.',
           parameters: [actorHeader],
           requestBody: {
             required: false,
