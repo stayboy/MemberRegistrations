@@ -185,6 +185,28 @@ function notificationsCatalogueText(path: string, coverage = 'signed'): string {
   );
 }
 
+// The mobile catalogue is the protected documents/mock-claims/mobile.json, and mobile surface
+// changes resolve only there.
+const MOBILE_CATALOGUE = 'documents/mock-claims/mobile.json';
+const MOBILE_MOCK = 'mockups/mobile/home-populated.png';
+
+function mobileCatalogueText(coverage = 'signed', path = MOBILE_MOCK): string {
+  return JSON.stringify(
+    {
+      set: 'mobile',
+      states: {
+        'home-populated': {
+          mock: { path, sha256: 'c'.repeat(64) },
+          baseline: 'home-populated-capture.png',
+          coverage,
+        },
+      },
+    },
+    null,
+    2,
+  );
+}
+
 /** A check whose reader serves the round doc and the fixture catalogue, with an injectable listing. */
 function checkSurface(
   text: string,
@@ -503,7 +525,7 @@ describe('check-round: a round doc is required for code (R3)', () => {
     const failures = check([], ['ui/src/x.ts'], () => '');
     expect(failures).toHaveLength(1);
     expect(failures[0]).toContain(
-      'a round doc is required when the change touches src/** or ui/src/**',
+      'a round doc is required when the change touches src/**, ui/src/** or mobile/**',
     );
     expect(failures[0]).toContain('ui/src/x.ts');
     expect(failures[0]).toContain('R3');
@@ -513,6 +535,21 @@ describe('check-round: a round doc is required for code (R3)', () => {
     const failures = check([], ['src/app.ts'], () => '');
     expect(failures).toHaveLength(1);
     expect(failures[0]).toContain('src/app.ts');
+  });
+
+  it('fails when the change touches mobile and no round doc is selected', () => {
+    const failures = check([], ['mobile/src/features/give/GiveScreen.tsx'], () => '');
+    expect(failures).toHaveLength(1);
+    expect(failures[0]).toContain(
+      'a round doc is required when the change touches src/**, ui/src/** or mobile/**',
+    );
+    expect(failures[0]).toContain('mobile/src/features/give/GiveScreen.tsx');
+    expect(failures[0]).toContain('R3');
+  });
+
+  it('counts mobile/package.json as code too', () => {
+    const failures = check([], ['mobile/package.json'], () => '');
+    expect(failures.some((line) => line.includes('mobile/package.json'))).toBe(true);
   });
 
   it('passes a docs-only change with no round doc', () => {
@@ -552,6 +589,33 @@ describe('check-round: the path-derived Tier floor (R4)', () => {
     ]);
     expect(failures.some((failure) => failure.includes('ui/src/pages/Headcount.tsx'))).toBe(true);
     expect(failures.some((failure) => failure.includes('Tier >= 1'))).toBe(true);
+  });
+
+  it('requires Tier 1 for mobile/** paths', () => {
+    for (const path of [
+      'mobile/app/(tabs)/index.tsx',
+      'mobile/src/features/give/GiveScreen.tsx',
+      'mobile/package.json',
+    ]) {
+      const failures = checkText(roundDoc({ tier: '0', implementer: PARENT }), [path]);
+      expect(
+        failures.some((failure) => failure.includes(path)),
+        path,
+      ).toBe(true);
+      expect(
+        failures.some((failure) => failure.includes('Tier >= 1')),
+        path,
+      ).toBe(true);
+    }
+  });
+
+  it('keeps the Tier 2 triggers when a mobile path is also present', () => {
+    const failures = checkText(roundDoc({ tier: '1', implementer: PARENT }), [
+      'mobile/src/features/give/GiveScreen.tsx',
+      'src/authn/session.ts',
+    ]);
+    expect(failures.some((failure) => failure.includes('src/authn/session.ts'))).toBe(true);
+    expect(failures.some((failure) => failure.includes('Tier >= 2'))).toBe(true);
   });
 
   it('reads a suffixed Tier cell for the floor', () => {
@@ -851,6 +915,122 @@ describe('check-round: the mock sign-off (R6)', () => {
   });
 });
 
+describe('check-round: the mobile mock sign-off (R6)', () => {
+  const SIGNED_ROW = `| ${MOBILE_MOCK} | home-populated | signed |`;
+  const MOBILE_SURFACE = 'mobile/src/features/give/GiveScreen.tsx';
+
+  function checkMobileSurface(
+    text: string,
+    files: Record<string, string> = { [MOBILE_CATALOGUE]: mobileCatalogueText() },
+    changedPaths: string[] | null = [MOBILE_SURFACE],
+    options: CheckOptions = {},
+  ): string[] {
+    return check(
+      [DOC],
+      changedPaths,
+      (path) => {
+        if (path === DOC) return text;
+        if (path in files) return files[path];
+        throw new Error(`missing ${path}`);
+      },
+      options,
+    );
+  }
+
+  it('accepts a signed mobile row resolving in mobile.json plus the coverage line', () => {
+    expect(checkMobileSurface(roundDoc({ mockSignOff: [SIGNED_ROW, '', COVERAGE] }))).toEqual([]);
+  });
+
+  it('requires the sign-off for a mobile/app route too', () => {
+    expect(
+      checkMobileSurface(roundDoc({ mockSignOff: [SIGNED_ROW, '', COVERAGE] }), undefined, [
+        'mobile/app/(tabs)/index.tsx',
+      ]),
+    ).toEqual([]);
+  });
+
+  it('fails a mobile surface change with no "## Mock sign-off" section', () => {
+    const failures = checkMobileSurface(roundDoc());
+    expect(failures).toHaveLength(1);
+    expect(failures[0]).toContain('## Mock sign-off');
+    expect(failures[0]).toContain('mobile/');
+    expect(failures[0]).toContain('R6');
+  });
+
+  it('fails when the mobile catalogue is missing', () => {
+    const failures = checkMobileSurface(roundDoc({ mockSignOff: [SIGNED_ROW, COVERAGE] }), {
+      [CATALOGUE]: catalogueText(),
+    });
+    expect(failures).toHaveLength(1);
+    expect(failures[0]).toContain('documents/mock-claims/mobile.json');
+    expect(failures[0]).toContain('R6');
+  });
+
+  it('fails when the mobile state coverage is "target"', () => {
+    const failures = checkMobileSurface(roundDoc({ mockSignOff: [SIGNED_ROW, COVERAGE] }), {
+      [MOBILE_CATALOGUE]: mobileCatalogueText('target'),
+    });
+    expect(failures).toHaveLength(1);
+    expect(failures[0]).toContain('coverage "target", not "signed"');
+    expect(failures[0]).toContain('R6');
+  });
+
+  it('fails a mobile row that does not resolve in mobile.json even when another catalogue carries the path', () => {
+    const failures = checkMobileSurface(
+      roundDoc({ mockSignOff: [SIGNED_ROW, COVERAGE] }),
+      {
+        [CATALOGUE]: notificationsCatalogueText(MOBILE_MOCK),
+        [MOBILE_CATALOGUE]: mobileCatalogueText('signed', 'mockups/mobile/other-state.png'),
+      },
+      undefined,
+      { listCatalogues: () => ['headcount', 'mobile'] },
+    );
+    expect(failures).toHaveLength(1);
+    expect(failures[0]).toContain('no state in documents/mock-claims/mobile.json has mock.path');
+    expect(failures[0]).toContain(MOBILE_MOCK);
+    expect(failures[0]).toContain('R6');
+  });
+
+  it('fails a mobile section whose only row names a non-mobile mock image', () => {
+    const row = `| ${MOCK} | not-live | signed |`;
+    const failures = checkMobileSurface(roundDoc({ mockSignOff: [row, COVERAGE] }));
+    expect(failures).toHaveLength(1);
+    expect(failures[0]).toContain('has no row naming "mockups/mobile/<state>.png"');
+    expect(failures[0]).toContain('R6');
+  });
+
+  it('fails when the coverage line is missing', () => {
+    const failures = checkMobileSurface(roundDoc({ mockSignOff: [SIGNED_ROW] }));
+    expect(failures).toHaveLength(1);
+    expect(failures[0]).toContain('Mock coverage: claimed');
+    expect(failures[0]).toContain('R6');
+  });
+
+  it('does not treat mobile tests, test helpers, stories or the e2e harness as surface changes', () => {
+    const doc = roundDoc({ mockSignOff: ['n/a — no visual surface'] });
+    for (const path of [
+      'mobile/src/features/give/GiveScreen.test.tsx',
+      'mobile/src/test/render.tsx',
+      'mobile/src/features/give/GiveScreen.stories.tsx',
+      'mobile/src/e2e/give-flow.ts',
+      'mobile/e2e/baseline/README.md',
+      'mobile/eslint.config.js',
+    ]) {
+      expect(checkMobileSurface(doc, {}, [path]), path).toEqual([]);
+    }
+  });
+
+  it('does not apply to a change that only touches src/', () => {
+    expect(
+      checkMobileSurface(roundDoc(), { [MOBILE_CATALOGUE]: mobileCatalogueText() }, ['src/app.ts']),
+    ).toEqual([]);
+  });
+
+  it('does not apply in --files mode, where there is no diff', () => {
+    expect(checkMobileSurface(roundDoc({ mockSignOff: ['n/a'] }), undefined, null)).toEqual([]);
+  });
+});
+
 describe('check-round: the package introduction tooth (R8)', () => {
   const MANIFEST = 'package.json';
   const LOCK = 'package-lock.json';
@@ -921,6 +1101,23 @@ describe('check-round: the package introduction tooth (R8)', () => {
       readNewManifestDependencies: () => ['react'],
     });
     expect(failures.some((line) => line.includes('"react"'))).toBe(true);
+  });
+
+  it('fires for mobile/package.json too', () => {
+    const failures = check([DOC], ['mobile/package.json', LOCK], () => roundDoc(), {
+      readNewManifestDependencies: () => ['expo'],
+    });
+    expect(failures.some((line) => line.includes('"expo"'))).toBe(true);
+  });
+
+  it('requires the lockfile when mobile/package.json moves alone', () => {
+    const failures = check([DOC], ['mobile/package.json'], () => roundDoc(), {
+      readNewManifestDependencies: () => [],
+    });
+    expect(failures).toHaveLength(1);
+    expect(failures[0]).toContain('mobile/package.json');
+    expect(failures[0]).toContain('package-lock.json');
+    expect(failures[0]).toContain('R8');
   });
 
   it('is skipped in --files mode, where there is no diff', () => {

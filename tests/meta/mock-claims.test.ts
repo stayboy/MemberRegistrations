@@ -108,6 +108,19 @@ const validateCatalogue = mockClaims.validateCatalogue as Validate;
 const validateCatalogues = mockClaims.validateCatalogues as Validate;
 const selectClaims = mockClaims.selectClaims as Select;
 const coverageLine = mockClaims.coverageLine as (catalogue: unknown) => string;
+const acIdOf = mockClaims.acIdOf as (heading: {
+  level: number;
+  line: number;
+  text: string;
+}) => string | null;
+const resolveAnchor = mockClaims.resolveAnchor as (
+  text: string,
+  anchor: string,
+) => { heading: { text: string }; acId: string | null; body: string } | null;
+const sliceAcs = mockClaims.sliceAcs as (
+  text: string,
+  section: string,
+) => Array<{ id: string | null; text: string }> | null;
 
 // --- fixtures -----------------------------------------------------------------------------------
 
@@ -443,6 +456,117 @@ function twoProseEntries(): Catalogue {
   });
   return catalogue;
 }
+
+// --- AC-MOB anchors (FR-MOB-112) ----------------------------------------------------------------
+
+const MOBILE_SPEC_TEXT = [
+  '# Mobile fixture spec',
+  '',
+  '## Acceptance Criteria',
+  '',
+  '### AC-MOB-87: **Given** a member, **When** they sign in, **Then** the session is minted. (FR-MOB-87)',
+  '',
+  '### AC-MOB-12a: **Given** a paired state, **When** it is scored, **Then** the mock answers. (FR-MOB-12)',
+  '',
+  '### AC-7a: **Given** a legacy heading, **When** it is read, **Then** it still resolves. (FR-7)',
+  '',
+  '## Notes',
+  '',
+  'No acceptance criteria here.',
+].join('\n');
+
+describe('mock-claims: AC-MOB anchors', () => {
+  it('parses an AC-MOB heading, with or without a trailing letter', () => {
+    expect(acIdOf({ text: 'AC-MOB-87: **Given** a member', level: 3, line: 0 })).toBe('AC-MOB-87');
+    expect(acIdOf({ text: 'AC-MOB-12a: **Given** a state', level: 3, line: 0 })).toBe('AC-MOB-12a');
+    expect(acIdOf({ text: 'Acceptance Criteria', level: 2, line: 0 })).toBeNull();
+  });
+
+  it('still parses the existing AC-n headings', () => {
+    expect(acIdOf({ text: 'AC-7a: **Given** a live session', level: 3, line: 0 })).toBe('AC-7a');
+    expect(acIdOf({ text: 'AC-33a: **Given** a session', level: 3, line: 0 })).toBe('AC-33a');
+  });
+
+  it('resolves an AC-MOB anchor to its heading and section body', () => {
+    const resolved = resolveAnchor(MOBILE_SPEC_TEXT, 'AC-MOB-87');
+    expect(resolved).not.toBeNull();
+    expect(resolved?.acId).toBe('AC-MOB-87');
+    expect(resolved?.heading.text).toContain('the session is minted');
+    expect(resolved?.body).toContain('the session is minted');
+    expect(resolveAnchor(MOBILE_SPEC_TEXT, 'AC-MOB-12a')?.acId).toBe('AC-MOB-12a');
+    expect(resolveAnchor(MOBILE_SPEC_TEXT, 'AC-MOB-99')).toBeNull();
+  });
+
+  it('collects AC-MOB ids alongside AC ids in a declared slice', () => {
+    expect(sliceAcs(MOBILE_SPEC_TEXT, 'Acceptance Criteria')?.map((ac) => ac.id)).toEqual([
+      'AC-MOB-87',
+      'AC-MOB-12a',
+      'AC-7a',
+    ]);
+  });
+
+  it('validates a catalogue whose slice, citations and inventory use AC-MOB ids', () => {
+    const catalogue = {
+      set: 'mobile-fixture',
+      specs: [SPEC],
+      surfaces: [
+        {
+          id: 'mobile-surface',
+          route: '/mobile',
+          spec: [{ file: SPEC, section: 'Acceptance Criteria' }],
+          acsMatch: ['member', 'sign in', 'session', 'state', 'legacy'],
+        },
+      ],
+      states: {
+        'home-populated': {
+          mock: { path: 'mockups/mobile/home-populated.png', sha256: 'a'.repeat(64) },
+          baseline: null,
+          coverage: 'signed',
+          signed: { by: 'owner', at: '2026-12-26', sha256: 'a'.repeat(64) },
+        },
+      },
+      inventory: [
+        {
+          surface: 'mobile-surface',
+          acs: [
+            { file: SPEC, id: 'AC-MOB-87', disposition: 'claimed', entry: 'MOB-01' },
+            { file: SPEC, id: 'AC-MOB-12a', disposition: 'deferred', backlog: 'Home' },
+            { file: SPEC, id: 'AC-7a', disposition: 'deferred', backlog: 'Home' },
+          ],
+        },
+      ],
+      stories: [
+        {
+          id: 'MOB',
+          as: 'member',
+          iWant: 'to sign in',
+          soThat: 'I see my home',
+          spec: { file: SPEC, anchor: 'AC-MOB-87', quote: 'the session is minted' },
+        },
+      ],
+      entries: [
+        {
+          id: 'MOB-01',
+          story: 'MOB',
+          state: 'home-populated',
+          claim: 'The home screen shows the member identity.',
+          expect: 'PRESENT',
+          class: 'spec-required',
+          assert: 'image',
+          anchorKind: 'ac',
+          spec: { file: SPEC, anchor: 'AC-MOB-87', quote: 'the session is minted' },
+          ac: ['AC-MOB-87'],
+          control: 'spec',
+        },
+      ],
+    };
+    const failures = validateCatalogue(catalogue, {
+      readText: (path) => (path === SPEC ? MOBILE_SPEC_TEXT : null),
+      backlogText: '# Backlog\n\n## Home\n',
+    });
+    expect(failures).toEqual([]);
+  });
+});
 
 // --- the clean fixture --------------------------------------------------------------------------
 

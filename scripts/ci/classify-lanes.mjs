@@ -1,14 +1,19 @@
 #!/usr/bin/env node
 // Decides which CI lanes a pull request's diff requires.
 //
-// Two rules, both fail-safe:
+// Three rules, all fail-safe:
 //   - `docs` is an allowlist: only a diff made entirely of documentation may run
 //     the light `docs` profile. Every unlisted path is a full run, so a mistake
 //     costs minutes, never coverage.
-//   - `ui` is a denylist of one direction: only a `ui/**` path or a shared input
-//     can prove the UI lanes unnecessary; an empty or unreadable diff runs them.
+//   - `ui` and `mobile` are path-specific: a `ui/**` path or a desktop mock
+//     catalogue selects the UI lane; a `mobile/**` path, `mockups/mobile/**` or
+//     `documents/mock-claims/mobile.json` selects the mobile lane without forcing
+//     the UI lanes. Shared inputs (`openapi.json`, package manifests, workflow
+//     files) select both lanes.
+//   - An unknown path, an empty diff or a detection failure selects both lanes:
+//     the classifier never skips a lane it cannot prove is unaffected.
 //
-// The CLI prints the two job outputs for `$GITHUB_OUTPUT`. It never fails: a push
+// The CLI prints the three job outputs for `$GITHUB_OUTPUT`. It never fails: a push
 // run, a missing `origin/main`, a shallow clone, a git failure or an unparsable
 // diff all print the full-run defaults, because a missing output must never skip
 // a required lane.
@@ -18,7 +23,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
-const FULL_RUN = Object.freeze({ docs: false, ui: true });
+const FULL_RUN = Object.freeze({ docs: false, ui: true, mobile: true });
+const MOBILE_CATALOGUE = 'documents/mock-claims/mobile.json';
 
 /** Git names paths with forward slashes; a leading `./` is noise. */
 function normalizePath(path) {
@@ -38,27 +44,55 @@ function isDocsPath(path) {
   return false;
 }
 
-/** Inputs a UI consumer can break without a single `ui/**` file changing. */
+/** Inputs a UI or mobile consumer can break without a single workspace file changing. */
 function isSharedInput(path) {
-  if (path === 'package.json' || path === 'package-lock.json' || path === '.nvmrc') return true;
+  if (
+    path === 'openapi.json' ||
+    path === 'package.json' ||
+    path === 'package-lock.json' ||
+    path === '.nvmrc'
+  ) {
+    return true;
+  }
   if (!path.includes('/') && path.startsWith('tsconfig') && path.endsWith('.json')) return true;
   return path.startsWith('.github/workflows/');
 }
 
 function isUiPath(path) {
-  return path.startsWith('ui/') || path.startsWith('documents/mock-claims/') || isSharedInput(path);
+  if (isSharedInput(path)) return true;
+  if (path === MOBILE_CATALOGUE) return false;
+  return path.startsWith('ui/') || path.startsWith('documents/mock-claims/');
+}
+
+function isMobilePath(path) {
+  if (isSharedInput(path)) return true;
+  return (
+    path === MOBILE_CATALOGUE || path.startsWith('mobile/') || path.startsWith('mockups/mobile/')
+  );
+}
+
+/**
+ * Repository paths that are known not to need the workspace lanes: server source and
+ * the root test/script trees run the full verify profile (docs=false). Anything else
+ * is an unknown path and selects both workspace lanes.
+ */
+function isKnownPath(path) {
+  if (isDocsPath(path) || isUiPath(path) || isMobilePath(path)) return true;
+  return path.startsWith('src/') || path.startsWith('tests/') || path.startsWith('scripts/');
 }
 
 /**
  * Map a list of changed paths to the lanes that must run.
- * An empty list is a full run (`docs: false`, `ui: true`).
+ * An empty list is a full run (`docs: false`, `ui: true`, `mobile: true`).
  */
 export function classifyLanes(paths) {
   const normalized = (Array.isArray(paths) ? paths : []).map(normalizePath).filter(Boolean);
   if (normalized.length === 0) return { ...FULL_RUN };
+  const unknown = normalized.some((path) => !isKnownPath(path));
   return {
     docs: normalized.every(isDocsPath),
-    ui: normalized.some(isUiPath),
+    ui: unknown || normalized.some(isUiPath),
+    mobile: unknown || normalized.some(isMobilePath),
   };
 }
 
@@ -77,11 +111,12 @@ function diffPaths(execGit = defaultExecGit) {
 function emit(lanes, write) {
   write(`docs=${lanes.docs}\n`);
   write(`ui=${lanes.ui}\n`);
+  write(`mobile=${lanes.mobile}\n`);
 }
 
 /**
  * The CLI seam: one entry point for the workflow and the tests. It always
- * writes exactly the two output lines and never throws.
+ * writes exactly the three output lines and never throws.
  */
 export function runCli({
   env = process.env,
@@ -100,7 +135,7 @@ export function runCli({
     }
   }
   emit(lanes, write);
-  return { docs: lanes.docs, ui: lanes.ui };
+  return { docs: lanes.docs, ui: lanes.ui, mobile: lanes.mobile };
 }
 
 const invokedDirectly =

@@ -39,7 +39,7 @@ const FREEMODE_REVIEWER_ACCEPTANCE_PATTERN =
 
 // R4: the Tier floor a changed path sets. Tier 2 wins over Tier 1 when both appear.
 const TIER2_PATHS = [/^src\/db\/migrations\.ts$/, /^src\/schemas\//, /^src\/authn\//];
-const TIER1_PATHS = [/^src\//, /^ui\/src\//];
+const TIER1_PATHS = [/^src\//, /^ui\/src\//, /^mobile\//];
 
 // R6: a change under ui/src/ is a surface change, so the round doc must carry a resolving sign-off
 // row and the catalogue's coverage line. R6 never reads a mock image: mocks are git-ignored today.
@@ -48,6 +48,18 @@ const TIER1_PATHS = [/^src\//, /^ui\/src\//];
 const UI_SRC_PATTERN = /^ui\/src\//;
 const UI_SRC_NON_SURFACE = [
   /^ui\/src\/test\//,
+  /\.test\.tsx?$/,
+  /\.dom\.test\.tsx$/,
+  /\.stories\.tsx?$/,
+];
+// The mobile app renders from mobile/app/ (Expo Router routes) and mobile/src/
+// (primitives, features, copy). Tests, test helpers, stories and the e2e capture/smoke
+// harness ship no rendered output, so they are not surface changes.
+const MOBILE_SURFACE_PATTERN = /^mobile\/(?:app|src)\//;
+const MOBILE_SURFACE_NON_SURFACE = [
+  /^mobile\/src\/test\//,
+  /^mobile\/src\/e2e\//,
+  /^mobile\/e2e\//,
   /\.test\.tsx?$/,
   /\.dom\.test\.tsx$/,
   /\.stories\.tsx?$/,
@@ -68,7 +80,7 @@ const GIT_STAGED_ARGS = ['diff', '--cached', '--name-only', '--diff-filter=ACM']
 // presence check only - it cannot score a package or read its licence before `npm ci` - so it
 // requires a changed round doc to carry an Introduction heading naming every new direct name, and
 // the manifest to move together with the single root lockfile that covers the `ui` workspace.
-const MANIFEST_PATHS = ['package.json', 'ui/package.json'];
+const MANIFEST_PATHS = ['package.json', 'ui/package.json', 'mobile/package.json'];
 const LOCKFILE_PATH = 'package-lock.json';
 const DEPENDENCY_FIELDS = ['dependencies', 'devDependencies'];
 const INTRODUCTION_HEADING_PATTERN = /^#{1,6}\s+.*Introduction/im;
@@ -263,7 +275,7 @@ export function isRoundDoc(path) {
 }
 
 function isCodePath(path) {
-  return path.startsWith('src/') || path.startsWith('ui/src/');
+  return path.startsWith('src/') || path.startsWith('ui/src/') || path.startsWith('mobile/');
 }
 
 /**
@@ -424,31 +436,60 @@ function resolveMockState(readText, names, path) {
   return null;
 }
 
+// R6 surfaces: the desktop UI resolves against any catalogue (a folder is a set name, not a
+// catalogue name); the mobile app resolves against documents/mock-claims/mobile.json only.
+const MOCK_SURFACES = {
+  ui: {
+    changeLabel: 'ui/src/',
+    catalogue: null,
+    rowPrefix: null,
+  },
+  mobile: {
+    changeLabel: 'mobile/',
+    catalogue: 'mobile',
+    rowPrefix: 'mockups/mobile/',
+  },
+};
+
 /**
- * R6: a round that changes ui/src/** must carry a `## Mock sign-off` row naming a mock image whose
- * catalogue state is `signed`, plus the coverage line the generator prints. The mock file is never
- * read — mocks are git-ignored, so the row proves the sign-off and the catalogue, not the pixels.
- * The row does not have to resolve in the catalogue its folder names: the folder is a set name, not
- * a catalogue name (the notifications' states are catalogued in v2-events.json while their images
- * sit in mockups/notifications/), so every catalogue the listing returns is searched for a state
- * whose mock.path equals the row's path.
+ * R6: a round that changes ui/src/** or the mobile surface must carry a `## Mock sign-off` row
+ * naming a mock image whose catalogue state is `signed`, plus the coverage line the generator
+ * prints. The mock file is never read — mocks are git-ignored, so the row proves the sign-off and
+ * the catalogue, not the pixels. For the UI the row does not have to resolve in the catalogue its
+ * folder names: the folder is a set name, not a catalogue name (the notifications' states are
+ * catalogued in v2-events.json while their images sit in mockups/notifications/), so every
+ * catalogue the listing returns is searched for a state whose mock.path equals the row's path.
+ * The mobile surface is scoped to mockups/mobile/ rows and documents/mock-claims/mobile.json.
  */
-function checkMockSignOff(label, text, readText, listCatalogues, fail) {
+function checkMockSignOff(label, text, readText, listCatalogues, fail, surface = MOCK_SURFACES.ui) {
   const tier = tierRow(text);
   const declaredExempt = sectionLines(text, 'Mock parity').some(
     (line) => /\bexempt\b/i.test(line) && /copy[- ]only/i.test(line),
   );
   if (declaredExempt && tier.value !== null && tier.value <= COPY_EXEMPT_TIER) return;
   const catalogues = listCatalogues === null ? null : listCatalogues();
-  if (catalogues !== null && catalogues.length === 0) {
-    fail(
-      `${label}: the change touches ui/src/ but ${CATALOGUE_DIR} holds no claim catalogue (R6: a surface change with no catalogue)`,
-    );
-    return;
+  if (surface.catalogue === null) {
+    if (catalogues !== null && catalogues.length === 0) {
+      fail(
+        `${label}: the change touches ${surface.changeLabel} but ${CATALOGUE_DIR} holds no claim catalogue (R6: a surface change with no catalogue)`,
+      );
+      return;
+    }
+  } else {
+    const listed = catalogues === null || catalogues.includes(surface.catalogue);
+    const scopedCatalogue = listed
+      ? readCatalogue(readText, `${CATALOGUE_DIR}${surface.catalogue}.json`)
+      : null;
+    if (scopedCatalogue === null) {
+      fail(
+        `${label}: the change touches ${surface.changeLabel} but ${CATALOGUE_DIR}${surface.catalogue}.json is missing or unreadable (R6: a mobile surface change requires the mobile catalogue)`,
+      );
+      return;
+    }
   }
   if (sectionLines(text, 'Mock sign-off').length === 0) {
     fail(
-      `${label}: a change under ui/src/ needs a "## Mock sign-off" section with a row naming "mockups/<set>/<state>.png", the state marked "signed", plus the "Mock coverage:" line (R6)`,
+      `${label}: a change under ${surface.changeLabel} needs a "## Mock sign-off" section with a row naming "mockups/<set>/<state>.png", the state marked "signed", plus the "Mock coverage:" line (R6)`,
     );
     return;
   }
@@ -456,16 +497,30 @@ function checkMockSignOff(label, text, readText, listCatalogues, fail) {
   if (rows.length === 0) {
     fail(`${label}: "## Mock sign-off" has no row naming "mockups/<set>/<state>.png" (R6)`);
   }
-  for (const row of rows) {
+  const scopedRows =
+    surface.rowPrefix === null
+      ? rows
+      : rows.filter((row) => row.path.startsWith(surface.rowPrefix));
+  if (surface.rowPrefix !== null && rows.length > 0 && scopedRows.length === 0) {
+    fail(`${label}: "## Mock sign-off" has no row naming "${surface.rowPrefix}<state>.png" (R6)`);
+  }
+  for (const row of scopedRows) {
     // The png's folder is a set name, not a catalogue name: v2-events.json catalogues the
     // notifications' states while their images sit in mockups/notifications/. The injected listing
     // is the match-source set, and the first catalogue to hold the path resolves the row; without
     // a listing (the readText-only test mode) the row's folder stays the one candidate, as before.
-    const names = catalogues === null ? [row.path.split('/')[1]] : catalogues;
+    const names =
+      surface.catalogue !== null
+        ? [surface.catalogue]
+        : catalogues === null
+          ? [row.path.split('/')[1]]
+          : catalogues;
     const hit = resolveMockState(readText, names, row.path);
     if (hit === null) {
       fail(
-        `${label}: no catalogue in ${CATALOGUE_DIR} has a state whose mock.path is ${row.path} (R6: the row must resolve to a state in a catalogue)`,
+        surface.catalogue !== null
+          ? `${label}: no state in ${CATALOGUE_DIR}${surface.catalogue}.json has mock.path ${row.path} (R6: the row must resolve to a signed mobile catalogue state)`
+          : `${label}: no catalogue in ${CATALOGUE_DIR} has a state whose mock.path is ${row.path} (R6: the row must resolve to a state in a catalogue)`,
       );
       continue;
     }
@@ -514,13 +569,20 @@ export function checkDocuments(files, changedPaths, readText, options = {}) {
     changedPaths.some(
       (path) => UI_SRC_PATTERN.test(path) && !UI_SRC_NON_SURFACE.some((skip) => skip.test(path)),
     );
+  const touchesMobileSurface =
+    changedPaths !== null &&
+    changedPaths.some(
+      (path) =>
+        MOBILE_SURFACE_PATTERN.test(path) &&
+        !MOBILE_SURFACE_NON_SURFACE.some((skip) => skip.test(path)),
+    );
 
   // R3: code moved, so a round doc must have been selected. Only with a real changed-file list.
   if (changedPaths !== null && files.length === 0) {
     const code = changedPaths.filter(isCodePath);
     if (code.length > 0) {
       fail(
-        `a round doc is required when the change touches src/** or ui/src/** (R3: selected none; touched ${code[0]}${code.length > 1 ? ` and ${code.length - 1} more` : ''})`,
+        `a round doc is required when the change touches src/**, ui/src/** or mobile/** (R3: selected none; touched ${code[0]}${code.length > 1 ? ` and ${code.length - 1} more` : ''})`,
       );
     }
   }
@@ -639,6 +701,8 @@ export function checkDocuments(files, changedPaths, readText, options = {}) {
 
     // R6: a surface change cites the mock it was signed against.
     if (touchesUiSrc) checkMockSignOff(file, text, readText, listCatalogues, fail);
+    if (touchesMobileSurface)
+      checkMockSignOff(file, text, readText, listCatalogues, fail, MOCK_SURFACES.mobile);
   }
 
   // R8: a manifest that moves a direct dependency name needs an introduction record, and the root
