@@ -107,6 +107,7 @@ export interface OccurrenceMediaItem {
   readonly description: string | null;
   readonly status: OccurrenceMediaStatus;
   readonly visibleUntil: string | null;
+  readonly allowVerifiedAnonymous: boolean;
   readonly token: string;
   readonly shortToken: string;
   readonly url: string;
@@ -154,6 +155,7 @@ export interface OccurrenceMediaPatchInput {
   readonly subActivityId?: string | null;
   readonly visibleUntil?: string | null;
   readonly copyToFutureOccurrences?: boolean;
+  readonly allowVerifiedAnonymous?: boolean;
 }
 
 export interface OccurrenceMediaReplaceInput {
@@ -180,6 +182,42 @@ export interface OccurrenceMediaMutationResult {
   readonly item: OccurrenceMediaItem;
   readonly copiedToOccurrenceIds: readonly string[];
   readonly notice: TriggerNotice | null;
+}
+
+export const ACCESS_CODE_STATUSES = ['active', 'expired', 'voided'] as const;
+export type AccessCodeStatus = (typeof ACCESS_CODE_STATUSES)[number];
+
+export interface AccessCode {
+  readonly id: string;
+  readonly occurrenceId: string;
+  readonly status: AccessCodeStatus;
+  readonly issuedBy: string;
+  readonly issuedAt: string;
+  readonly expiresAt: string;
+  readonly voidedAt: string | null;
+  readonly voidedBy: string | null;
+  readonly voidReason: string | null;
+  readonly redemptionCount: number;
+  readonly lastRedeemedAt: string | null;
+  /** Masked display hint `NN***N`; `null` for legacy rows (displayed `******`). */
+  readonly codeHint: string | null;
+}
+
+export interface AccessCodeList {
+  readonly items: readonly AccessCode[];
+}
+
+export interface AccessCodeIssueInput {
+  readonly expiresAt?: string;
+}
+
+export interface AccessCodeIssueResult {
+  readonly code: string;
+  readonly item: AccessCode;
+}
+
+export interface AccessCodeVoidInput {
+  readonly reason?: string;
 }
 
 export interface OccurrenceOpenState {
@@ -279,6 +317,18 @@ export function occurrenceMediaItemPath(
   mediaId: string,
 ): string {
   return `${occurrenceMediaPath(eventId, occurrenceId)}/${encodeURIComponent(mediaId)}`;
+}
+
+export function occurrenceAccessCodesPath(eventId: string, occurrenceId: string): string {
+  return `${occurrenceMediaBasePath(eventId, occurrenceId)}/access-codes`;
+}
+
+export function occurrenceAccessCodeVoidPath(
+  eventId: string,
+  occurrenceId: string,
+  codeId: string,
+): string {
+  return `${occurrenceAccessCodesPath(eventId, occurrenceId)}/${encodeURIComponent(codeId)}/void`;
 }
 
 export function occurrenceTriggerPreviewPath(
@@ -603,6 +653,57 @@ export async function withdrawOccurrenceMedia(
     { method: 'POST', sessionToken, body: input },
   );
   if (!result) throw new ApiError(500, 'The withdrawn occurrence media response was empty.');
+  return result;
+}
+
+// -- occurrence access codes ------------------------------------------------------
+
+export async function listOccurrenceAccessCodes(
+  baseUrl: string,
+  sessionToken: string,
+  eventId: string,
+  occurrenceId: string,
+  signal?: AbortSignal,
+): Promise<AccessCodeList> {
+  const result = await gatewayRequest<AccessCodeList>(
+    baseUrl,
+    occurrenceAccessCodesPath(eventId, occurrenceId),
+    { sessionToken, signal },
+  );
+  if (!result) throw new ApiError(500, 'The occurrence access code response was empty.');
+  return { items: [...(result.items ?? [])] };
+}
+
+export async function issueOccurrenceAccessCode(
+  baseUrl: string,
+  sessionToken: string,
+  eventId: string,
+  occurrenceId: string,
+  input: AccessCodeIssueInput = {},
+): Promise<AccessCodeIssueResult> {
+  const result = await gatewayRequest<AccessCodeIssueResult>(
+    baseUrl,
+    occurrenceAccessCodesPath(eventId, occurrenceId),
+    { method: 'POST', sessionToken, body: input },
+  );
+  if (!result) throw new ApiError(500, 'The issued access code response was empty.');
+  return result;
+}
+
+export async function voidOccurrenceAccessCode(
+  baseUrl: string,
+  sessionToken: string,
+  eventId: string,
+  occurrenceId: string,
+  codeId: string,
+  input: AccessCodeVoidInput = {},
+): Promise<AccessCode> {
+  const result = await gatewayRequest<AccessCode>(
+    baseUrl,
+    occurrenceAccessCodeVoidPath(eventId, occurrenceId, codeId),
+    { method: 'POST', sessionToken, body: input },
+  );
+  if (!result) throw new ApiError(500, 'The voided access code response was empty.');
   return result;
 }
 

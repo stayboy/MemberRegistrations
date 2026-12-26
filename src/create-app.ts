@@ -410,6 +410,7 @@ export function createApp(options: AppOptions): Express {
     verification,
     preferences: notificationPreferences,
     occurrenceMedia,
+    occurrenceAccessCodes,
   });
 
   app.disable('x-powered-by');

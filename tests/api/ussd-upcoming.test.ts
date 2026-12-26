@@ -490,7 +490,7 @@ describe('Upcoming content, caller targeting, ordering and paging', () => {
     expect(stale.text.split('\n')).toEqual([
       'Main',
       '1 Offerings',
-      '2 Activities',
+      '2 Events',
       '3 Attendance',
       '4 Welfare',
       '5 Profile',

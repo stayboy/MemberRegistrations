@@ -282,6 +282,7 @@ vi.mock('../api/occurrence-media', async (importOriginal) => {
       description: null,
       status: 'draft',
       visibleUntil: null,
+      allowVerifiedAnonymous: false,
       token: 'token',
       shortToken: '9c1e4a7b2d',
       url: '/m/token',
@@ -365,6 +366,9 @@ vi.mock('../api/occurrence-media', async (importOriginal) => {
     replaceOccurrenceMediaPdf: vi.fn(async () => mutation),
     postOccurrenceMedia: vi.fn(async () => mutation),
     withdrawOccurrenceMedia: vi.fn(async () => mutation),
+    listOccurrenceAccessCodes: vi.fn(async () => ({ items: [] })),
+    issueOccurrenceAccessCode: vi.fn(),
+    voidOccurrenceAccessCode: vi.fn(),
   };
 });
 

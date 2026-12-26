@@ -6222,6 +6222,8 @@ function buildRoutes(
   composeState: ComposeStubState,
   triggerPreviewMode: () => 'ack' | 'reach' | 'no-notice',
   openedOccurrence: () => boolean,
+  mediaVerifiedAllowed: () => boolean,
+  accessCodeHistory: () => boolean,
 ): readonly RouteEntry[] {
   // The action-state events exist for the capture-state tests; they are opt-in so a
   // session dated today cannot win another surface's "next session" selection.
@@ -6315,6 +6317,7 @@ function buildRoutes(
           description: null,
           status: 'published',
           visibleUntil: null,
+          allowVerifiedAnonymous: false,
           token: '1'.repeat(32),
           shortToken: '4b7d2e9a0c',
           url: `/m/${'1'.repeat(32)}`,
@@ -6347,6 +6350,7 @@ function buildRoutes(
           description: null,
           status: 'published',
           visibleUntil: '2026-01-11T23:59:59.000Z',
+          allowVerifiedAnonymous: false,
           token: '2'.repeat(32),
           shortToken: '9c1e222222',
           url: `/m/${'2'.repeat(32)}`,
@@ -6379,6 +6383,7 @@ function buildRoutes(
           description: null,
           status: 'draft',
           visibleUntil: null,
+          allowVerifiedAnonymous: false,
           token: '3'.repeat(32),
           shortToken: '9c1e4a7b2d',
           url: `/m/${'3'.repeat(32)}`,
@@ -6404,6 +6409,121 @@ function buildRoutes(
       ],
     ],
   ]);
+  // Verified anonymous access (round B): the occurrence's access-code history,
+  // newest first. Empty until a test issues a code; the read never errors.
+  const occurrenceAccessCodeState = new Map<string, Array<Record<string, unknown>>>();
+  let accessCodeSeq = 0;
+  let verifiedAccessSeeded = false;
+  /**
+   * Opt-in capture seed for the Media tab's verified-access states (54-58).
+   * `mediaVerifiedAllowed` cuts the seeded rows to the allowed state (the two
+   * live items allowed, the draft off, plus a withdrawn read-only row);
+   * `accessCodeHistory` seeds the active / expired / voided history the panel
+   * and the history dialog draw (hints 48***1, 73***6, 21***9). Neither default
+   * changes the rows or the empty code list other tests rely on.
+   */
+  function ensureVerifiedAccessSeed(): void {
+    if (verifiedAccessSeeded) return;
+    const allowedMedia = mediaVerifiedAllowed();
+    const history = accessCodeHistory();
+    if (!allowedMedia && !history) return;
+    verifiedAccessSeeded = true;
+    if (allowedMedia) {
+      const items = occurrenceMediaState.get(OCC) ?? [];
+      const allowed: Array<Record<string, unknown>> = items.map((item) => {
+        if (item.id === 'media-1') {
+          return {
+            ...item,
+            title: 'Watch the evening service',
+            description: 'Opens at 17:30. The recording stays here for a week.',
+            allowVerifiedAnonymous: true,
+          };
+        }
+        if (item.id === 'media-2') return { ...item, allowVerifiedAnonymous: true };
+        return { ...item, allowVerifiedAnonymous: false };
+      });
+      allowed.push({
+        id: 'media-4',
+        occurrenceId: OCC,
+        subActivityId: null,
+        subActivityName: null,
+        kind: 'link',
+        title: "Last week's stream",
+        description: null,
+        status: 'withdrawn',
+        visibleUntil: null,
+        allowVerifiedAnonymous: false,
+        token: '4'.repeat(32),
+        shortToken: '7a2b3c4d5e',
+        url: `/m/${'4'.repeat(32)}`,
+        shortUrl: 'https://bit.ly/7a2b3c4d5e',
+        revision: 1,
+        content: {
+          linkUrl: 'https://live.example/last-week',
+          contentType: null,
+          byteSize: null,
+          sha256: null,
+        },
+        postedAt: '2025-12-28T09:32:00.000Z',
+        postedBy: 'officer-1',
+        withdrawnAt: '2026-01-03T17:32:00.000Z',
+        withdrawnBy: 'officer-1',
+        withdrawReason: 'stale link',
+        copiedFromItemId: null,
+        createdBy: 'officer-1',
+        createdAt: '2025-12-28T09:30:00.000Z',
+        updatedBy: 'officer-1',
+        updatedAt: '2026-01-03T17:32:00.000Z',
+      });
+      occurrenceMediaState.set(OCC, allowed);
+    }
+    if (history) {
+      occurrenceAccessCodeState.set(OCC, [
+        {
+          id: 'code-active',
+          occurrenceId: OCC,
+          status: 'active',
+          issuedBy: 'Ama Mensah',
+          issuedAt: '2026-01-04T09:00:00.000Z',
+          expiresAt: '2026-01-04T11:00:00.000Z',
+          voidedAt: null,
+          voidedBy: null,
+          voidReason: null,
+          redemptionCount: 37,
+          lastRedeemedAt: '2026-01-04T09:11:00.000Z',
+          codeHint: '48***1',
+        },
+        {
+          id: 'code-expired',
+          occurrenceId: OCC,
+          status: 'expired',
+          issuedBy: 'Yaw Owusu',
+          issuedAt: '2026-01-04T00:42:00.000Z',
+          expiresAt: '2026-01-04T03:30:00.000Z',
+          voidedAt: null,
+          voidedBy: null,
+          voidReason: null,
+          redemptionCount: 4,
+          lastRedeemedAt: '2026-01-04T03:28:00.000Z',
+          codeHint: '73***6',
+        },
+        {
+          id: 'code-voided',
+          occurrenceId: OCC,
+          status: 'voided',
+          issuedBy: 'Ama Mensah',
+          issuedAt: '2026-01-03T09:30:00.000Z',
+          expiresAt: '2026-01-04T11:00:00.000Z',
+          voidedAt: '2026-01-04T00:40:00.000Z',
+          voidedBy: 'Yaw Owusu',
+          voidReason: 'Shared in the wrong group chat',
+          redemptionCount: 12,
+          lastRedeemedAt: '2026-01-03T12:34:00.000Z',
+          codeHint: '21***9',
+        },
+      ]);
+    }
+  }
   function occurrenceOpenFor(occurrenceId: string): Record<string, unknown> {
     if (openedOccurrence() && occurrenceId === OCC) {
       return {
@@ -8325,13 +8445,16 @@ function buildRoutes(
     {
       method: 'GET',
       pattern: /^\/gateway\/v1\/events\/([^/]+)\/occurrences\/([^/]+)\/media$/,
-      handle: (_call, [, occurrenceId]) =>
-        reply({ items: occurrenceMediaState.get(occurrenceId!) ?? [] }),
+      handle: (_call, [, occurrenceId]) => {
+        ensureVerifiedAccessSeed();
+        return reply({ items: occurrenceMediaState.get(occurrenceId!) ?? [] });
+      },
     },
     {
       method: 'POST',
       pattern: /^\/gateway\/v1\/events\/([^/]+)\/occurrences\/([^/]+)\/media$/,
       handle: (call, [, occurrenceId]) => {
+        ensureVerifiedAccessSeed();
         const items = occurrenceMediaState.get(occurrenceId!) ?? [];
         const query = call.search;
         const isPdf = String(call.headers['content-type'] ?? '').includes('application/pdf');
@@ -8354,6 +8477,9 @@ function buildRoutes(
           visibleUntil: isPdf
             ? optionalText(query.get('visibleUntil'))
             : optionalText(body.visibleUntil),
+          // Creation never accepts the verified-access flag; the UI follows a
+          // checked Add dialog with a PATCH, so a new item starts off.
+          allowVerifiedAnonymous: false,
           token: `${items.length + 4}`.repeat(32).slice(0, 32),
           shortToken: `9c1e44${String(items.length + 1).padStart(4, '0')}`,
           url: `/m/${'4'.repeat(32)}`,
@@ -8383,6 +8509,7 @@ function buildRoutes(
       method: 'PATCH',
       pattern: /^\/gateway\/v1\/events\/([^/]+)\/occurrences\/([^/]+)\/media\/([^/]+)$/,
       handle: (call, [, occurrenceId, mediaId]) => {
+        ensureVerifiedAccessSeed();
         const body = asRecord(call.body);
         const items = occurrenceMediaState.get(occurrenceId!) ?? [];
         const current = items.find((item) => item.id === mediaId);
@@ -8399,6 +8526,9 @@ function buildRoutes(
           ...(body.visibleUntil !== undefined
             ? { visibleUntil: optionalText(body.visibleUntil) }
             : {}),
+          ...(typeof body.allowVerifiedAnonymous === 'boolean'
+            ? { allowVerifiedAnonymous: body.allowVerifiedAnonymous }
+            : {}),
         };
         occurrenceMediaState.set(
           occurrenceId!,
@@ -8411,6 +8541,7 @@ function buildRoutes(
       method: 'POST',
       pattern: /^\/gateway\/v1\/events\/([^/]+)\/occurrences\/([^/]+)\/media\/([^/]+)\/replace$/,
       handle: (call, [, occurrenceId, mediaId]) => {
+        ensureVerifiedAccessSeed();
         const body = asRecord(call.body);
         const items = occurrenceMediaState.get(occurrenceId!) ?? [];
         const current = items.find((item) => item.id === mediaId);
@@ -8436,6 +8567,7 @@ function buildRoutes(
       method: 'POST',
       pattern: /^\/gateway\/v1\/events\/([^/]+)\/occurrences\/([^/]+)\/media\/([^/]+)\/post$/,
       handle: (_call, [, occurrenceId, mediaId]) => {
+        ensureVerifiedAccessSeed();
         const items = occurrenceMediaState.get(occurrenceId!) ?? [];
         const current = items.find((item) => item.id === mediaId);
         if (!current) return problem(404, 'Media not found');
@@ -8468,6 +8600,7 @@ function buildRoutes(
       method: 'POST',
       pattern: /^\/gateway\/v1\/events\/([^/]+)\/occurrences\/([^/]+)\/media\/([^/]+)\/withdraw$/,
       handle: (call, [, occurrenceId, mediaId]) => {
+        ensureVerifiedAccessSeed();
         const body = asRecord(call.body);
         const items = occurrenceMediaState.get(occurrenceId!) ?? [];
         const current = items.find((item) => item.id === mediaId);
@@ -8484,6 +8617,90 @@ function buildRoutes(
           items.map((item) => (item.id === mediaId ? updated : item)),
         );
         return reply({ item: updated, copiedToOccurrenceIds: [], notice: null });
+      },
+    },
+    // --- occurrence access codes (verified anonymous access, round B) --------
+    {
+      method: 'GET',
+      pattern: /^\/gateway\/v1\/events\/([^/]+)\/occurrences\/([^/]+)\/access-codes$/,
+      handle: (_call, [, occurrenceId]) => {
+        ensureVerifiedAccessSeed();
+        return reply({ items: occurrenceAccessCodeState.get(occurrenceId!) ?? [] });
+      },
+    },
+    {
+      method: 'POST',
+      pattern: /^\/gateway\/v1\/events\/([^/]+)\/occurrences\/([^/]+)\/access-codes$/,
+      handle: (call, [, occurrenceId]) => {
+        ensureVerifiedAccessSeed();
+        const body = asRecord(call.body);
+        const now = '2026-01-04T10:30:00.000Z';
+        const items = occurrenceAccessCodeState.get(occurrenceId!) ?? [];
+        // Issuing atomically supersedes any currently active code.
+        const superseded = items.map((code) =>
+          code.status === 'active'
+            ? {
+                ...code,
+                status: 'voided',
+                voidedAt: now,
+                voidedBy: 'Ama Mensah',
+                voidReason: 'superseded',
+              }
+            : code,
+        );
+        accessCodeSeq += 1;
+        const plaintext = `4829${String(10 + (accessCodeSeq % 90))}`;
+        const issued = {
+          id: `code-${accessCodeSeq}`,
+          occurrenceId: occurrenceId!,
+          status: 'active',
+          issuedBy: 'Ama Mensah',
+          issuedAt: now,
+          // The occurrence's own end (the stub's event-1 runs 09:00-11:00 UTC).
+          expiresAt:
+            text(body.expiresAt) || `${occurrenceId!.split('@')[1] ?? '2026-01-04'}T11:00:00.000Z`,
+          voidedAt: null,
+          voidedBy: null,
+          voidReason: null,
+          redemptionCount: 0,
+          lastRedeemedAt: null,
+          codeHint: `${plaintext.slice(0, 2)}***${plaintext.slice(5)}`,
+        };
+        occurrenceAccessCodeState.set(occurrenceId!, [issued, ...superseded]);
+        return reply({ code: plaintext, item: issued }, 201);
+      },
+    },
+    {
+      method: 'POST',
+      pattern:
+        /^\/gateway\/v1\/events\/([^/]+)\/occurrences\/([^/]+)\/access-codes\/([^/]+)\/void$/,
+      handle: (call, [, occurrenceId, codeId]) => {
+        ensureVerifiedAccessSeed();
+        const body = asRecord(call.body);
+        const items = occurrenceAccessCodeState.get(occurrenceId!) ?? [];
+        const current = items.find((code) => code.id === codeId);
+        if (!current) return problem(404, `Access code ${codeId} was not found`);
+        if (current.status !== 'active') {
+          return codedProblem(
+            409,
+            'code_not_active',
+            current.status === 'voided'
+              ? 'The access code has already been voided'
+              : 'The access code has expired',
+          );
+        }
+        const updated = {
+          ...current,
+          status: 'voided',
+          voidedAt: '2026-01-04T10:30:00.000Z',
+          voidedBy: 'Ama Mensah',
+          voidReason: optionalText(body.reason),
+        };
+        occurrenceAccessCodeState.set(
+          occurrenceId!,
+          items.map((code) => (code.id === codeId ? updated : code)),
+        );
+        return reply(updated);
       },
     },
     {
@@ -8918,6 +9135,17 @@ class GatewayStub {
   /** Opt-in: the fixture occurrence carries an opened fact (Void opening / marker). */
   openedOccurrence = false;
   /**
+   * Opt-in: the Media tab's verified-access capture cut (states 54-58) - the
+   * two live seeded items allowed, the draft off, plus a withdrawn read-only
+   * row. Unset, the seeded rows stay as round 2 drew them (all off).
+   */
+  mediaVerifiedAllowed = false;
+  /**
+   * Opt-in: the occurrence's seeded access-code history (states 54-58) - one
+   * active (`48***1`), one expired (`73***6`) and one voided (`21***9`) code.
+   */
+  accessCodeHistory = false;
+  /**
    * Opt-in: the reply the confirmed import POSTs give. Unset, the stub accepts the rows and reports
    * one batch. The behavioural ACs assert the summary and the `422 import_failed` body, so the test
    * that owns the surface states the wire itself (FR-36, FR-37).
@@ -8961,6 +9189,8 @@ class GatewayStub {
     this.compose,
     () => this.triggerPreview,
     () => this.openedOccurrence,
+    () => this.mediaVerifiedAllowed,
+    () => this.accessCodeHistory,
   );
 
   /** The next reasons read answers the empty catalogue (drawing 72). */

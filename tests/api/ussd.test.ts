@@ -283,7 +283,7 @@ describe('POST /ussd/session authentication and identity', () => {
     expect(member.status).toBe(200);
     expect(member.body).toMatchObject({ done: false, state: 'main' });
     expect(member.body.text).toContain('1 Offerings');
-    expect(member.body.text).toContain('2 Activities');
+    expect(member.body.text).toContain('2 Events');
     expect(member.body.text).toContain('3 Attendance');
     expect(member.body.text).toContain('4 Welfare');
     expect(member.body.text).toContain('5 Notifications');
@@ -425,11 +425,11 @@ describe('USSD menu navigation', () => {
     expect(invalid.body.text).toContain('Invalid');
   });
 
-  it('exits with 5 at main and with 9 at main', async () => {
+  it('exits with 6 at main and with 9 at main', async () => {
     const ip = '10.2.3.1';
     const started = await start(harness.app, '0899 000 0403', ip);
     const sessionId = started.body.sessionId as string;
-    const exit = await frame(harness.app, sessionId, '0899 000 0403', '5', 2, ip);
+    const exit = await frame(harness.app, sessionId, '0899 000 0403', '6', 2, ip);
     expect(exit.body.done).toBe(true);
     expect(exit.body.text).toBe('Exit');
 

@@ -5,6 +5,8 @@ import { t } from './glossary.js';
 import { isStateBlocked, type UssdScreenKey } from './screens.js';
 import {
   advance,
+  isAccessVerifiedState,
+  refreshAccessState,
   render,
   type Rendered,
   type UssdOption,
@@ -155,7 +157,27 @@ export async function runUssdFrame(
   let rendered: Rendered;
   let done = false;
 
-  if (isStateBlocked(state, context, blockedSet)) {
+  /**
+   * Opening and repeated frames render synchronously from stored context; a
+   * verified access state re-runs its live checks first, so a stale session
+   * never renders a removed item or an ineligible occurrence (Q8, Q14).
+   */
+  const renderCurrent = async (): Promise<Rendered> => {
+    if (isAccessVerifiedState(state)) {
+      const refreshed = await refreshAccessState(state, context, info, services);
+      state = refreshed.state;
+      context = refreshed.context;
+    }
+    return render(state, context, info, services);
+  };
+
+  if (!session!.anonymous && (state === 'access.code' || state.startsWith('access.'))) {
+    // A member session never renders the anonymous verified flow.
+    state = 'main';
+    context = {};
+    rendered = render('main', context, info, services);
+    if (input !== '') lastInputSeq = frame.seq;
+  } else if (isStateBlocked(state, context, blockedSet)) {
     // A stale session inside a blocked screen or domain returns silently to
     // the main menu, with no notice, domain name or reason.
     state = 'main';
@@ -171,11 +193,11 @@ export async function runUssdFrame(
   } else if (input === '') {
     // The provider's opening frame carries no keypress; render the current
     // screen and do not count it as an invalid choice.
-    rendered = render(state, context, info, services);
+    rendered = await renderCurrent();
     if (session!.lastInputSeq === 0) lastInputSeq = frame.seq;
   } else if (frame.seq <= session!.lastInputSeq) {
     // A repeated frame returns the current prompt and never advances or charges.
-    rendered = render(state, context, info, services);
+    rendered = await renderCurrent();
   } else {
     const result = await advance(state, context, input, info, services);
     state = result.state;

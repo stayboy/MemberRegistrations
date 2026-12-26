@@ -120,7 +120,7 @@ describe('GET /v1/ussd-menu', () => {
     );
     expect(response.body.domains.map((domain: { label: string }) => domain.label)).toEqual([
       'Offerings',
-      'Activities',
+      'Events',
       'Attendance',
       'Welfare & Services',
       'Notifications',
@@ -260,7 +260,7 @@ describe('POST /v1/ussd-menu/block', () => {
     const lines = menu.text.split('\n');
     expect(lines).toEqual([
       'Main',
-      '1 Activities',
+      '1 Events',
       '2 Attendance',
       '3 Welfare',
       '4 Notifications',
@@ -304,7 +304,7 @@ describe('POST /v1/ussd-menu/block', () => {
     ]);
     expect(stale.text).not.toContain('Invalid');
     expect(stale.text).not.toContain('Pause');
-    expect(stale.text).not.toContain('Activities');
+    expect(stale.text).not.toContain('Events');
   });
 
   it('returns a stale session inside a blocked child screen silently to main', async () => {

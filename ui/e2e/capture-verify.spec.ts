@@ -218,7 +218,8 @@ test('verify mock: event media post live (49)', async ({ page }) => {
     now: '2026-01-05T12:00:00.000Z',
   });
   await page.getByRole('tab', { name: /^Media/ }).click();
-  await page.getByRole('button', { name: 'Post live Order of service' }).click();
+  await page.getByRole('button', { name: 'More actions for Order of service' }).click();
+  await page.getByRole('menuitem', { name: 'Post live…' }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('textbox', { name: 'Type 128 to confirm' })).toBeVisible();
   await assertBaseline(page, 'event-media-post-live');
@@ -232,7 +233,8 @@ test('verify mock: event media post live no notice (50)', async ({ page, gateway
     now: '2026-01-05T12:00:00.000Z',
   });
   await page.getByRole('tab', { name: /^Media/ }).click();
-  await page.getByRole('button', { name: 'Post live Order of service' }).click();
+  await page.getByRole('button', { name: 'More actions for Order of service' }).click();
+  await page.getByRole('menuitem', { name: 'Post live…' }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByText('No trigger notice will send.')).toBeVisible();
   await assertBaseline(page, 'event-media-post-no-notice');
@@ -245,7 +247,8 @@ test('verify mock: event media stop sharing (51)', async ({ page }) => {
     now: '2026-01-05T12:00:00.000Z',
   });
   await page.getByRole('tab', { name: /^Media/ }).click();
-  await page.getByRole('button', { name: 'Stop sharing Watch the service' }).click();
+  await page.getByRole('button', { name: 'More actions for Watch the service' }).click();
+  await page.getByRole('menuitem', { name: 'Stop sharing' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await assertBaseline(page, 'event-media-stop-sharing');
 });
@@ -271,6 +274,106 @@ test('verify mock: event occurrence row menu (53)', async ({ page }) => {
   await page.getByRole('button', { name: 'More actions for Jan 18, 2026' }).click();
   await expect(page.getByRole('menu')).toBeVisible();
   await assertBaseline(page, 'event-occurrence-row-menu');
+});
+
+test('verify mock: event media verified allowed (54)', async ({ page, gateway }) => {
+  gateway.mediaVerifiedAllowed = true;
+  gateway.accessCodeHistory = true;
+  await openScreen(page, '/events/event-1', {
+    width: 1440,
+    height: 900,
+    now: '2026-01-04T10:30:00.000Z',
+  });
+  await page.getByRole('tab', { name: /^Media/ }).click();
+  const table = page.getByRole('table', { name: 'Occurrence media' });
+  await expect(table).toBeVisible();
+  await expect(table.getByText('Allowed', { exact: true })).toHaveCount(2);
+  await expect(table.getByText('Off', { exact: true })).toHaveCount(1);
+  await expect(table.getByText('read-only', { exact: true })).toHaveCount(1);
+  const panel = page.getByRole('region', { name: 'Event access code' });
+  await expect(panel.getByText('48***1')).toBeVisible();
+  await expect(panel.getByText(/37 is not 37 people/)).toBeVisible();
+  await assertBaseline(page, 'event-media-verified-allowed');
+});
+
+test('verify mock: event event access code issued (55)', async ({ page, gateway }) => {
+  gateway.mediaVerifiedAllowed = true;
+  gateway.accessCodeHistory = true;
+  await openScreen(page, '/events/event-1', {
+    width: 1440,
+    height: 900,
+    now: '2026-01-04T10:30:00.000Z',
+  });
+  await page.getByRole('tab', { name: /^Media/ }).click();
+  await page.getByRole('button', { name: 'Issue code' }).click();
+  const issueDialog = page.getByRole('dialog', { name: 'Issue event access code' });
+  await expect(issueDialog).toBeVisible();
+  await expect(issueDialog.getByText('This supersedes the active code 48***1.')).toBeVisible();
+  await issueDialog.getByRole('button', { name: 'Issue and supersede' }).click();
+  const issued = page.getByRole('dialog', { name: 'Event access code issued' });
+  await expect(issued).toBeVisible();
+  await expect(issued.getByText('482911', { exact: true })).toBeVisible();
+  await expect(issued.getByText(/Active from now until Jan 4, 2026, 11:00 AM\./)).toBeVisible();
+  await assertBaseline(page, 'event-event-access-code-issued');
+});
+
+test('verify mock: event event access code list (56)', async ({ page, gateway }) => {
+  gateway.mediaVerifiedAllowed = true;
+  gateway.accessCodeHistory = true;
+  await openScreen(page, '/events/event-1', {
+    width: 1440,
+    height: 900,
+    now: '2026-01-04T10:30:00.000Z',
+  });
+  await page.getByRole('tab', { name: /^Media/ }).click();
+  const panel = page.getByRole('region', { name: 'Event access code' });
+  await expect(panel.getByText('48***1')).toBeVisible();
+  await panel.getByRole('button', { name: 'View all codes' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Event access codes' });
+  await expect(dialog).toBeVisible();
+  const table = dialog.getByRole('table', { name: 'Event access codes' });
+  await expect(table.getByText('48***1')).toBeVisible();
+  await expect(table.getByText('73***6')).toBeVisible();
+  await expect(table.getByText('21***9')).toBeVisible();
+  await expect(dialog.getByText(/Shared in the wrong group chat/)).toBeVisible();
+  await assertBaseline(page, 'event-event-access-code-list');
+});
+
+test('verify mock: event media edit (57)', async ({ page, gateway }) => {
+  gateway.mediaVerifiedAllowed = true;
+  gateway.accessCodeHistory = true;
+  await openScreen(page, '/events/event-1', {
+    width: 1440,
+    height: 900,
+    now: '2026-01-04T10:30:00.000Z',
+  });
+  await page.getByRole('tab', { name: /^Media/ }).click();
+  await page.getByRole('button', { name: 'More actions for Watch the evening service' }).click();
+  await page.getByRole('menuitem', { name: 'Edit media…' }).click();
+  const dialog = page.getByRole('dialog', { name: "Edit media 'Watch the evening service'" });
+  await expect(dialog).toBeVisible();
+  await expect(
+    dialog.getByRole('checkbox', { name: 'Allow verified anonymous access' }),
+  ).toBeChecked();
+  await expect(dialog.getByText(/stays shareable by anyone who holds its link/)).toBeVisible();
+  await assertBaseline(page, 'event-media-edit');
+});
+
+test('verify mock: event media row menu (58)', async ({ page, gateway }) => {
+  gateway.mediaVerifiedAllowed = true;
+  gateway.accessCodeHistory = true;
+  await openScreen(page, '/events/event-1', {
+    width: 1440,
+    height: 900,
+    now: '2026-01-04T10:30:00.000Z',
+  });
+  await page.getByRole('tab', { name: /^Media/ }).click();
+  await page.getByRole('button', { name: 'More actions for Watch the evening service' }).click();
+  await expect(page.getByRole('menu')).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: 'Edit media…' })).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: 'Replace…' })).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: 'Stop sharing' })).toBeVisible();
+  await assertBaseline(page, 'event-media-row-menu');
 });
 
 test('verify mock: template trigger kinds (80)', async ({ page }) => {

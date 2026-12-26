@@ -9,12 +9,13 @@
  */
 export const GLOSSARY = {
   'menu.offerings': { full: 'Offerings', short: 'Offerings' },
-  'menu.activities': { full: 'Activities', short: 'Activities' },
+  'menu.activities': { full: 'Events', short: 'Events' },
   'menu.attendance': { full: 'Attendance', short: 'Attendance' },
   'menu.welfare': { full: 'Welfare & Services', short: 'Welfare' },
   'menu.notifications': { full: 'Notifications', short: 'Notifications' },
   'menu.profile': { full: 'My Profile', short: 'Profile' },
   'menu.register': { full: 'Register', short: 'Register' },
+  'menu.event_access': { full: 'Event access', short: 'Event access' },
   'menu.exit': { full: 'Exit', short: 'Exit' },
   'action.verify_contact': { full: 'Verify contact', short: 'Verify' },
   'status.verification_sent': {
@@ -55,6 +56,7 @@ export const GLOSSARY = {
   'prompt.expected_date': { full: 'Expected date', short: 'Due date' },
   'prompt.phone': { full: 'Enter phone number', short: 'Phone' },
   'prompt.code': { full: 'Enter code', short: 'Code' },
+  'prompt.event_code': { full: 'Enter event code', short: 'Event code' },
   'prompt.name': { full: 'Enter name', short: 'Name' },
   'label.total': { full: 'Total', short: 'Total' },
   'label.reference': { full: 'Reference', short: 'Ref' },
@@ -123,6 +125,9 @@ export const GLOSSARY = {
   'activities.media_pdf': { full: 'PDF', short: 'PDF' },
   'activities.media_link': { full: 'Link', short: 'Link' },
   'activities.media_link_sms': { full: 'Link sent by SMS', short: 'Link by SMS' },
+  'access.activities': { full: 'Activities', short: 'Activities' },
+  'access.empty': { full: 'No media or activities', short: 'No items' },
+  'access.link_fallback': { full: 'Ask the office for the link', short: 'Ask office' },
   'attendance.day': { full: 'A specific day', short: 'Day' },
   'attendance.period': { full: 'Period summary', short: 'Period' },
   'attendance.present': { full: 'I was present', short: 'Present' },

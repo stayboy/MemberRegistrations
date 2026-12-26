@@ -7,9 +7,13 @@ import {
   createOccurrenceMediaPdf,
   createSubActivity,
   getOccurrenceOpen,
+  issueOccurrenceAccessCode,
+  listOccurrenceAccessCodes,
   listOccurrenceMedia,
   listSubActivities,
   markOccurrenceOpened,
+  occurrenceAccessCodeVoidPath,
+  occurrenceAccessCodesPath,
   occurrenceMediaBasePath,
   occurrenceMediaItemPath,
   occurrenceMediaPath,
@@ -22,8 +26,10 @@ import {
   replaceOccurrenceMediaPdf,
   setOccurrenceScheduledOpen,
   updateSubActivity,
+  voidOccurrenceAccessCode,
   voidOccurrenceOpen,
   withdrawOccurrenceMedia,
+  type AccessCode,
   type OccurrenceMediaItem,
   type TriggerPreview,
 } from './occurrence-media';
@@ -86,6 +92,7 @@ const ITEM: OccurrenceMediaItem = {
   description: null,
   status: 'draft',
   visibleUntil: null,
+  allowVerifiedAnonymous: false,
   token: 'a'.repeat(32),
   shortToken: 'abcdef0123',
   url: '/m/' + 'a'.repeat(32),
@@ -110,6 +117,21 @@ const ITEM: OccurrenceMediaItem = {
 };
 
 const MUTATION = { item: ITEM, copiedToOccurrenceIds: [], notice: null };
+
+const ACCESS_CODE: AccessCode = {
+  id: 'code-1',
+  occurrenceId: OCC,
+  status: 'active',
+  issuedBy: 'officer-1',
+  issuedAt: '2026-12-13T17:30:00.000Z',
+  expiresAt: '2026-12-13T19:30:00.000Z',
+  voidedAt: null,
+  voidedBy: null,
+  voidReason: null,
+  redemptionCount: 37,
+  lastRedeemedAt: '2026-12-13T17:41:00.000Z',
+  codeHint: '48***1',
+};
 
 const PREVIEW: TriggerPreview = {
   kind: 'occurrence_opened',
@@ -145,6 +167,12 @@ describe('occurrence-media paths', () => {
       }),
     ).toBe(
       '/gateway/v1/events/evt-1/occurrences/occ-1/trigger-preview?kind=media_posted&subActivityId=sub-1&mediaId=media-1',
+    );
+    expect(occurrenceAccessCodesPath(EVENT, OCC)).toBe(
+      '/gateway/v1/events/evt-1/occurrences/occ-1/access-codes',
+    );
+    expect(occurrenceAccessCodeVoidPath(EVENT, OCC, 'code-1')).toBe(
+      '/gateway/v1/events/evt-1/occurrences/occ-1/access-codes/code-1/void',
     );
   });
 });
@@ -271,6 +299,65 @@ describe('occurrence media', () => {
     expect((init.headers as Record<string, string>)['Content-Type']).toBe('application/pdf');
     expect(init.body).toBe(pdf);
     expect((init.headers as Record<string, string>)['X-Actor-Id']).toBeUndefined();
+  });
+
+  it('sends allowVerifiedAnonymous on PATCH and carries the flag on items', async () => {
+    stub(jsonReply({ ...MUTATION, item: { ...ITEM, allowVerifiedAnonymous: true } }));
+    const result = await patchOccurrenceMedia(BASE, TOKEN, EVENT, OCC, 'media-1', {
+      allowVerifiedAnonymous: true,
+    });
+
+    expect(result.item.allowVerifiedAnonymous).toBe(true);
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe(`${BASE}/gateway/v1/events/evt-1/occurrences/occ-1/media/media-1`);
+    expect(init.method).toBe('PATCH');
+    expect(JSON.parse(String(init.body))).toEqual({ allowVerifiedAnonymous: true });
+    expect((init.headers as Record<string, string>)['X-Actor-Id']).toBeUndefined();
+  });
+
+  it('lists, issues and voids occurrence access codes', async () => {
+    const voided: AccessCode = {
+      ...ACCESS_CODE,
+      status: 'voided',
+      voidedAt: '2026-12-13T18:10:00.000Z',
+      voidedBy: 'officer-2',
+      voidReason: 'Shared in the wrong group chat',
+    };
+    stub(
+      jsonReply({ items: [ACCESS_CODE] }),
+      jsonReply({ code: '482911', item: ACCESS_CODE }, 201),
+      jsonReply(voided),
+    );
+    const list = await listOccurrenceAccessCodes(BASE, TOKEN, EVENT, OCC);
+    expect(list.items).toHaveLength(1);
+    const issued = await issueOccurrenceAccessCode(BASE, TOKEN, EVENT, OCC, {
+      expiresAt: '2026-12-15T19:30:00.000Z',
+    });
+    expect(issued.code).toBe('482911');
+    expect(issued.item.codeHint).toBe('48***1');
+    const voidResult = await voidOccurrenceAccessCode(BASE, TOKEN, EVENT, OCC, 'code-1', {
+      reason: 'Shared in the wrong group chat',
+    });
+    expect(voidResult.status).toBe('voided');
+
+    const calls = fetchMock.mock.calls as [string, RequestInit][];
+    expect(calls[0]![0]).toBe(`${BASE}/gateway/v1/events/evt-1/occurrences/occ-1/access-codes`);
+    expect(calls[0]![1].method).toBe('GET');
+    expect(calls[1]![0]).toBe(`${BASE}/gateway/v1/events/evt-1/occurrences/occ-1/access-codes`);
+    expect(calls[1]![1].method).toBe('POST');
+    expect(JSON.parse(String(calls[1]![1].body))).toEqual({
+      expiresAt: '2026-12-15T19:30:00.000Z',
+    });
+    expect(calls[2]![0]).toBe(
+      `${BASE}/gateway/v1/events/evt-1/occurrences/occ-1/access-codes/code-1/void`,
+    );
+    expect(calls[2]![1].method).toBe('POST');
+    expect(JSON.parse(String(calls[2]![1].body))).toEqual({
+      reason: 'Shared in the wrong group chat',
+    });
+    for (const call of calls) {
+      expect((call[1].headers as Record<string, string>)['X-Actor-Id']).toBeUndefined();
+    }
   });
 
   it('patches, replaces link and PDF, posts and withdraws', async () => {

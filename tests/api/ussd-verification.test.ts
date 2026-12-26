@@ -273,6 +273,7 @@ describe('My Profile > Verify contact (MR-54, MR-55)', () => {
     );
     expect(anonymous.status).toBe(200);
     expect(anonymous.body.text).not.toContain('Verify contact');
-    expect(anonymous.body.text).toContain('5 Exit');
+    expect(anonymous.body.text).toContain('5 Event access');
+    expect(anonymous.body.text).toContain('6 Exit');
   });
 });

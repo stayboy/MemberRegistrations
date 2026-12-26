@@ -180,7 +180,7 @@ describe('Upcoming interactions', () => {
       [
         'Main',
         '1 Offerings',
-        '2 Activities',
+        '2 Events',
         '3 Attendance',
         '4 Welfare',
         '5 Notifications',
@@ -203,15 +203,9 @@ describe('Upcoming interactions', () => {
     });
     const main = render('main', {}, blocked, services);
     expect(main.text).toBe(
-      [
-        'Main',
-        '1 Offerings',
-        '2 Activities',
-        '3 Attendance',
-        '4 Welfare',
-        '5 Profile',
-        '6 Exit',
-      ].join('\n'),
+      ['Main', '1 Offerings', '2 Events', '3 Attendance', '4 Welfare', '5 Profile', '6 Exit'].join(
+        '\n',
+      ),
     );
     expect(main.text).not.toContain('Notifications');
   });
