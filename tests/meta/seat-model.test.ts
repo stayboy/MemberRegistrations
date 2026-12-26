@@ -100,17 +100,24 @@ describe('seat models', () => {
     // Superseded 2026-12-11 (owner; ollama credits exhausted): rung 1 was the cline-pass deepseek rung.
     // Superseded 2026-12-17 (owner): cleaned up to the free rung first, ollama mimo flash second (the
     // proven working executor), cline-pass last; the unreachable openrouter rung is dropped.
+    // Superseded 2026-12-26 (owner): `ollama-cloud/glm-5.3-flash` is the git-executor third rung,
+    // before cline-pass last; publish-executor keeps its third rung.
     const free = 'opencode/deepseek-v4.1-flash-free';
     const working = 'ollama-cloud/mimo-v2.6-flash';
+    const glm = 'ollama-cloud/glm-5.3-flash';
     const last = 'cline-pass/cline-pass/deepseek-v4.1-flash-1017';
-    for (const className of ['git-executor', 'publish-executor']) {
-      for (const bucket of ['peak', 'offPeak']) {
-        expect(seats.classes[className][bucket as 'peak' | 'offPeak'], className).toEqual([
-          free,
-          working,
-          last,
-        ]);
-      }
+    for (const bucket of ['peak', 'offPeak'] as const) {
+      expect(seats.classes['git-executor'][bucket], 'git-executor').toEqual([
+        free,
+        working,
+        glm,
+        last,
+      ]);
+      expect(seats.classes['publish-executor'][bucket], 'publish-executor').toEqual([
+        free,
+        working,
+        last,
+      ]);
     }
   });
 
