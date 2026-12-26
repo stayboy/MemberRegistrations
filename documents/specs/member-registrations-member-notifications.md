@@ -346,9 +346,11 @@ where status in ('pending','failed')`; the reminder ledger references it by id. 
   content rule (SP-FR-8): this spec counts messages, never segments, for metering. The publish
   preview shows projected member-date sends (eligible audience count × slots per year) with a
   warning above a threshold; there is no hard cap.
-- **Admin USSD feature blocks (new feature; silent + bulk, 2026-12-22).** Blockable set = the
-  seven top-level USSD domains (Offerings, Activities, Attendance, Welfare, Notifications,
-  Profile, Register). Any authenticated officer (V2 has no admin role) may block/unblock domains
+- **Admin USSD feature blocks (new feature; silent + bulk, 2026-12-22; menu-label amendment
+  2026-12-25).** Blockable set = the seven top-level USSD domains (Offerings, Events, Attendance,
+  Welfare, Notifications, Profile, Register); the `Activities` domain label renders `Events` in both
+  menus while block/screen keys stay `activities.*` (USSD menu-label amendment 2026-12-25). Any
+  authenticated officer (V2 has no admin role) may block/unblock domains
   church-wide from the **web portal** (USSD sessions are charged per session by the provider, so a
   domain the church no longer uses still costs money while reachable — the rationale is
   officer-side only and is never shown to members). Blocking is **bulk-capable**: the officer

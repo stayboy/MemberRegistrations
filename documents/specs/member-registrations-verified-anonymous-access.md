@@ -1,6 +1,6 @@
 # Spec - Verification-code-gated anonymous access to event media and sub-activities
 
-**Status:** **APPROVED 2026-12-25 by the owner** after §2 review **ACCEPT** (`ollama-cloud/mimo-v2.6-pro`) and diff-glance CONFIRMED; frontier settled by owner answers Q1–Q23. This
+**Status:** **APPROVED 2026-12-25 by the owner** after §2 review **ACCEPT** (`ollama-cloud/mimo-v2.6-pro`) and diff-glance CONFIRMED; frontier settled by owner answers Q1–Q23. **Amended 2026-12-25 (post-approval owner answers)**: `Event access` stays top-level on the anonymous main menu (menu Q1 A/Q2); the top-level `Activities` menu label is renamed `Events` in both anonymous and member menus (menu Q5; internal `activities.*` keys and the verified `1 Activities` sub-activity label stay); the officer code list/panel shows a masked code hint `NN***N` (for example `48***1`, owner 56 A) with the redemptions meaning explained. Amended text received §2 review **ACCEPT** (`ollama-cloud/mistral-large-4`) and was **approved by the owner on 2026-12-25**. This
 standalone spec was captured by the `interview` verb with the `to-spec` skill from the owner's brief
 of 2026-12-25, then put to the `grill-flash` seat's 23-question frontier
 (`documents/rounds/verified-anonymous-access-grill.md`). The owner answered on 2026-12-25: **Q1**
@@ -55,9 +55,15 @@ first-party link, member access Q19, USSD Media Q20, authoring Q21, privacy/purg
   "post" is the publish verb on an occurrence media item, with no separate post object.
 - **Event access code (user-facing term; brief provenance: "verification code")** — a six-digit
   numeric shared occurrence-scoped code issued by an authenticated officer, stored only as an
-  HMAC-SHA-256 hash under `USSD_CODE_PEPPER` with a fixed `event-access:` domain prefix. It is not
-  the existing six-digit `attendance_punch`/`registration` one-time code and not the member-contact
-  verification flow (Q4, Q23).
+  HMAC-SHA-256 hash under `USSD_CODE_PEPPER` with a fixed `event-access:` domain prefix plus the
+  masked display hint `code_hint` (`NN***N`, owner 56 A). It is not the existing six-digit
+  `attendance_punch`/`registration` one-time code and not the member-contact verification flow (Q4,
+  Q23).
+- **Menu label `Events` vs verified sub-activities.** The top-level USSD domain labelled `Events`
+  (glossary key `menu.activities`; internal state/screen keys `activities.*` stay unchanged) is the
+  event/occurrence list in both the anonymous and member menus (owner menu Q5). Inside the verified
+  flow, `1 Activities` and `access.activities` remain the occurrence **sub-activity** list (owner Q1).
+  Spec references to the "Activities list" mean that top-level event list.
 - **Verified anonymous access** — the state an anonymous USSD session holds after a valid event
   access code is accepted, kept in `ussd_sessions.context` only for that session. It proves
   possession of the shared code, not identity, membership or physical attendance.
@@ -77,10 +83,11 @@ An anonymous attendee at an event is not in the register. Their phone number doe
 member contact, so they cannot use member-scoped media access, and the ordinary anonymous USSD flow
 gives them no Media action. Today:
 
-- The anonymous USSD main menu is Register, Offerings, Activities, Attendance, Exit. Anonymous
-  Activities is limited to active non-cancelled occurrences whose audience set is exactly the seeded
-  `Everyone` audience; restricted events (ministry, Presbyters, age band, custom audience) are
-  absent. The anonymous occurrence detail carries no Media action and shows no sub-activity schedule.
+- The anonymous USSD main menu is Register, Offerings, Events, Attendance, Exit (the event list's
+  top-level label is `Events`, key `menu.activities`). Anonymous Events is limited to active
+  non-cancelled occurrences whose audience set is exactly the seeded `Everyone` audience; restricted
+  events (ministry, Presbyters, age band, custom audience) are absent. The anonymous occurrence
+  detail carries no Media action and shows no sub-activity schedule.
 - An occurrence's media/documents are reachable publicly only by possession of the capability link
   (`/m/{token}` or its first-party short link), which is not tied to attending the event or to an
   officer's decision.
@@ -145,7 +152,7 @@ which occurrence media items are available through it:
 9. As an anonymous attendee using a borrowed or shared phone, I want the path to reveal no member
    identity or member data, so that I do not see or disturb anyone else's record.
 10. As an anonymous attendee, I want the existing anonymous menu items (Register, Offerings,
-    Activities, Attendance, Exit) to keep working, with Exit moving to `6` after the new `Event
+    Events, Attendance, Exit) to keep working, with Exit moving to `6` after the new `Event
 access` entry, so that the new path does not take away what I use today.
 11. As an anonymous attendee, I want `Event access` at the top level of the anonymous menu, always
     shown, so that I do not have to guess where to enter the code.
@@ -231,11 +238,13 @@ access` entry, so that the new path does not take away what I use today.
 
 ### Entry, channel and USSD flow (Q2, Q12, Q20, Q22, Q23)
 
-- **Anonymous main menu.** Add one top-level anonymous entry `Event access` (`menu.event_access`,
+- **Anonymous main menu.** `Event access` stays one top-level anonymous entry (`menu.event_access`,
   full/short `Event access`) after Attendance and before Exit: `1 Register`, `2 Offerings`,
-  `3 Activities`, `4 Attendance`, `5 Event access`, `6 Exit`. The member menu is unchanged and has
-  no `Event access` entry. There is no public browser code-entry page and no second entry inside the
-  anonymous occurrence detail.
+  `3 Events`, `4 Attendance`, `5 Event access`, `6 Exit` (owner menu Q1 A/Q2; the top-level
+  `Activities` label is renamed `Events` per menu Q5). The member menu keeps its shape with the same
+  top-level label `Events` and has no `Event access` entry. There is no public browser code-entry
+  page and no second entry inside the anonymous occurrence detail. `9 Back` on `access.code` and
+  `access.event` returns to the anonymous main menu; `00 Main` returns to main everywhere.
 - **State set.** Add four USSD states `access.code`, `access.event`, `access.activities` and
   `access.media`; they are a host sub-flow (`domainForState`/`screenForState` return null) and do not
   add a new blockable member domain or admin block UI (Q20). The anonymous `Event access` entry is
@@ -258,13 +267,13 @@ access` entry, so that the new path does not take away what I use today.
 - **`access.event` verified occurrence hub.** Read-only screen headed `Event access` with the
   occurrence context: event name (24-character dynamic width), date/time line in the event timezone,
   and venue when the budget permits (the Nalo-120 cut drops the venue line). Actions are fixed-key:
-  `1 Activities` (`menu.activities`) only when the occurrence has at least one currently scheduled
+  `1 Activities` (`access.activities`) only when the occurrence has at least one currently scheduled
   sub-activity, and `2 Media` (`activities.media`) only when the occurrence has at least one
   currently allowed live media item. With neither, the screen shows the honest empty copy
   `access.empty` (`No media or activities` / `No items`) and no action. Navigation: `9 Back` to the
   anonymous main menu and `00 Main`. `access.event` does not display an occurrence detail Media
   action or any member/attendance/giving/reminder/notification action.
-- **`access.activities` list.** Head `Activities` (`menu.activities`) with the occurrence event name
+- **`access.activities` list.** Head `Activities` (`access.activities`) with the occurrence event name
   and date/time; rows are the occurrence's currently scheduled sub-activities, each showing its name
   (truncated to the 24-character event-name width with `...`) and its start time, plus optional end
   time, in the event timezone (for example `HH:MM` or `HH:MM-HH:MM`). It is read-only, paged with the
@@ -307,19 +316,25 @@ access` entry, so that the new path does not take away what I use today.
   occurrence with `voided_by`, `voided_at` and `void_reason = 'superseded'`, appends the supersede
   audit events and inserts the new code; previous rows remain in history. A code is never hard
   deleted.
-- **Format and storage (Q4; owner delta: six-digit).** The plaintext code is exactly six ASCII digits
-  from a CSPRNG (`000000`–`999999`, about 19.93 bits), leading zeros significant, generated with
-  rejection-free cryptographic random range; minting retries if the deterministic hash already exists
-  in `occurrence_access_codes.code_hash` (unique). Only
+- **Format and storage (Q4; owner delta: six-digit; 2026-12-25 masked-hint amendment owner 56 A).**
+  The plaintext code is exactly six ASCII digits from a CSPRNG (`000000`–`999999`, about 19.93 bits),
+  leading zeros significant, generated with rejection-free cryptographic random range; minting retries
+  if the deterministic hash already exists in `occurrence_access_codes.code_hash` (unique). Only
   `HMAC-SHA-256(key = USSD_CODE_PEPPER, message = 'event-access:' || sixDigits)` in lowercase hex is
-  stored; no new config secret is introduced. The plaintext is shown only once at issue and never
-  stored, logged, listed or recoverable. Input normalisation trims the value, removes ASCII
-  whitespace (including spaces) and hyphens, and requires exactly six digits; other characters are
-  rejected as invalid. The existing
-  `USSD_CODE_PEPPER` domain separation keeps this hash distinct from attendance/registration code
-  hashes. The lower entropy is accepted by the owner (Q4) on top of the attempt limit, expiry/void and
-  shared-code design; the spec records the residual distributed-guessing risk rather than claiming
-  the six-digit space is strong alone.
+  stored together with the masked display hint `code_hint` — the first two digits, three `*` mask
+  characters and the last digit (`48***1`, matching `^[0-9]{2}\*{3}[0-9]$`) — which is shown only to
+  authenticated officers in the code list/active panel; no new config secret is introduced. The full
+  plaintext is shown only once at issue and never stored, logged, listed or recoverable; only the
+  masked hint is listed. Pre-existing rows with no hint (migration `0052` is nullable) show the full
+  mask `******`; new issuance always stores the hint. Input normalisation trims the value, removes
+  ASCII whitespace (including spaces) and hyphens, and requires exactly six digits; other characters
+  are rejected as invalid. The existing `USSD_CODE_PEPPER` domain separation keeps this hash distinct
+  from attendance/registration code hashes. The lower entropy is accepted by the owner (Q4) on top of
+  the attempt limit, expiry/void and shared-code design; the masked hint reveals 3 of 6 digits to
+  authenticated officers only (online guessing without the hint is unchanged; offline brute force
+  if both hash and pepper leaked would be reduced to 10^3 candidates), accepted by the owner with the
+  security review gate; the spec records the residual risk rather than claiming the six-digit space
+  is strong alone.
 - **Shared multi-use (Q5).** The code is shared, not bound to a phone hash or USSD session and has no
   redemption cap; the same phone may redeem it more than once. The code row stores only aggregate
   `redemption_count` and `last_redeemed_at`, incremented/set once per successful session
@@ -436,36 +451,50 @@ access` entry, so that the new path does not take away what I use today.
      and must not contain member personal data;
   2. an occurrence-level `Event access code` panel with an `Issue code` action (optional expiry
      override showing the occurrence-end default and the 7-day cap), a show-once `Dialog` with the
-     six-digit plain code and a Copy button (plain code never shown again or listed), a code table
-     showing status (`Active`/`Expired`/`Voided`), issued by/at, expiry, redemption count, last
-     redeemed and a `Void` action (optional reason, actor/time recorded), and supersede
-     confirmation when an active code already exists. Any authenticated officer may use it; the UI
-     never implies per-officer authorization. All controls compose Fluent UI v9 primitives (no
-     bespoke menus/dialogs/tables, no raw controls). No authoring exists in USSD.
-- **Mocks (Q19, Q20).** Portal `v2-events` states are re-cut/new as needed (`47-occurrence-media`,
-  `48-media-add`, `49-media-post`, `50-media-post-no-notice` per copy changes, plus new flag-on,
-  code-issued show-once and code-list/voided states); USSD states are re-cut/new (`01-anonymous-main`
-  with `5 Event access`/`6 Exit`, `access.code`, `access.event`, `access.activities`,
-  `access.media` at 182 and Nalo 120, and an empty state). All go through mock-build, owner
-  signature, protected-writer catalogue update and §10a review before the UI/USSD build round
-  dispatches. Exact state filenames/hashes are fixed in the mock round.
+     six-digit plain code and a Copy button (full plain code never shown again or listed), a code
+     table showing a masked **Event code** hint (`48***1`; pre-existing rows `******`), status
+     (`Active`/`Expired`/`Voided`), issued by/at, expiry, redemption count, last redeemed and a
+     `Void` action (optional reason, actor/time recorded), and supersede confirmation when an active
+     code already exists. The active code panel also shows the masked hint (`Code 48***1`). The
+     redemption copy explains the aggregate: for example `37 redemptions — successful code entries;
+a person entering the code again in a new session counts again (not unique people)`. Any
+     authenticated officer may use it; the UI never implies per-officer authorization. All controls
+     compose Fluent UI v9 primitives (no bespoke menus/dialogs/tables, no raw controls). No
+     authoring exists in USSD.
+- **Mocks (Q19, Q20; 2026-12-25 feedback).** Portal `v2-events` states are re-cut/new as needed:
+  media row actions live in a per-row overflow/kebab menu (not inline row links or inline checkbox),
+  the `Verified access` column is a read-only `Allowed`/`Off`/`read-only` badge, the per-item
+  `Allow verified anonymous access` Fluent checkbox lives in the Add/Edit media dialogs, the code
+  list/panel shows the masked hint `48***1` (`******` for pre-existing rows) and the redemptions
+  explanation, and show-once remains full plaintext `55`. USSD states are re-cut/new (`01-anonymous-main`
+  with `1 Register / 2 Offerings / 3 Events / 4 Attendance / 5 Event access / 6 Exit` and any
+  member-main or Activities-labelled state recut to `Events`; `access.code`, `access.event`,
+  `access.activities`, `access.media` at 182 and Nalo 120, and an empty state). All go through
+  mock-build, owner signature, protected-writer catalogue update and §10a review before the UI/USSD
+  build round dispatches. Exact state filenames/hashes are fixed in the mock round.
 
 ### Data model, API and wire contract (Q18)
 
-- **New migration** (next available number, proposed `0051_verified_anonymous_access`) with Drizzle
-  schema mirror, drift check and repository tests on both PGlite and pg:
-  - `occurrence_access_codes`: `id uuid pk default gen_random_uuid()`, `occurrence_id uuid not null
-references event_occurrences(id) on delete restrict`, `code_hash text not null unique`
-    (`^[a-f0-9]{64}$`), `issued_by text not null`, `issued_at timestamptz not null default now()`,
-    `expires_at timestamptz not null`, `voided_at timestamptz`, `voided_by text`, `void_reason text`,
-    `redemption_count integer not null default 0 check (redemption_count >= 0)`,
-    `last_redeemed_at timestamptz`, constraint `expires_at > issued_at`, void-pair check
-    (`(voided_at is null) = (voided_by is null)`; `void_reason` non-null only when voided), and no
-    raw phone, phone hash, member id or member PII columns. Index `(occurrence_id, issued_at desc,
-id)`. At most one active code per occurrence is enforced transactionally by the issue operation
-    (lock the occurrence/active rows, void active rows, insert new). Expired rows are derived, never
-    deleted; the `on delete restrict` foreign key keeps access-code history append-only, so an
-    occurrence with access-code history cannot be hard-deleted.
+- **New migrations** with Drizzle schema mirror, drift check and repository tests on both PGlite and
+  pg:
+  - **`0051_verified_anonymous_access` (merged Round A):** `occurrence_access_codes`:
+    `id uuid pk default gen_random_uuid()`, `occurrence_id uuid not null references
+event_occurrences(id) on delete restrict`, `code_hash text not null unique` (`^[a-f0-9]{64}$`),
+    `issued_by text not null`, `issued_at timestamptz not null default now()`, `expires_at timestamptz
+not null`, `voided_at timestamptz`, `voided_by text`, `void_reason text`, `redemption_count
+integer not null default 0 check (redemption_count >= 0)`, `last_redeemed_at timestamptz`,
+    constraint `expires_at > issued_at`, void-pair check (`(voided_at is null) = (voided_by is null)`;
+    `void_reason` non-null only when voided), and no raw phone, phone hash, member id or member PII
+    columns. Index `(occurrence_id, issued_at desc, id)`. At most one active code per occurrence is
+    enforced transactionally by the issue operation (lock the occurrence/active rows, void active
+    rows, insert new). Expired rows are derived, never deleted; the `on delete restrict` foreign key
+    keeps access-code history append-only, so an occurrence with access-code history cannot be
+    hard-deleted.
+  - **`0052_occurrence_access_code_hint` (masked-hint follow-up, owner 56 A):** adds nullable
+    `code_hint text` to `occurrence_access_codes` (check `code_hint is null or code_hint ~
+'^[0-9]{2}\*{3}[0-9]$'`); new issuance writes the masked `NN***N` hint derived from the plaintext
+    at issue before discarding it; pre-existing rows stay null and display `******`; no full
+    plaintext is stored, backfilled or recoverable. The 0051 table/checks are otherwise unchanged.
   - `occurrence_media_items` gains `allow_verified_anonymous boolean not null default false`,
     `allow_verified_anonymous_by text`, `allow_verified_anonymous_at timestamptz` (not on revisions)
     plus shape check that actor/time are set together with the flag change; existing items default
@@ -493,14 +522,16 @@ not null`, `at timestamptz not null default now()`, `reason text nullable`; inde
     change appends an audit event.
   - `GET /v1/events/{eventId}/occurrences/{occurrenceId}/access-codes` — bearer read, `no-store`,
     newest first `{ items: AccessCode[] }` with `{ id, occurrenceId, status, issuedBy, issuedAt,
-expiresAt, voidedAt, voidedBy, voidReason, redemptionCount, lastRedeemedAt }`; never returns the
-    plaintext code or hash; unknown/mismatched occurrence `404 not_found`; non-shared (member-scoped)
-    or `member_date` occurrence `422 occurrence_not_eligible`; draft/active/archived/cancelled
-    occurrences return their readable code history.
+expiresAt, voidedAt, voidedBy, voidReason, redemptionCount, lastRedeemedAt, codeHint }` where
+    `codeHint` is the masked `NN***N` string (or null for pre-existing rows, displayed `******`);
+    never returns the full plaintext code or hash; unknown/mismatched occurrence `404 not_found`;
+    non-shared (member-scoped) or `member_date` occurrence `422 occurrence_not_eligible`;
+    draft/active/archived/cancelled occurrences return their readable code history.
   - `POST /v1/events/{eventId}/occurrences/{occurrenceId}/access-codes` — bearer write, body
     `{ expiresAt?: ISO-8601 instant with offset }`; `X-Actor-Id` required; returns `201` with
-    `{ code: "NNNNNN", item: AccessCode }` (`no-store`), plaintext only in this response; occurrence
-    must be shared (not member-scoped), non-member-date, non-cancelled and belong to an active event
+    `{ code: "NNNNNN", item: AccessCode }` (`no-store`), full plaintext only in this response while
+    `item.codeHint` carries the masked hint; occurrence must be shared (not member-scoped),
+    non-member-date, non-cancelled and belong to an active event
     (`409 event_archived`, `409 occurrence_cancelled`, `409 event_not_active`,
     `422 occurrence_not_eligible`); expiry must be future and no later than occurrence end + 7 days
     (`422 validation_error`), explicit expiry required after occurrence end; active code on the
@@ -523,11 +554,13 @@ expiresAt, voidedAt, voidedBy, voidReason, redemptionCount, lastRedeemedAt }`; n
 
 ### Privacy, audit, retention and purge (Q17)
 
-- Code rows store only the hash, occurrence id, issuer/time, expiry, void fields (actor/time/
-  optional reason) and aggregate redemption count/last timestamp. No raw phone, member name/number,
-  phone hash on the code row, or per-attendee redemption ledger exists; rate-limit counters live
-  only in `auth_rate_limits` under the `event-access:<phoneHash>` key (the USSD session phone hash
-  from `USSD_PHONE_PEPPER`).
+- Code rows store only the hash, the masked display hint `code_hint` (`NN***N`; nullable legacy
+  rows), occurrence id, issuer/time, expiry, void fields (actor/time/optional reason) and aggregate
+  redemption count/last timestamp. No full plaintext code, raw phone, member name/number, phone hash
+  on the code row, or per-attendee redemption ledger exists; rate-limit counters live only in
+  `auth_rate_limits` under the `event-access:<phoneHash>` key (the USSD session phone hash from
+  `USSD_PHONE_PEPPER`). The masked hint is returned only to authenticated officers and reveals
+  3 of 6 digits; the full code remains shown once at issue only and is never recoverable.
 - Flag changes, code issue, supersede and void append actor/time audit rows in
   `occurrence_access_events`; code rows themselves retain issue/void history. Logs never contain
   the plaintext code, raw phone, capability token or member PII; API responses never expose the
@@ -543,7 +576,9 @@ expiresAt, voidedAt, voidedBy, voidReason, redemptionCount, lastRedeemedAt }`; n
 - **Test external behaviour only.** Tests assert API/USSD responses, persisted rows, status codes,
   headers, audit rows and computed visibility, not internal helper functions or SQL fragments.
 - **USSD session seam.** Drive `POST /ussd/session` (and the Nalo wire path where budget matters)
-  through the anonymous main menu: assert `5 Event access`/`6 Exit`, prompt `Enter event code`,
+  through the anonymous main menu: assert `1 Register`/`2 Offerings`/`3 Events`/`4 Attendance`/
+  `5 Event access`/`6 Exit`, the member menu's `Events` label and no member `Event access` entry,
+  prompt `Enter event code`,
   six-digit normalisation (ASCII whitespace/hyphens ignored, leading zeros, non-digits refused),
   generic invalid for unknown/expired/voided/superseded/occurrence-ineligible codes,
   five-attempts/15-minutes `Too many attempts` in `auth_rate_limits` keyed
@@ -560,8 +595,9 @@ expiresAt, voidedAt, voidedBy, voidReason, redemptionCount, lastRedeemedAt }`; n
   access states.
 - **Bearer API/portal seam.** Route tests for the extended media PATCH flag (requires `X-Actor-Id`,
   audited, default off, draft effective at Post, replacement keeps flag, read-only withdrawn/
-  cancelled/archived), issue/list/void routes (plaintext shown once and never listed/logged, hash
-  only in DB, supersede audit/void reason, statuses active/expired/voided, void conflict
+  cancelled/archived), issue/list/void routes (full plaintext shown once and never listed/logged;
+  hash + masked `codeHint` `NN***N` in DB/list, pre-existing null fallback `******`; redemptions
+  meaning copy; supersede audit/void reason, statuses active/expired/voided, void conflict
   `code_not_active`, unknown/mismatched occurrence `404 not_found`, non-shared (member-scoped) and
   member-date occurrence `422 occurrence_not_eligible` on every access-code route and the flag
   PATCH, draft/archived/cancelled
@@ -570,7 +606,8 @@ expiresAt, voidedAt, voidedBy, voidReason, redemptionCount, lastRedeemedAt }`; n
   both drivers, list `no-store`), and OpenAPI snapshot coverage. Assert no per-officer authorization
   is implied; any authenticated officer can write.
 - **Database seam on both drivers.** Migration/repository tests on PGlite and pg assert persisted
-  rows, unique hash/code mint retry, transactionally single active code per occurrence, aggregate
+  rows, unique hash/code mint retry, the `0052` nullable `code_hint` (`NN***N` for new codes,
+  null pre-existing/`******` display), transactionally single active code per occurrence, aggregate
   redemption increment, append-only access audit rows, schema-drift equality with the Drizzle mirror,
   and no member/phone columns on code rows.
 - **Visibility/privacy seam.** Assert a valid code opens a restricted-audience occurrence's flagged
@@ -607,48 +644,65 @@ applied to the owning specs in the same spec package and reviewed together under
    has its own two build rounds/gates; Out of Scope: no public directory or anonymous listing except
    this officer-flagged, code-gated path; Testing Decisions: assert `/m` regressions and cross-ref
    this spec.
-2. **`member-registrations-ussd.md`** — status header amended; menu tree anonymous main adds
-   `Event access` before Exit (Exit moves `5`→`6`) and adds the host-sub-flow states
-   `access.code`/`access.event`/`access.activities`/`access.media`; Display glossary adds
-   `menu.event_access`, `prompt.event_code`, `access.empty`, `access.link_fallback` (reusing
-   `menu.activities`, `activities.media`, `activities.media_pdf`, `activities.media_link`,
-   `error.code_invalid`, `error.too_many_tries`, `error.session_expired`); occurrence-media section
-   notes ordinary anonymous no Media action and points to this spec; Testing Decisions/guard covers
-   the new states at 182/120 and basic GSM; no new `pageSize` key (verified lists reuse `media`).
+2. **`member-registrations-ussd.md`** — status header amended; menu tree anonymous main is
+   `1 Register / 2 Offerings / 3 Events / 4 Attendance / 5 Event access / 6 Exit` (top-level label
+   `Activities` renamed `Events` in both anonymous and member menus; internal `activities.*` keys and
+   verified `1 Activities` sub-activity label unchanged) and adds the host-sub-flow states
+   `access.code`/`access.event`/`access.activities`/`access.media`; Display glossary sets
+   `menu.activities` value to `Events` and adds `menu.event_access`, `prompt.event_code`,
+   `access.activities` (sub-activity label `Activities`), `access.empty`, `access.link_fallback`
+   (reusing `activities.media`, `activities.media_pdf`,
+   `activities.media_link`, `error.code_invalid`, `error.too_many_tries`, `error.session_expired`);
+   occurrence-media section notes ordinary anonymous no Media action and points to this spec;
+   Testing Decisions/guard covers the new states and `Events` label at 182/120 and basic GSM; no new
+   `pageSize` key (verified lists reuse `media`).
 3. **`member-registrations-event-audience.md`** — status header amended; A-4 adds the verified
    anonymous access exception (anonymous Activities list stays seeded `Everyone`; a valid occurrence
    access code opens only that one occurrence's context/scheduled sub-activities/flagged media even
    when audience is restricted; ineligible occurrences — non-shared (member-scoped), `member_date`,
    cancelled, draft or archived events — excluded; member and A-4 direct-guardian visibility
    unchanged); Testing Decisions cross-ref.
-4. **`member-registrations-api.md`** — status/change log entry and new API Contracts subsection for
+4. **`member-registrations-api.md`** — status/change log entry and API Contracts subsection for
    the flag-patch extension and access-code issue/list/void routes, error `code_not_active`,
-   `X-Actor-Id`, `no-store`, plaintext-once semantics, OpenAPI snapshot note and no `/m` wire change.
+   `X-Actor-Id`, `no-store`, plaintext-once semantics, the `codeHint` masked-hint field (`NN***N` or
+   null legacy; migration `0052`), OpenAPI snapshot note and no `/m` wire change.
 5. **`documents/backlog.md`** — the owner's future presentation-canvas / live text-action streaming
    platform is backlogged (Q6 answer).
+6. **`member-registrations-member-notifications.md`** — admin USSD feature-block domain list says
+   the `Activities` domain renders `Events` (keys stay `activities.*`; USSD menu-label amendment).
 
 ## Build sequence and gates (Q20, Q23)
 
-Two build rounds after §2 review and explicit owner approval of this amended package:
+Build sequence after §2 review and explicit owner approval of this amended package (the original
+two-round plan, with the owner 56 A masked-hint follow-up before Round B):
 
-1. **Round A — migration and engine/API.** New migration, Drizzle mirror, `occurrence_access_codes`
-   / flag columns / `occurrence_access_events`, repositories/services, HMAC/format/normalisation,
-   issue/list/void routes and media flag PATCH, supersede transaction, redemption and live
-   eligibility checks, Postgres rate limiter, OpenAPI snapshot, both-driver tests, no UI/USSD yet.
-2. **Mock round before round B.** Cut/re-cut the portal and USSD states, owner signs, protected-
-   writer updates `documents/mock-claims/` and §10a review accepts the catalogues.
-3. **Round B — portal UI and USSD.** Per-item flag control/badge/warning and occurrence code
-   panel/dialogs in the event detail Media tab, USSD `Event access` host sub-flow and glossary/budget
-   guard, DOM/e2e tests, baselines where applicable.
+1. **Round A — migration and engine/API (merged `bdeefe47`).** Migration `0051`, Drizzle mirror,
+   `occurrence_access_codes` / flag columns / `occurrence_access_events`, repositories/services,
+   HMAC/format/normalisation, issue/list/void routes and media flag PATCH, supersede transaction,
+   redemption and live eligibility checks, Postgres rate limiter, OpenAPI snapshot, both-driver tests,
+   no UI/USSD yet.
+2. **Round A2 — masked code hint (owner 56 A; before Round B).** Migration
+   `0052_occurrence_access_code_hint` adds nullable `code_hint`; issue stores `NN***N`; list/void/issue
+   item responses gain `codeHint`; Drizzle mirror/drift, OpenAPI, both-driver and API tests; no full
+   plaintext ever stored; pre-existing rows null/`******`. Small backend-only round.
+3. **Mock round before round B.** Cut/re-cut portal and USSD states (including `54`/`56` with the
+   masked hint `48***1` and redemptions meaning, and `01`/member menu label `Events`), owner signs,
+   protected-writer updates `documents/mock-claims/` and §10a review accepts the catalogues.
+4. **Round B — portal UI and USSD.** Per-item flag control/badge/warning and occurrence code
+   panel/dialogs (with masked hint and redemptions copy) in the event detail Media tab, USSD
+   `Event access` host sub-flow, `Events` menu label and glossary/budget guard, DOM/e2e tests,
+   baselines where applicable.
 
-**Owner-named §17 hard gates (2026-12-25, owner instruction "name gate and commit"):**
+**Owner-named §17 hard gates (2026-12-25, owner instruction "name gate and commit"; the owner's
+56 A masked-hint answer reconfirms the same gates for Round A2):**
 
-- **Round A (migration + engine/API):** `migration`, `wire-contract`, `auth/security/visibility`.
+- **Round A / Round A2 (migration + engine/API):** `migration`, `wire-contract`,
+  `auth/security/visibility`.
 - **Round B (portal UI + USSD, after owner-signed mocks/catalogues):** `auth/security/visibility`.
 
-No new direct dependency or external data processor is expected; no `/m` change is part of either
+No new direct dependency or external data processor is expected; no `/m` change is part of any
 round. The §2 reviewer reviewed this spec and all four amended specs together; the owner approved
-the package 2026-12-25.
+the package 2026-12-25 and the post-approval amendments await re-review/re-approval.
 
 ## Out of Scope
 
@@ -705,7 +759,19 @@ trade-off, bounded by the 5-per-15-minute per-phone-hash attempt limit, expiry/v
 frame limits and no per-code lockout; the residual distributed-guessing risk is recorded rather
 than waived silently.
 
-### Where the brief rubs against today's specs — resolved
+**2026-12-25 menu-grill and masked-hint answers:** the owner first asked whether `Activities` (the
+event list) could contain `Event access`; the `grill-flash` frontier is recorded in
+`documents/rounds/verified-anonymous-menu-grill.md`. Final owner answers: keep `Event access` on
+the **main menu** (menu Q1 A/Q2; `5 Event access`, `6 Exit`, Back to main); rename the top-level
+menu label `Activities` to `Events` in both menus (menu Q5; internal keys and verified sub-activity
+label unchanged); Q3/Q4 yes. For mock state `56`, the owner chose partial visibility (`48***1`,
+`*` mask) — implemented as the nullable `code_hint`/`codeHint` masked hint (owner 56 A), not a
+readable full code — with the redemptions meaning explained. Rejected: moving `Event access` inside
+Activities/Events (menu Q1 B — the owner kept it on the main menu), renaming the verified
+sub-activity label, full-mask-only code list (owner asked for partial visibility), and any full
+plaintext storage/recovery.
+
+### Where the brief rubs against today's specs - resolved
 
 1. **"Activities" vocabulary:** mapped to occurrence sub-activities per owner Q1; read-only display
    added to the verified flow; no member USSD sub-activity screen and no join-in-service surface.
@@ -728,13 +794,25 @@ than waived silently.
 
 ### Open questions
 
-None: Q1–Q23 are answered and recorded in the table above. This amended package received §2 review
-**ACCEPT** and was **approved by the owner on 2026-12-25**. Build rounds still await the owner's
-naming of each build round's §17 hard gates (and explicit git verbs) before any build round starts.
+None: Q1-Q23 and the follow-up menu placement/masking questions are answered. The original package
+received §2 review **ACCEPT** and was **approved by the owner on 2026-12-25**; the 2026-12-25
+post-approval amendments (menu label `Events`, masked `codeHint` `NN***N`) received fresh §2 review
+**ACCEPT** (`ollama-cloud/mistral-large-4`) and were **approved by the owner on 2026-12-25**. Build
+rounds use the owner-named gates recorded above.
 
 ## Change log
 
-- **2026-12-25 — AMENDED after owner answers to Q1–Q23.** Settled the full frontier: Q1
+- **2026-12-25 - post-approval amendment after menu grill and mock review.** Owner answers: menu
+  grill **Q1 A/Q2** keep `Event access` top-level on the anonymous main menu (`5 Event access`,
+  `6 Exit`; back targets main); **Q3/Q4 yes**; **Q5** rename top-level menu label `Activities` to
+  `Events` in anonymous and member menus (internal `activities.*` keys and verified `1 Activities`
+  sub-activity label unchanged; portal feature-block label `Events`); **56 A** store masked code
+  hint `NN***N` (first two + last digit, e.g. `48***1`, `*` mask) with new migration
+  `0052_occurrence_access_code_hint` and `codeHint` API field, plaintext full code still show-once
+  only, pre-existing rows `******`, and explain redemptions as successful code entries (repeat
+  sessions count again, not unique people); mocks 47/54/56 recut accordingly. Status: **approved by
+  the owner 2026-12-25** after §2 ACCEPT (`ollama-cloud/mistral-large-4`).
+- **2026-12-25 - AMENDED after owner answers to Q1-Q23.** Settled the full frontier: Q1
   sub-activities scope, Q2 USSD `Event access` entry, Q3 occurrence-scoped one-active code, Q4
   **six-digit** CSPRNG code with HMAC `event-access:` domain separation, Q5 shared multi-use
   aggregate-only redemption, Q6 validity/default expiry/7-day override cap and backlogged
