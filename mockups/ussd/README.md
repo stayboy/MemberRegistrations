@@ -18,16 +18,16 @@ handset.
 
 | File | Screen |
 | --- | --- |
-| `01-anonymous-main.png` | Anonymous main menu — no Notifications entry (AC-30). Its drawing is unchanged this round (only the capture's frozen clock moved its PNG); it still draws `9 Exit`, the key the identified menu moved to `7 Exit` |
-| `02-member-main.png` | Member main menu (Offerings, Activities, Attendance, Welfare & Services, Notifications, My Profile, Exit) |
+| `01-anonymous-main.png` | Anonymous main menu — no Notifications entry (AC-30): `1 Register`, `2 Offerings`, `3 Events`, `4 Attendance`, `5 Event access`, `6 Exit` (2026-12-25: the top-level label is **Events** (owner menu Q5), the new `Event access` entry takes `5` and Exit moves from `9` to `6`). 91/182 |
+| `02-member-main.png` | Member main menu (Offerings, **Events**, Attendance, Welfare & Services, Notifications, My Profile, Exit) — the top-level label re-cut from `Activities` (owner menu Q5) |
 | `03-presbyter-main.png` | Presbyter main menu — the same seven entries, with `Yaw Owusu · presbyter` as its identity line; Clocking lives inside Attendance. Not declared in the catalogue this round: it differs from `02` only by its identity line, so `02` carries the shared AC-20 placement claim |
 | `04-offerings-menu.png` | Offerings — give / pledge / my pledges / my payments |
 | `05-my-payments.png` | My payments — the summary: this week, this quarter and this year, then the last paid event with its date and amount, and `1 Top events` † |
 | `05b-top-events.png` | Top events this year — the three events with the highest paid amount, reached by `05`'s `1 Top events` and returned from with `9 Back` † |
 | `06-my-profile-regular.png` | My Profile — demographics, ministries, Regular attendance, shepherd |
 | `07-my-profile-non-regular.png` | My Profile — Non-Regular attendance |
-| `08-activities-today.png` | Activities — today's events, with More (this week) and A date |
-| `09-activities-week.png` | Activities — this week |
+| `08-activities-today.png` | `Events · today` — today's events, with More (this week) and A date. Title re-cut from `Activities` (owner 2026-12-25: rename all activities to event); the rows and keys are unchanged |
+| `09-activities-week.png` | `Events · this week` — the same list over the week; title re-cut from `Activities` |
 | `10-activity-detail.png` | Event detail on the minimal context — event, date/time and venue (`9 Nov 2026 - 09:00` is the machine's `shortDate` + ` - ` + start time), with no offerings or expected-headcount line — carrying routes to attendance and giving, and `3 Media` only when the occurrence has at least one published, non-expired media item (Q20). 109/182 |
 | `10b-activity-detail-no-media.png` | The same occurrence with no published media: the Media action is absent, so the conditional is drawn from both sides. 101/182 |
 | `10c-activities-media.png` | `activities.media`, reached by `10`'s `3 Media`: the head `Media - Harvest Service` over `9 Nov 2026 - 09:00` and `Main Auditorium`, then the occurrence's published items, two a page at 182, each as its title, its type and the shortened `bit.ly/<10-char>` link (`PDF - bit.ly/9c1e4a7b2d`, `Link - bit.ly/4b7d2e9a0c`). Read-only, `9 Back`. 155/182 |
@@ -65,7 +65,7 @@ handset.
 | `41-back-office-claims.png` | Admin — claims and totals |
 | `42-verify-profile.png` | My Profile for an identified, unverified member (Ama Mensah): demographics, ministries, attendance and shepherd, with `1 Verify contact` above `9 Back` — the initiation point |
 | `43-verify-sent.png` | After `1 Verify contact`: the notice `A code was sent to` / `Email a***@example.com` / `Open the link we sent.` / `9 Back` |
-| `44-ussd-console.png` | **Operator — the local-only USSD console** at 1440 x 900: the handset, the keypad and the per-frame log on Nalo (120), the console's default provider, showing the member menu with `5 Notifications` before `6 Profile` and `7 Exit` (so the profile is the `6` keypress) and the profile laid out as identity → `1 Verify contact` → data lines, with the attendance and shepherd lines dropped to fit (103/120 characters). Status **`target`**: re-cut over the owner's signature, which only the owner restores |
+| `44-ussd-console.png` | **Operator — the local-only USSD console** at 1440 x 900: the handset, the keypad and the per-frame log on Nalo (120), the console's default provider, showing the member menu with `5 Notifications` before `6 Profile` and `7 Exit` (so the profile is the `6` keypress) and the profile laid out as identity → `1 Verify contact` → data lines, with the attendance and shepherd lines dropped to fit (103/120 characters). The sidebar's domain item and the member-menu frame read **Events** (owner menu Q5). Status **`target`**: re-cut over the owner's signature, which only the owner restores |
 | `48-inbox.png` | Notifications — the machine's inbox frame: the head `Notifications - 4 new`, **two** rows at 182 (the older messages sit behind `0 More`, which is `inboxPageSize`'s cap at both budgets), then `7 Upcoming`, `8 Profile`, `9 Back`, `00 Main`; row 1 is the posted-media notice's event (`Harvest Service`), because the inbox row is the event-derived title and the media title lives in the body. 118/182 |
 | `49-inbox-empty.png` | Notifications — empty (`You have no notifications`), with `8 Alert settings` † |
 | `50-item-summary.png` | The posted-media notice's summary as the machine draws it — head `Harvest Service` over the message's `compactDate` (`9 Nov`), then `1 Open`, `2 Mute event`, `3 Mute period`, `4 Read`, `9 Back`, `00 Main`. 77/182 |
@@ -82,6 +82,13 @@ handset.
 | `59-block-confirm.png` | A block confirmed: `SMS` / `Blocked until 7 Feb 2027` / `Inbox messages still arrive.` † |
 | `61-muted-item.png` | A muted row's detail, from `1 Muted items`: `Muted until 9 Dec 2026` / `Communion Service`, `1 Unmute` † |
 | `62-blocked-item.png` | A blocked row's detail, from `2 Blocked channels`: `SMS blocked` / `Until 9 Dec 2026`, `1 Unblock` † |
+| `63-access-code.png` | `access.code`, reached by the anonymous `5 Event access`: the head `Event access`, the prompt `Enter event code` with the `(6 digits)` hint, then `9 Back` and `00 Main`. No code is drawn — the officer announces it — so a screenshot can never carry a working code. 57/182 |
+| `64-access-event.png` | `access.event`, the read-only verified occurrence hub: `Event access`, the event, its date/time (`9 Nov 2026 - 09:00`) and venue, then the fixed keys `1 Activities` and `2 Media`, `9 Back` to the anonymous menu and `00 Main`. 100/182 |
+| `65-access-activities.png` | `access.activities`: `Activities` over the event and its date/time, then the scheduled sub-activities as name and time range (`Welcome and notices 09:00-09:10`, `Sermon 09:45-10:30`), `0 More` while the third remains, `9 Back`, `00 Main`. Cancelled sub-activities are absent. 119/182 |
+| `65b-access-activities-nalo.png` | The same sub-activity list at Nalo 120: the first row only, `0 More`, `9 Back`, `00 Main` |
+| `66-access-media.png` | `access.media` mirrors `10c` item for item — head `Media - Harvest Service` over `9 Nov 2026 - 09:00` and `Main Auditorium`, each item as its title, its type and the shortened `bit.ly/<10-char>` link — and adds the verified flow's `00 Main`; `Link sent by SMS` is never drawn because no SMS is sent to an anonymous caller. 163/182 |
+| `66b-access-media-nalo.png` | The same media list at Nalo 120: one item a page, the venue line dropped so the link stays on the page, `0 More` |
+| `67-access-empty.png` | The hub after a valid code when the officer has allowed nothing: `Event access` with the occurrence context, the honest `No media or activities` (`access.empty`) and no action keys — `9 Back`, `00 Main`. 102/182 |
 
 † Hand-written: the player has no state for the copy the shipped machine renders, so these frames are
 drawings, not `render()` output — except the nine occurrence-media states (`10`, `10b`–`10d`, `48`,
@@ -149,6 +156,56 @@ against AC-20/N-11 is gone - but the catalogue's "latest three (two at Nalo's 12
 the build's two rows at both budgets (`inboxPageSize` caps at two), and that reconciliation is not a
 drawing decision.
 
+**Menu label `Events` (owner, 2026-12-25: "rename all activities to event").** Every top-level and
+domain label that said `Activities` now reads `Events`: both menus (anonymous `3 Events`, member
+`2 Events`), the USSD section's domain list on the console (`44`), and the feature's own titles
+(`Events · today`, `Events · this week`, `Events · <date>` in `08`/`09`). The key, the ordering, the
+rows and the actions are unchanged. The word **Activities** stays only where it means an occurrence's
+sub-activities: the verified hub's `1 Activities` and the `Activities` head in `65`/`65b`, per owner Q1.
+Internal names are untouched (`activities.*`, `08-activities-today.png`, the simulator's
+`data-scenario="activities"`). The USSD block sidebars of the older sets (`headcount`, `mvp-offerings`,
+`offering-grid`, `mvp-hardening`) are re-cut to `Events` in the same pass.
+
+**Verified anonymous access (spec `member-registrations-verified-anonymous-access.md`, 2026-12-25).**
+`01` is re-cut and `63`-`67` are added: the anonymous menu gains `5 Event access` before `6 Exit`
+(so Exit is `6`, not `9`), and the code flow is four host sub-flow states plus the honest empty hub.
+`access.code` draws the prompt only - `Event access`, `Enter event code` and the `(6 digits)` hint -
+because the officer announces the code and no screen may carry a working one. A valid six-digit code
+opens `access.event`, the read-only occurrence hub: event, date/time, venue, then fixed keys
+`1 Activities` (only when a scheduled sub-activity exists) and `2 Media` (only when a live allowed item
+exists), with `9 Back` to the anonymous menu and `00 Main`. `access.activities` lists the occurrence's
+scheduled sub-activities as name and start time with optional end, sorted by start, cancelled absent;
+`access.media` mirrors `10c` - title, type and the shortened first-party link - and never draws
+`Link sent by SMS`, because an anonymous caller receives no SMS (`access.link_fallback`, "Ask the
+office for the link", is the truthful fallback when a link cannot fit; it is not drawn here because the
+two items fit). Both lists page with the existing `media` size - two at 182, one at Nalo 120, `0 More`
+while rows remain - so no new `pageSize` key appears. `67` is the hub with `No media or activities`
+(`access.empty`) and no action keys.
+
+Two caveats the owner should read before signing:
+
+- **`(6 digits)` on `63` is drafting copy.** The glossary carries `prompt.event_code` = "Enter event
+  code" and nothing about the format. The hint is drawn in the set's parenthetical prompt idiom
+  (`activities-date` draws `(example 09112026)`), and it is the only line in these five frames that is
+  not already spec text. If it is signed, the build round needs the hint as a glossary string; if it is
+  not, delete the line and the frame is the spec verbatim.
+- **These are target frames, not build output.** The machine has no `access.*` renderer until the
+  portal + USSD build round. `capture.mjs` pins each of the eight frames (`TARGET_FRAMES`) to the text
+  above, so the drawing cannot drift from the approved copy, and the build round either matches it or
+  re-cuts it with a note. Their PNGs are recorded through `recordMock` (archive + `history.json`), as
+  `44` already is.
+
+| State | Pinned frame | Length |
+| ----- | ------------ | ------ |
+| `01` | `Welcome to Grace Chapel`, blank, `1 Register` / `2 Offerings` / `3 Events` / `4 Attendance` / `5 Event access` / `6 Exit` | 91/182 |
+| `63` | `Event access`, blank, `Enter event code`, `(6 digits)`, blank, `9 Back`, `00 Main` | 57/182 |
+| `64` | `Event access` / `Harvest Service` / `9 Nov 2026 - 09:00` / `Main Auditorium`, blank, `1 Activities` / `2 Media` / `9 Back` / `00 Main` | 100/182 |
+| `65` | `Activities` / `Harvest Service` / `9 Nov 2026 - 09:00`, blank, `Welcome and notices 09:00-09:10` / `Sermon 09:45-10:30` / `0 More` / `9 Back` / `00 Main` | 119/182 |
+| `65b` | the same at 120, one row | 100/120 |
+| `66` | `Media - Harvest Service` / `9 Nov 2026 - 09:00` / `Main Auditorium`, blank, `Order of service` / `PDF - bit.ly/9c1e4a7b2d` / `Watch the service live` / `Link - bit.ly/4b7d2e9a0c` / `9 Back` / `00 Main` | 163/182 |
+| `66b` | the same at 120, one item, no venue | 106/120 |
+| `67` | `Event access` / `Harvest Service` / `9 Nov 2026 - 09:00` / `Main Auditorium`, blank, `No media or activities` / `9 Back` / `00 Main` | 102/182 |
+
 **Retired: `60-cadence.png`.** The global cadence picker is gone from the handset (round
 `ussd-cadence-retire`): a register-wide kind filter has no event context, so it pushed members into
 blocking or unmuting more than they needed. The stored `cadence` field, the `PUT` route, the contract and
@@ -186,7 +243,7 @@ not an earlier version of the notice now at `43-verify-sent.png`. The simulator'
 | `simulator.html` | Interactive phone flow, three personas, all flows |
 | `back-office.html` | The supporting admin surfaces |
 | `console.html` | The USSD console page (source of `44-ussd-console.png`); self-contained inline CSS, no external assets |
-| `capture.mjs` | Regenerates the PNG set (`node mockups/ussd/capture.mjs`) |
+| `capture.mjs` | Regenerates the PNG set (`node mockups/ussd/capture.mjs [name-prefix ...]`): runs the 182/120 basic-GSM frame guard, pins the built and target frames, and records a state that carries a change note through `recordMock` (archive + `history.json`) |
 | `capture-console.mjs` | Regenerates `44-ussd-console.png` only (`node mockups/ussd/capture-console.mjs`, 1440 x 900 at 2x); runs the shell guard, then refuses a page that is not 900 px, a clipped log, handset or screen, a character badge that disagrees with the screen, and a log that does not end on `state=profile` |
 
 Open either HTML file directly in a browser. The simulator is keyboard-friendly: digits type, `Enter`

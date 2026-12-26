@@ -1,0 +1,1166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mock - event detail, event access code shown once</title>
+    <link rel="stylesheet" href="../mvp-offerings/mock.css" />
+    <style>
+/* The events set, re-cut on the members grid (22-members-list-photos): sentence-case headers,
+         34 px identity tile, the row menu at the right edge, and a footer count. The shell is
+         unchanged; only the page and its grids are declared here. */
+      .mock-page { padding: 20px 26px 28px; }
+      .mock-head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+      .mock-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .mock-title { margin: 3px 0 0; font-size: 28px; line-height: 36px; font-weight: 600; }
+      .mock-meta { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+      .audience-line { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+      .head-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .actions-wrap { position: relative; flex: none; }
+      .btn.menu-trigger { display: inline-flex; align-items: center; gap: 6px; }
+      .btn.menu-trigger svg { color: var(--muted); }
+      .btn.menu-trigger[aria-expanded='true'] { background: var(--field); border-color: var(--control-line); }
+      .menu {
+        position: absolute;
+        top: 34px;
+        right: 0;
+        z-index: 5;
+        min-width: 190px;
+        padding: 4px;
+        border: 1px solid var(--control-line);
+        border-radius: 6px;
+        background: var(--surface);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12);
+      }
+      .menu[hidden] { display: none; }
+      .menu-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        padding: 6px 8px;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--ink);
+        font: inherit;
+        font-size: 13px;
+        text-align: left;
+      }
+      .menu-item svg { flex: none; color: var(--muted); }
+
+      .dropdown {
+        height: 32px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 0 10px 0 12px;
+        border-radius: 4px;
+        background: var(--field);
+        color: var(--ink);
+        font-size: 13px;
+        white-space: nowrap;
+      }
+      .dropdown .chev { color: var(--muted); flex: none; }
+
+      .grid-table { table-layout: fixed; }
+      .grid-table th {
+        padding: 7px 13px;
+        color: var(--ink-2);
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0;
+        text-transform: none;
+        white-space: nowrap;
+      }
+      .grid-table td { padding: 7px 13px; vertical-align: middle; }
+      .grid-table th:last-child,
+      .grid-table td:last-child { padding-right: 13px; padding-left: 0; text-align: right; }
+      .grid-table tbody tr:last-child td { border-bottom: 0; }
+      .grid-cell { display: flex; align-items: center; gap: 10px; min-width: 0; }
+      .grid-tile {
+        width: 34px;
+        height: 34px;
+        flex: none;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1px;
+        border-radius: 8px;
+        background: var(--brand-soft);
+        color: var(--brand);
+        line-height: 1;
+      }
+      .grid-tile b { font-size: 13px; font-weight: 600; }
+      .grid-tile span { font-size: 8px; letter-spacing: 0.06em; text-transform: uppercase; }
+      .grid-name-line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+      .grid-name { font-size: 13px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+      a.grid-name { color: var(--brand); text-decoration: none; }
+      .grid-sub {
+        font-size: 12px;
+        color: var(--muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .grid-badge {
+        display: inline-flex;
+        align-items: center;
+        height: 18px;
+        padding: 0 7px;
+        border-radius: 9px;
+        background: var(--brand-soft);
+        color: var(--brand);
+        font-size: 10.5px;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+      .grid-badge.plain { background: var(--field); color: var(--ink-2); }
+      .grid-pill {
+        display: inline-flex;
+        align-items: center;
+        max-width: 160px;
+        height: 18px;
+        padding: 0 8px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        color: var(--ink-2);
+        font-size: 10.5px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .grid-att { display: flex; flex-direction: column; gap: 4px; min-width: 92px; }
+      .grid-att-text { font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+      .grid-att-track {
+        display: block;
+        height: 3px;
+        border-radius: 2px;
+        background: var(--hair);
+        overflow: hidden;
+      }
+      .grid-att-fill { display: block; height: 3px; border-radius: 2px; background: var(--brand); }
+      .grid-status {
+        display: inline-flex;
+        align-items: center;
+        height: 18px;
+        padding: 0 8px;
+        border-radius: 9px;
+        background: var(--ok-soft);
+        color: var(--ok);
+        font-size: 10.5px;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+      .grid-status.held { background: var(--brand-soft); color: var(--brand); }
+      .grid-status.cancelled { background: var(--bad-soft); color: var(--bad); }
+      .grid-open {
+        width: 26px;
+        height: 26px;
+        display: inline-grid;
+        place-items: center;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--muted);
+      }
+      .when-main { font-size: 12.5px; color: var(--ink); white-space: nowrap; }
+      .when-sub { font-size: 11px; color: var(--muted); white-space: nowrap; }
+      .foot-note { color: var(--muted); }
+      .panel { margin-bottom: 16px; }
+      .panel-foot.split {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 13px;
+        font-size: 11.5px;
+      }
+      .panel-note { padding: 8px 13px 0; margin: 0; font-size: 12px; color: var(--muted); }
+      .panel-verb { height: 26px; font-size: 12px; }
+
+      .kpis { margin-bottom: 16px; }
+      .kpi-label { font-size: 12.5px; line-height: 16px; color: var(--muted); }
+
+      .split-panels {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 16px;
+        align-items: stretch;
+      }
+      .split-panels .panel { display: flex; flex-direction: column; margin-bottom: 0; }
+      .split-panels .panel > .panel-foot { margin-top: auto; }
+
+      .hc-total { display: block; font-size: 13px; font-weight: 600; color: var(--ink); }
+      .hc-lanes { display: block; font-size: 11px; color: var(--muted); white-space: nowrap; }
+      .capture { display: block; font-size: 12.5px; color: var(--ink-2); }
+      .capture-note { display: block; font-size: 11px; color: var(--muted); }
+      tr.is-cancelled .capture { color: var(--bad); }
+      .dot {
+        width: 6px;
+        height: 6px;
+        display: inline-block;
+        margin-right: 6px;
+        border-radius: 50%;
+        background: var(--muted);
+        vertical-align: 1px;
+      }
+      .dot.live { background: var(--ok); }
+
+      .row-links { display: flex; align-items: center; justify-content: flex-end; gap: 2px; white-space: nowrap; }
+      .link-btn {
+        border: 0;
+        background: transparent;
+        color: var(--brand);
+        font: inherit;
+        font-size: 12px;
+        padding: 0 6px;
+      }
+      .link-btn + .link-btn { border-left: 1px solid var(--line); }
+      .link-btn:disabled { color: var(--muted); }
+      tr.is-cancelled { background: transparent; }
+      .activity-cancelled tr.is-cancelled { background: var(--bad-soft, #fdf3f2); }
+
+      /* A standalone event has no schedule and no summary tiles of its own: the summary, the KPI row
+         and the offerings panel replace them. */
+      .only-event { display: none; }
+      .activity-event .only-event { display: block; }
+      .activity-event .mock-title-row.only-event { display: flex; }
+      .activity-event .kpis.only-event { display: grid; }
+      .activity-event .only-series { display: none; }
+
+      .summary-body {
+        display: grid;
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+        gap: 24px;
+        padding: 16px 18px;
+      }
+      .summary-about h2 { margin: 0 0 6px; font-size: 13.5px; font-weight: 600; }
+      .summary-about p { margin: 0 0 10px; max-width: 640px; font-size: 13px; color: var(--ink-2); }
+      .summary-facts {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px 16px;
+        margin: 0;
+      }
+      .summary-facts div { display: flex; flex-direction: column; gap: 2px; }
+      .summary-facts dt { font-size: 11px; color: var(--muted); }
+      .summary-facts dd { margin: 0; font-size: 12.5px; color: var(--ink); }
+
+      /* The two dialogs the occurrence row opens. */
+      .scrim {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: rgba(0, 0, 0, 0.32);
+        z-index: 40;
+      }
+      .scrim[hidden] { display: none; }
+      .dialog { overflow: hidden; }
+      #hc-dialog { width: 760px; }
+      #import-dialog { width: 720px; }
+      .dialog-body { padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; }
+      .dialog-foot {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        padding: 14px 20px;
+        border-top: 1px solid var(--line);
+      }
+      /* The import commit pair is the panel's own footer inside the content; the dialog's action
+         row below it holds Close (the always-focusable dismiss the accessibility fix added). */
+      .import-commit { display: flex; justify-content: flex-end; gap: 8px; }
+      .hc-sub { margin: 0; color: var(--muted); font-size: 12.5px; }
+      .state-strip {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 9px 12px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--field);
+      }
+      .state-text { display: flex; align-items: center; font-size: 12.5px; color: var(--ink-2); }
+      .state-verb { height: 28px; font-size: 12.5px; }
+      .hc-group { margin: 0 0 6px; font-size: 12px; font-weight: 600; color: var(--ink-2); }
+      .hc-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+      .hc-chip {
+        height: 32px;
+        padding: 0 14px;
+        border: 1px solid var(--control-line);
+        border-radius: 16px;
+        background: var(--surface);
+        color: var(--ink-2);
+        font: inherit;
+        font-size: 13px;
+        white-space: nowrap;
+      }
+      .hc-chip.selected {
+        border-color: var(--brand);
+        background: var(--brand);
+        color: #fff;
+        font-weight: 600;
+      }
+      .hc-current { margin: 8px 0 0; font-size: 11.5px; color: var(--muted); }
+      .asof-row { display: flex; align-items: center; gap: 10px; }
+      .asof-row label { font-size: 12px; color: var(--ink-2); }
+      .asof-run { width: 190px; }
+      .hc-input {
+        display: block;
+        height: 32px;
+        padding: 0 10px;
+        border: 1px solid var(--control-line);
+        border-radius: 4px;
+        background: var(--surface);
+        font-size: 13px;
+        line-height: 30px;
+        color: var(--ink);
+      }
+      .hc-lane { padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+      .hc-lane-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 10px;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--ink);
+      }
+      .hc-lane-tag {
+        padding: 0 6px;
+        border-radius: 9px;
+        background: var(--brand-soft);
+        color: var(--brand);
+        font-size: 10px;
+        font-weight: 500;
+      }
+      .hc-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+      .hc-field { display: flex; flex-direction: column; gap: 6px; }
+      .hc-label { font-size: 12px; color: var(--ink-2); }
+      .hc-summary {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        padding: 8px 10px;
+        border-radius: 6px;
+        background: var(--field);
+      }
+      .hc-sum-label { font-size: 12px; color: var(--muted); }
+      .hc-sum-value { font-size: 20px; font-weight: 600; color: var(--ink); }
+      .hc-lane-note { margin: 10px 0 0; font-size: 11px; color: var(--muted); }
+      .hc-asof { margin: 0; font-size: 11.5px; color: var(--muted); }
+
+      .drop-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 12px; }
+      .drop-zone {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 18px 14px;
+        border: 1px dashed var(--control-line);
+        border-radius: 8px;
+        background: var(--field);
+        text-align: center;
+      }
+      .drop-zone svg { color: var(--muted); }
+      .drop-title { font-size: 13px; color: var(--ink); }
+      .drop-sub { font-size: 12px; color: var(--muted); }
+      .drop-browse { color: var(--brand); text-decoration: underline; }
+      .template-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 8px;
+        padding: 14px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+      }
+      .template-card .btn { align-self: flex-start; }
+      .template-note { font-size: 11.5px; color: var(--muted); }
+      .import-note { margin: 0; font-size: 12px; color: var(--muted); }
+      .import-note code { font-size: 11.5px; color: var(--ink-2); }
+      .ok-text { color: var(--ok); }
+/* The event detail, redrawn from the shipped EventDetailPage. The shell, panel, grid-table,
+         kpi and empty-panel classes come from the set stylesheet; only the shapes the shipped detail
+         adds are declared here, and each one is a place this drawing can drift from the build. */
+      .detail-toolbar { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+      .detail-toolbar .field { display: flex; flex-direction: column; gap: 3px; }
+      .detail-toolbar .field > span:first-child { font-size: 12px; color: var(--muted); }
+      .read-field {
+        display: flex;
+        align-items: center;
+        height: 30px;
+        padding: 0 7px;
+        border: 1px solid var(--control-line);
+        border-radius: 4px;
+        background: var(--surface);
+        color: var(--ink);
+        font-size: 13px;
+        white-space: nowrap;
+      }
+      .toolbar-hint { padding-bottom: 8px; font-size: 11.5px; color: var(--muted); }
+
+      .meta-card { margin-bottom: 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+
+      /* The event detail's Notifications summary card (AC-52): one status line, one line naming the plan
+         and its frozen pair, and the Open plan link as its only control. */
+      .notif-body { display: flex; flex-direction: column; gap: 6px; padding: 11px 13px; }
+      .notif-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink-2); }
+      .notif-line b { font-weight: 600; }
+      .meta-rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px 16px; }
+      .meta-row { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+      .meta-label { font-size: 11px; line-height: 14px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+      .meta-value { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 13px; color: var(--ink); }
+      .meta-desc { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+      .meta-desc p { margin: 4px 0 0; font-size: 13px; color: var(--ink-2); }
+
+      .notice { margin-bottom: 16px; padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--warn) 40%, var(--surface)); border-radius: 4px; background: var(--warn-soft); }
+      .notice b { display: block; margin-bottom: 2px; font-size: 12.5px; color: var(--ink); }
+      .notice p { margin: 0; font-size: 12.5px; color: var(--ink-2); }
+
+      /* The recurrence panel's two sub-tables share one panel header, as the build nests them. */
+      .sub-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 13px; border-bottom: 1px solid var(--hair); }
+      .sub-head h3 { margin: 0; font-size: 12.5px; font-weight: 600; }
+      .grid-table + .sub-head { border-top: 1px solid var(--line); }
+
+      /* One lane per counted mode: its label, its own buckets, its own correction. */
+      .lanes { display: flex; flex-direction: column; gap: 7px; }
+      .lane { display: flex; flex-direction: column; }
+      .lane-name { font-size: 12px; font-weight: 600; color: var(--ink); }
+      .lane-buckets { font-size: 11px; color: var(--muted); }
+      .lane-correct { align-self: flex-start; height: 16px; padding: 0; font-size: 11.5px; line-height: 16px; }
+      .lane-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; margin-top: 5px; }
+      .lane-actions .link-btn + .link-btn { border-left: 0; }
+      .lane-actions .link-btn:first-child { padding-left: 0; }
+      .counts-cell { display: flex; flex-direction: column; gap: 1px; font-size: 12px; color: var(--ink-2); }
+      .muted-12 { font-size: 12px; color: var(--muted); }
+      .empty-panel p + p { margin-top: 4px; }
+      .row-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; max-width: 210px; }
+      .row-actions .link-btn + .link-btn { border-left: 0; }
+      .row-reason { display: block; margin-top: 3px; font-size: 11.5px; color: var(--muted); }
+
+      /* FR-9a's destructive group opens at the separator; a disabled item stays readable. */
+      .menu-sep { height: 1px; margin: 4px 0; background: var(--line); }
+      .menu-item:disabled { color: var(--muted); }
+    </style>
+    <style>
+
+      /* ---- the two-column body (the set's .panels.wide-left idiom) ---- */
+      /* ed-grid, not detail-grid: mock.css already owns a detail-grid that restyles every bold run
+         inside it, and a wrapper named after it silently uppercases the page. */
+      .ed-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+      .detail-main { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+      .detail-rail { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+      /* The rail: a dashboard of four KPI tiles, two a row, then the Notifications and Offerings cards. */
+      /* The grid's window filter: presets, then the two fields the API reads, then the hint. */
+      .grid-filter { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 9px 13px; border-bottom: 1px solid var(--hair); }
+      .gf-label { font-size: 11px; color: var(--muted); }
+      .gf-seg { display: inline-flex; align-items: center; gap: 4px; }
+      .gf-seg .chip { height: 26px; padding: 0 10px; font-size: 11.5px; border: 1px solid var(--control-line); background: var(--surface); color: var(--ink-2); }
+      .gf-seg .chip.active { background: var(--field); border-color: var(--control-line); color: var(--ink); font-weight: 600; }
+      .gf-field { display: inline-flex; align-items: center; gap: 6px; }
+      .gf-hint { margin-left: auto; font-size: 11px; color: var(--muted); }
+      /* Status pills (owner, 2026-12-24): shrink-to-fit, never stretched across the cell, text
+         centred, semibold, with a 1 px border in the status colour. Row heights do not change. */
+      .grid-status {
+        display: inline-flex;
+        width: fit-content;
+        max-width: 8.5rem;
+        height: 18px;
+        padding: 0 8px;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        vertical-align: middle;
+        border: 1px solid currentColor;
+        font-weight: 600;
+      }
+      /* Inside a grid every status pill takes one width - the cap, or the cell when it is narrower - so
+         Held, Scheduled and Cancelled are exactly equal (owner, 2026-12-24). A lone header badge keeps
+         fit-to-text. */
+      .grid-table .grid-status { width: 8.5rem; max-width: 100%; white-space: nowrap; }
+      /* The event's own state, on the same pill. */
+      .grid-status.draft { background: var(--brand-soft); color: var(--brand); }
+      .grid-status.archived { background: var(--field); color: var(--ink-2); border-color: var(--control-line); }
+      .ed-rail-head { margin: 0 0 8px; font-size: 11px; line-height: 14px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+      .ed-dash { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      /* The tile set for a 150 px column: the set's KPI hierarchy (label, value, caption) at the sizes
+         two-up can hold, every line inside its own box and every tile the same height. */
+      .ed-dash .kpi { height: 98px; min-width: 0; overflow: hidden; display: flex; flex-direction: column; gap: 1px; padding: 9px 11px; }
+      .ed-dash .kpi-label { font-size: 11.5px; line-height: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .ed-dash .kpi-value { margin-top: auto; font-size: 16px; line-height: 21px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .ed-dash .kpi-value.attention { color: #c43501; }
+      .ed-dash .kpi-caption { font-size: 10.5px; line-height: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+      /* The identity's description, moved up beside the title (owner item 38/2). */
+      .mock-desc { margin: 6px 0 0; max-width: 760px; font-size: 13px; line-height: 19px; color: var(--ink-2); }
+      /* ---- the tab strip: the template editor's tabs, rule for rule ---- */
+      .panel-tabs { display: flex; align-items: stretch; gap: 2px; margin: 0 0 10px; border-bottom: 1px solid var(--line); }
+      .panel-tab { position: relative; display: inline-flex; align-items: baseline; gap: 7px; padding: 5px 10px 9px; border: 0; border-radius: 4px 4px 0 0; background: none; font: inherit; font-size: 13px; line-height: 18px; color: var(--muted); cursor: pointer; }
+      .panel-tab:hover { background: var(--field); }
+      .panel-tab .n { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+      .panel-tab.on { color: var(--ink); font-weight: 600; }
+      .panel-tab.on .n { color: var(--ink-2); font-weight: 400; }
+      .panel-tab.on::after { content: ''; position: absolute; left: 8px; right: 8px; bottom: -1px; height: 2px; background: var(--brand); }
+      .panel-pane[hidden] { display: none; }
+      /* ---- the compact headcount cell (owner item 53) ---- */
+      /* No header may spill into its neighbour at this width. */
+      /* A header breaks at its words rather than spilling or ellipsising. */
+      .grid-table th { white-space: normal; line-height: 15px; }
+      .occ-hc-block { display: block; }
+      .occ-hc-line { display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; white-space: nowrap; font-size: 11.5px; line-height: 16px; color: var(--ink-2); }
+      .occ-hc-line .dash { color: var(--muted); }
+      .occ-hc { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+      .occ-hc b { font-weight: 600; color: var(--ink); }
+      .occ-hc .split { color: var(--muted); font-variant-numeric: tabular-nums; }
+      .occ-hc .dot { color: var(--muted); }
+      .occ-i { width: 14px; height: 14px; display: inline-grid; place-items: center; border: 1px solid var(--control-line); border-radius: 50%; background: var(--surface); color: var(--muted); font-size: 9px; line-height: 1; cursor: help; }
+      .occ-link { background: none; border: 0; padding: 0; font: inherit; font-size: 12px; color: var(--brand); cursor: pointer; }
+      .occ-hc-line .occ-link { padding: 0; }
+      .occ-uncounted { font-size: 12px; color: var(--muted); }
+      /* An empty pane says what would be there rather than drawing an empty table. */
+      .pane-empty { padding: 18px 14px; text-align: center; }
+      .pane-empty p { margin: 0; font-size: 12.5px; color: var(--muted); }
+      .pane-empty p + p { margin-top: 3px; }
+      /* ---- the rail's compact offerings list ---- */
+      .rail-off { display: flex; flex-direction: column; }
+      .rail-off-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 7px 0; border-top: 1px solid var(--hair); font-size: 12px; }
+      .rail-off-row:first-child { border-top: 0; padding-top: 0; }
+      .rail-off-row .nm { font-weight: 600; color: var(--ink); }
+      .rail-off-row .mt { display: block; margin-top: 1px; color: var(--muted); font-size: 11px; line-height: 15px; }
+      .rail-off-row .act { align-self: center; }
+
+      /* The occurrence row's trailing menu (P-1 / RowActionsMenu). */
+      .occ-actions { position: relative; }
+      .occ-kebab {
+        width: 26px;
+        height: 26px;
+        display: inline-grid;
+        place-items: center;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--muted);
+      }
+      /* The trigger while its menu is open: Fluent's subtle button in its pressed state, with a hairline
+         so the open card is visibly tied to the row it belongs to (the P2 on 53). */
+      .occ-kebab[aria-expanded='true'] {
+        background: var(--field);
+        color: var(--ink);
+        box-shadow: inset 0 0 0 1px var(--control-line);
+      }
+      /* The row whose menu is open reads as the menu's owner. */
+      .grid-table tr.is-menu-open > td { background: var(--field); }
+      .occ-menu {
+        position: absolute;
+        top: 30px;
+        right: 0;
+        z-index: 6;
+        min-width: 196px;
+        padding: 4px;
+        border: 1px solid var(--control-line);
+        border-radius: 6px;
+        background: var(--surface);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+        text-align: left;
+      }
+      .occ-menu[hidden] { display: none; }
+      /* Fluent flips the popover when it would leave the viewport; a last-occurrence row's menu opens
+         upward for the same reason. */
+      .occ-menu.up { top: auto; bottom: 30px; }
+      .occ-menu button {
+        display: block;
+        width: 100%;
+        padding: 6px 8px;
+        border: 0;
+        border-radius: 4px;
+        background: none;
+        font: inherit;
+        font-size: 12.5px;
+        line-height: 18px;
+        color: var(--ink);
+        text-align: left;
+      }
+      .occ-menu button:disabled { color: var(--muted); }
+      .occ-menu .sep { height: 1px; margin: 4px 0; background: var(--line); }
+      /* The occurrence date is the row's navigation (owner 2026-12-24). */
+      .occ-date { color: var(--brand); text-decoration: none; }
+      /* A panel's own caption, under the rows. */
+      .occ-note { margin: 0; padding: 10px 13px; border-top: 1px solid var(--hair); font-size: 11.5px; line-height: 16px; color: var(--muted); }
+      .occ-note b { color: var(--ink-2); font-weight: 600; }
+      /* An open row menu is lifted out of the panel's and the scroller's clip. */
+      .occ-lift, .occ-lift .table-scroll { overflow: visible; }
+      .occ-scope { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 13px; border-bottom: 1px solid var(--hair); font-size: 12.5px; color: var(--ink-2); }
+      .occ-scope .who { margin-left: auto; color: var(--muted); font-size: 11.5px; }
+      .occ-count { margin: 0; padding: 9px 11px; border: 1px solid var(--line); border-radius: 6px; background: var(--field); font-size: 12.5px; line-height: 18px; color: var(--ink-2); }
+      .occ-count b { color: var(--ink); font-weight: 600; }
+      .occ-count span.chans { display: block; margin-top: 3px; color: var(--muted); }
+      .occ-count.quiet { border-color: var(--control-line); background: var(--canvas); }
+      .occ-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .occ-strip { display: flex; align-items: center; gap: 10px; padding: 8px 11px; border: 1px solid var(--line); border-radius: 6px; background: var(--field); font-size: 12.5px; color: var(--ink-2); }
+      .occ-strip .grow { min-width: 0; }
+      .occ-strip .verb { margin-left: auto; flex: none; }
+      .occ-choice { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .occ-choice .chip { height: 30px; padding: 0 12px; }
+      .occ-count-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 4px 0 0; font-size: 11.5px; color: var(--muted); }
+      .occ-check { display: flex; align-items: flex-start; gap: 8px; font-size: 12.5px; line-height: 18px; color: var(--ink-2); }
+      .cbox { display: inline-grid; place-items: center; width: 16px; height: 16px; border: 1px solid var(--control-line); border-radius: 4px; background: var(--surface); color: transparent; flex: none; }
+      .cbox.on { border-color: var(--brand); background: var(--brand); color: #fff; }
+      .occ-check .cbox { margin-top: 2px; }
+      .occ-check small { display: block; margin-top: 2px; color: var(--muted); font-size: 11.5px; line-height: 16px; }
+      .occ-reason { display: block; margin-top: 2px; font-size: 11.5px; color: var(--muted); }
+      .occ-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; }
+      .dlg-field { display: flex; flex-direction: column; gap: 4px; }
+      .dlg-field label { font-size: 12.5px; font-weight: 600; color: var(--ink); }
+      .dlg-field label .req { color: var(--bad); }
+      .dlg-input, .dlg-textarea { width: 100%; border: 1px solid var(--control-line); border-radius: 4px; background: var(--field); color: var(--ink); font: inherit; font-size: 12.5px; }
+      .dlg-input { height: 32px; padding: 0 10px; }
+      .dlg-textarea { min-height: 58px; padding: 8px 10px; resize: vertical; line-height: 18px; }
+      .dlg-input::placeholder, .dlg-textarea::placeholder { color: var(--muted); }
+      .dlg-hint { margin: 0; font-size: 11.5px; line-height: 16px; color: var(--muted); }
+      .dlg-hint b { color: var(--ink-2); font-weight: 600; }
+      .dlg-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; }
+      .dropzone { display: flex; align-items: center; gap: 12px; padding: 10px 13px; border: 1px dashed var(--control-line); border-radius: 8px; background: var(--field); }
+      .dropzone .dz-icon { color: var(--muted); flex: none; }
+      .dropzone .dz-title { display: block; font-size: 12.5px; color: var(--ink); }
+      .dropzone .dz-sub { display: block; margin-top: 2px; font-size: 11.5px; line-height: 15px; color: var(--muted); }
+      .dropzone .dz-browse { color: var(--brand); text-decoration: underline; }
+      /* Verified anonymous access (owner mock feedback 2026-12-25): the flag is a read-only badge on the
+         row and a checkbox in the item's own dialog; the code panel states its code as a mask. */
+      .occ-warn { margin: 0; padding: 8px 12px; border-bottom: 1px solid var(--hair); background: var(--warn-soft); font-size: 12px; line-height: 17px; color: var(--ink-2); }
+      .occ-warn b { color: var(--ink); font-weight: 600; }
+      .access-panel { margin: 12px 0 0; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+      .access-head { display: flex; align-items: center; gap: 10px; padding: 6px 12px; border-bottom: 1px solid var(--hair); }
+      .access-head h3 { margin: 0; font-size: 13px; font-weight: 600; color: var(--ink); }
+      .access-head .verb { margin-left: auto; }
+      .access-body { display: flex; flex-direction: column; gap: 7px; padding: 9px 12px 11px; }
+      .access-copy { margin: 0; font-size: 12px; line-height: 17px; color: var(--ink-2); }
+      .access-copy b { color: var(--ink); font-weight: 600; }
+      .access-facts { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--ink-2); }
+      .access-facts .sep { color: var(--hair); }
+      .access-facts .acts { margin-left: auto; display: flex; gap: 8px; }
+      .access-none { font-size: 12px; color: var(--muted); }
+      .access-code-box { display: flex; align-items: center; gap: 14px; padding: 10px 12px; border: 1px solid var(--control-line); border-radius: 6px; background: var(--field); }
+      .access-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 26px; line-height: 32px; letter-spacing: 0.16em; font-weight: 600; color: var(--ink); }
+      .access-code-box .btn { margin-left: auto; }
+      .access-mask { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; letter-spacing: 0.06em; color: var(--ink-2); }
+      .access-hint { margin: 0; font-size: 11.5px; line-height: 16px; color: var(--muted); }
+      .access-hint b { color: var(--ink-2); font-weight: 600; }
+      .access-flag { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--canvas); }
+      .access-flag .occ-warn { margin: 0; padding: 0; border: 0; background: none; font-size: 11.5px; line-height: 16px; color: var(--muted); }
+      .access-flag .occ-warn b { color: var(--ink-2); }
+      .access-codes-table { margin-top: 2px; }
+      .access-codes-table td { vertical-align: top; }
+      .access-codes-table .grid-status { width: auto; max-width: 100%; }
+      .access-codes-table th { white-space: nowrap; }
+
+    </style>
+  </head>
+  <body data-state="event-detail">
+    <header class="top">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">
+          <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2.5 4.2c2.4-1.1 4.6-1.1 7.5 0v11.6c-2.9-1.1-5.1-1.1-7.5 0V4.2Z" />
+            <path d="M17.5 4.2c-2.4-1.1-4.6-1.1-7.5 0v11.6c2.9-1.1 5.1-1.1 7.5 0V4.2Z" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <b>Church Register</b>
+          <small>Member registrations</small>
+        </div>
+      </div>
+      <nav class="nav">
+        <a href="#">Members</a>
+        <a href="#" class="active">Events</a>
+        <a href="#">Notifications</a>
+        <a href="#">Imports</a>
+        <a href="#">Shepherding</a>
+        <a href="#">USSD</a>
+        <a href="#">Admin</a>
+      </nav>
+      <div class="account"><span class="avatar">AM</span></div>
+    </header>
+
+    <div class="body">
+      <aside class="side">
+        <div class="side-head">
+          <div class="side-title"><span>Section</span><b>Events</b></div>
+          <button class="side-toggle" aria-label="Collapse sidebar">
+            <svg
+              viewBox="0 0 16 16"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="2.5" y="3.5" width="11" height="9" rx="1.5" />
+              <path d="M6.5 3.5v9" />
+              <path d="M9.6 6.7 8.4 8l1.2 1.3" />
+            </svg>
+          </button>
+        </div>
+        <nav class="side-nav" aria-label="Events submenu">
+            <a href="#" class="active">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="3.2" width="12" height="10.4" rx="1.4" />
+                <path d="M2 6.4h12M5.4 2v2.4M10.6 2v2.4" />
+              </svg>
+              Events
+            </a>
+            <a href="#">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2.2 11.4V5.6a1.2 1.2 0 0 1 1.2-1.2h3l1.4 1.8h4.8a1.2 1.2 0 0 1 1.2 1.2v4a1.2 1.2 0 0 1-1.2 1.2H3.4a1.2 1.2 0 0 1-1.2-1.2Z" />
+              </svg>
+              Offerings
+            </a>
+          </nav>
+        <div class="side-foot">
+          <div class="foot-block">
+            <p class="foot-label">Date and time</p>
+            <button class="date-trigger" aria-label="Date and time format">
+          <svg
+            viewBox="0 0 20 20"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.1"
+            aria-hidden="true"
+          >
+            <circle cx="10" cy="10" r="5.1" />
+            <circle cx="10" cy="10" r="2.1" />
+            <g fill="currentColor" stroke="none">
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(45 10 10)" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(90 10 10)" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(135 10 10)" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(180 10 10)" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(225 10 10)" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(270 10 10)" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(315 10 10)" />
+            </g>
+          </svg>
+              <span>Day Month Year · 24-hour</span>
+              <svg
+                class="chev"
+                viewBox="0 0 12 12"
+                width="12"
+                height="12"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.1"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m2.6 4.3 3.4 3.5 3.4-3.5" />
+              </svg>
+            </button>
+          </div>
+          <div class="foot-block">
+            <p class="foot-label">Appearance</p>
+            <div class="foot-row">
+              <span class="select-mini">Fluent
+                <svg
+                class="chev"
+                viewBox="0 0 12 12"
+                width="12"
+                height="12"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.1"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m2.6 4.3 3.4 3.5 3.4-3.5" />
+              </svg>
+              </span>
+              <span class="switch"></span>
+              <span class="switch-label">Dark</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+<main class="mock-page" data-state="event-detail">
+        <div class="mock-head">
+          <div class="mock-head-main">
+            <div class="crumb">Events / Sunday Evening Service</div>
+            <h1 class="mock-title">Sunday Evening Service</h1>
+            
+            <p class="mock-desc">The evening gathering: worship, the word and the week’s notices.</p>
+          </div>
+          <div class="head-controls">
+            <button class="icon-btn" aria-label="Refresh">
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7" /><path d="M13 2.6V5h-2.4" /></svg>
+            </button>
+            <button class="btn">
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 8h-9" /><path d="M7 4.5 3.5 8 7 11.5" /></svg>
+              Back to events
+            </button>
+            <div class="actions-wrap">
+              <button class="btn menu-trigger" aria-haspopup="menu" aria-expanded="false">Actions <svg class="chev" viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.6 4.3 3.4 3.5 3.4-3.5" /></svg></button>
+              <div class="menu" role="menu" aria-label="Actions" hidden>
+                <button class="menu-item" role="menuitem">Edit</button>
+                <div class="menu-sep" role="separator"></div>
+                <button class="menu-item" role="menuitem">Archive</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <section class="meta-card" aria-label="Event details">
+          <div class="meta-rows">
+            <div class="meta-row"><span class="meta-label">Event number</span><span class="meta-value">EVT-2026-032</span></div>
+            <div class="meta-row"><span class="meta-label">Audience</span><span class="meta-value">Everyone · Active members of the register</span></div>
+            <div class="meta-row"><span class="meta-label">Ministry</span><span class="meta-value">—</span></div>
+            <div class="meta-row"><span class="meta-label">Timezone</span><span class="meta-value">Africa/Accra</span></div>
+            <div class="meta-row"><span class="meta-label">Venue</span><span class="meta-value"><span class="grid-badge">Auditorium</span> Main Auditorium</span></div>
+            <div class="meta-row"><span class="meta-label">Status</span><span class="meta-value"><span class="grid-status">Active</span></span></div>
+            <div class="meta-row"><span class="meta-label">Dates</span><span class="meta-value">6 Dec 2026 – 20 Dec 2026</span></div>
+            <div class="meta-row"><span class="meta-label">Times</span><span class="meta-value">17:30–19:30 · Africa/Accra</span></div>
+            <div class="meta-row"><span class="meta-label">Offerings</span><span class="meta-value">1 offering</span></div>
+          </div>
+        </section>
+
+        <div class="panels wide-left ed-grid">
+          <div class="detail-main">
+            <section class="panel" aria-label="Event detail">
+          <div class="panel-tabs" role="tablist" aria-label="Event detail">
+            <button class="panel-tab" role="tab" id="tab-occurrences" aria-controls="pane-occurrences" aria-selected="false">Occurrences<span class="n">3</span></button>
+            <button class="panel-tab" role="tab" id="tab-sub" aria-controls="pane-sub" aria-selected="false">Sub-activities<span class="n">2</span></button>
+            <button class="panel-tab on" role="tab" id="tab-media" aria-controls="pane-media" aria-selected="true">Media<span class="n">4</span></button>
+            <button class="panel-tab" role="tab" id="tab-offerings" aria-controls="pane-offerings" aria-selected="false">Offerings<span class="n">1</span></button>
+            <button class="panel-tab" role="tab" id="tab-recurrence" aria-controls="pane-recurrence" aria-selected="false">Recurrence<span class="n">1</span></button>
+          </div>
+          <div class="panel-pane" id="pane-occurrences" role="tabpanel" aria-labelledby="tab-occurrences" hidden>
+            <div class="grid-filter" role="group" aria-label="Occurrence window">
+              <div class="gf-seg" role="group" aria-label="Preset window">
+                <button class="chip" aria-pressed="false">Next 30</button>
+                <button class="chip" aria-pressed="false">Next 60</button>
+                <button class="chip active" aria-pressed="true">Next 90</button>
+              </div>
+              <span class="gf-field"><span class="gf-label">From</span><span class="read-field">6 Dec 2026</span></span>
+              <span class="gf-field"><span class="gf-label">To</span><span class="read-field">20 Dec 2026</span></span>
+              <span class="gf-hint">UTC dates · today is 13 Dec 2026 · Africa/Accra</span>
+            </div>
+            <div class="table-scroll">
+            <table class="grid-table" aria-label="Event occurrences">
+              <colgroup>
+                <col style="width: 13%" /><col style="width: 14%" /><col style="width: 9%" />
+                <col style="width: 30%" /><col style="width: 11%" /><col style="width: 8%" />
+                <col style="width: 7%" /><col style="width: 8%" />
+              </colgroup>
+              <thead>
+                <tr>
+                  <th>Date</th><th>Status</th><th>Capture</th><th>Headcount</th>
+                  <th>Present / Roster</th><th>Imported</th><th>Source</th>
+                  <th><span class="sr-only">Action</span></th>
+                </tr>
+              </thead>
+              <tbody>
+              <tr>
+                <td><a class="occ-date" href="#/events/evt-2026-032/occurrences/2026-12-06" aria-label="View attendance rows for 6 Dec 2026">6 Dec 2026</a></td>
+                <td><div class="counts-cell"><span class="grid-status ">Held</span><span class="when-sub">Opened · 17:31</span></div></td>
+                <td><span class="muted-12">End of session · 6 Dec 19:47</span></td>
+                <td><div class="occ-hc-block">
+                  <div class="occ-hc-line"><b>Evening service</b><span class="dash">—</span><span class="split">Men 41 · Women 50</span><span class="occ-i" role="img" aria-label="Evening service men 41 · women 50" title="Evening service men 41 · women 50">i</span></div>
+                  <div class="occ-hc-line"><b>Visitors</b><span class="dash">—</span><span class="split">Men 3 · Women 2</span><span class="occ-i" role="img" aria-label="Visitor men 3 · Visitor women 2" title="Visitor men 3 · Visitor women 2">i</span></div>
+                  <div class="occ-hc-line"><button class="occ-link">Correct</button></div>
+                </div></td>
+                <td><div class="counts-cell"><span>96 present</span><span>Roster 118</span></div></td>
+                <td>96</td>
+                <td>Import</td>
+                <td><div class="occ-actions">
+                <button class="occ-kebab" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for 6 Dec 2026"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="3.4" cy="8" r="1.15" /><circle cx="8" cy="8" r="1.15" /><circle cx="12.6" cy="8" r="1.15" /></svg></button>
+                <div class="occ-menu" role="menu" aria-label="More actions for 6 Dec 2026" hidden>
+              <button role="menuitem">Void opening</button>
+              <button role="menuitem">Sub-activities</button>
+              <button role="menuitem">Media</button>
+              <div class="sep" role="separator"></div>
+              <button role="menuitem">Cancel</button>
+                </div>
+              </div></td>
+              </tr>
+              <tr>
+                <td><a class="occ-date" href="#/events/evt-2026-032/occurrences/2026-12-13" aria-label="View attendance rows for 13 Dec 2026">13 Dec 2026</a></td>
+                <td><div class="counts-cell"><span class="grid-status held">Scheduled</span></div></td>
+                <td><span class="muted-12">No capture yet</span></td>
+                <td><div class="occ-uncounted">Not counted</div>
+                  <div class="lane-actions"><button class="link-btn">Record headcount</button><button class="link-btn">Import</button></div></td>
+                <td><div class="counts-cell"><span>0 present</span><span>Roster 118</span></div></td>
+                <td>0</td>
+                <td>None</td>
+                <td><div class="occ-actions">
+                <button class="occ-kebab" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for 13 Dec 2026"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="3.4" cy="8" r="1.15" /><circle cx="8" cy="8" r="1.15" /><circle cx="12.6" cy="8" r="1.15" /></svg></button>
+                <div class="occ-menu" role="menu" aria-label="More actions for 13 Dec 2026" hidden>
+              <button role="menuitem">Mark opened</button>
+              <button role="menuitem">Sub-activities</button>
+              <button role="menuitem">Media</button>
+              <div class="sep" role="separator"></div>
+              <button role="menuitem">Cancel</button>
+                </div>
+              </div></td>
+              </tr>
+              <tr>
+                <td><a class="occ-date" href="#/events/evt-2026-032/occurrences/2026-12-20" aria-label="View attendance rows for 20 Dec 2026">20 Dec 2026</a></td>
+                <td><div class="counts-cell"><span class="grid-status held">Scheduled</span><span class="when-sub">Opens · 17:30</span></div></td>
+                <td><span class="muted-12">No capture yet</span></td>
+                <td><div class="occ-uncounted">Not counted</div>
+                  <div class="lane-actions"><button class="link-btn">Record headcount</button><button class="link-btn">Import</button></div></td>
+                <td><div class="counts-cell"><span>0 present</span><span>Roster 118</span></div></td>
+                <td>0</td>
+                <td>None</td>
+                <td><div class="occ-actions">
+                <button class="occ-kebab" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for 20 Dec 2026"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="3.4" cy="8" r="1.15" /><circle cx="8" cy="8" r="1.15" /><circle cx="12.6" cy="8" r="1.15" /></svg></button>
+                <div class="occ-menu" role="menu" aria-label="More actions for 20 Dec 2026" hidden>
+              <button role="menuitem">Scheduled open</button>
+              <button role="menuitem">Sub-activities</button>
+              <button role="menuitem">Media</button>
+              <div class="sep" role="separator"></div>
+              <button role="menuitem">Cancel</button>
+                </div>
+              </div></td>
+              </tr>
+              </tbody>
+            </table>
+            </div>
+            <p class="occ-note"><b>Mark opened</b> is offered on today’s occurrence only, <b>Scheduled open</b> takes a future instant you set, and the <b>Opened</b> marker is an officer’s append-only fact — live stays clock-derived and <b>End of session</b> is still the only close. Every row’s verbs are in its trailing menu; the date opens the attendance rows.</p>
+          </div>
+          <div class="panel-pane" id="pane-sub" role="tabpanel" aria-labelledby="tab-sub" hidden>
+            <div class="occ-scope">
+              <span><b>Sun 13 Dec 2026</b> · 17:30–19:30 · Main Auditorium</span>
+              <span class="who">the venue is inherited from the occurrence</span>
+              <button class="btn panel-verb">Add sub-activity</button>
+            </div>
+            <div class="table-scroll">
+              <table class="grid-table" aria-label="Sub-activities of this occurrence">
+                <colgroup><col style="width: 30%" /><col style="width: 10%" /><col style="width: 10%" /><col style="width: 22%" /><col style="width: 12%" /><col style="width: 16%" /></colgroup>
+                <thead><tr><th>Sub-activity</th><th>Starts</th><th>Ends</th><th>Venue</th><th>Status</th><th><span class="sr-only">Action</span></th></tr></thead>
+                <tbody>
+                <tr>
+                  <td><span class="grid-name">Bible study</span></td>
+                  <td>18:00</td>
+                  <td>19:00</td>
+                  <td><span class="muted-12">Main Auditorium · inherited</span></td>
+                  <td><span class="grid-status">Scheduled</span></td>
+                  <td><div class="row-actions"><button class="link-btn">Edit</button><button class="link-btn">Cancel</button></div></td>
+                </tr>
+                <tr>
+                  <td><span class="grid-name">Sermon</span><span class="occ-reason">Cancelled: the preacher was delayed from the morning service.</span></td>
+                  <td>19:00</td>
+                  <td>—</td>
+                  <td><span class="muted-12">Main Auditorium · inherited</span></td>
+                  <td><span class="grid-status cancelled">Cancelled</span></td>
+                  <td></td>
+                </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="occ-note">Each start fires <b>activity_start</b> on the tick, within 15 minutes of it. A cancelled row is kept, never deleted; no automatic notice tells members of a move or a cancellation.</p>
+          </div>
+          <div class="panel-pane" id="pane-media" role="tabpanel" aria-labelledby="tab-media">
+            <div class="occ-scope">
+              <span><b>Sun 13 Dec 2026</b> · 17:30–19:30 · Main Auditorium</span>
+              <span class="who">served at one capability URL each · every row’s verbs are in its trailing menu</span>
+              <button class="btn panel-verb">Add media</button>
+            </div>
+            <p class="occ-warn"><b>Allow verified anonymous access</b> — off by default. An allowed item is reachable from this occurrence's event access code and <b>stays shareable by anyone who holds its link</b>, so it must not contain member personal data.</p>
+            <div class="table-scroll">
+              <table class="grid-table" aria-label="Occurrence media">
+                <colgroup><col style="width: 21%" /><col style="width: 9%" /><col style="width: 12%" /><col style="width: 14%" /><col style="width: 11%" /><col style="width: 5%" /><col style="width: 16%" /><col style="width: 12%" /></colgroup>
+                <thead><tr><th>Item</th><th>Type</th><th>Status</th><th>Posted</th><th>Visible until</th><th>Rev</th><th>Verified access</th><th><span class="sr-only">Action</span></th></tr></thead>
+                <tbody>
+                <tr>
+                  <td><div class="occ-stack"><span class="grid-name">Watch the evening service</span><span class="when-sub">Occurrence · link</span></div></td>
+                  <td><div class="occ-stack"><span class="grid-badge plain">Link</span></div></td>
+                  <td><div class="occ-stack"><span class="grid-status ">Live</span><span class="when-sub">13 Dec 17:35</span></div></td>
+                  <td>13 Dec 2026, 17:35</td>
+                  <td>—</td>
+                  <td class="dlg-mono">r2</td>
+                  <td><span class="grid-badge accent">Allowed</span></td>
+                  <td><div class="occ-actions">
+                <button class="occ-kebab" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for Watch the evening service"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="3.4" cy="8" r="1.15" /><circle cx="8" cy="8" r="1.15" /><circle cx="12.6" cy="8" r="1.15" /></svg></button>
+                <div class="occ-menu" role="menu" aria-label="More actions for Watch the evening service" hidden>
+              <button role="menuitem">Edit media…</button>
+              <button role="menuitem">Replace…</button>
+              <div class="sep" role="separator"></div>
+              <button role="menuitem">Stop sharing</button>
+                </div>
+              </div></td>
+                </tr>
+                <tr>
+                  <td><div class="occ-stack"><span class="grid-name">Bible study notes — Week 3</span><span class="when-sub">Bible study · PDF</span></div></td>
+                  <td><div class="occ-stack"><span class="grid-badge plain">PDF</span><span class="when-sub">96 KB</span></div></td>
+                  <td><div class="occ-stack"><span class="grid-status ">Live</span><span class="when-sub">13 Dec 18:04</span></div></td>
+                  <td>13 Dec 2026, 18:04</td>
+                  <td>20 Dec 2026</td>
+                  <td class="dlg-mono">r1</td>
+                  <td><span class="grid-badge accent">Allowed</span></td>
+                  <td><div class="occ-actions">
+                <button class="occ-kebab" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for Bible study notes — Week 3"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="3.4" cy="8" r="1.15" /><circle cx="8" cy="8" r="1.15" /><circle cx="12.6" cy="8" r="1.15" /></svg></button>
+                <div class="occ-menu" role="menu" aria-label="More actions for Bible study notes — Week 3" hidden>
+              <button role="menuitem">Edit media…</button>
+              <button role="menuitem">Replace…</button>
+              <div class="sep" role="separator"></div>
+              <button role="menuitem">Stop sharing</button>
+                </div>
+              </div></td>
+                </tr>
+                <tr>
+                  <td><div class="occ-stack"><span class="grid-name">Order of service</span><span class="when-sub">Occurrence · PDF</span></div></td>
+                  <td><div class="occ-stack"><span class="grid-badge plain">PDF</span><span class="when-sub">214 KB</span></div></td>
+                  <td><div class="occ-stack"><span class="grid-status held">Draft</span><span class="when-sub">never posted</span></div></td>
+                  <td>—</td>
+                  <td>—</td>
+                  <td class="dlg-mono">r1</td>
+                  <td><span class="muted-12">Off</span></td>
+                  <td><div class="occ-actions">
+                <button class="occ-kebab" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for Order of service"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="3.4" cy="8" r="1.15" /><circle cx="8" cy="8" r="1.15" /><circle cx="12.6" cy="8" r="1.15" /></svg></button>
+                <div class="occ-menu" role="menu" aria-label="More actions for Order of service" hidden>
+              <button role="menuitem">Post live…</button>
+              <button role="menuitem">Edit media…</button>
+              <button role="menuitem">Replace…</button>
+                </div>
+              </div></td>
+                </tr>
+                <tr>
+                  <td><div class="occ-stack"><span class="grid-name">Last week's stream</span><span class="when-sub">Occurrence · link</span></div></td>
+                  <td><div class="occ-stack"><span class="grid-badge plain">Link</span></div></td>
+                  <td><div class="occ-stack"><span class="grid-status cancelled">Ended</span><span class="when-sub">ended 12 Dec</span></div></td>
+                  <td>6 Dec 2026, 17:32</td>
+                  <td>—</td>
+                  <td class="dlg-mono">r1</td>
+                  <td><span class="muted-12">read-only</span></td>
+                  <td><span class="muted-12">Reason: stale link</span></td>
+                </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="occ-note">A posted item fires <b>media_posted</b> once; editing or replacing it does not send again. <b>Stop sharing</b> removes it from member views at once and its link answers <b>404</b> — the item and its history stay.</p>
+            <section class="access-panel" aria-label="Event access code">
+              <div class="access-head">
+                <h3>Event access code</h3>
+                <span class="grid-status">Active</span><span class="muted-12">expires 13 Dec 2026, 19:30</span>
+                <button class="btn panel-verb verb">Issue code</button>
+              </div>
+              <div class="access-body">
+                <p class="access-copy">One shared six-digit code for this occurrence, <b>shown once</b> at issue and never listed again — the record keeps a hint (two digits, a mask, the last digit) and a hash, never the code itself. An anonymous caller enters it from <b>5 Event access</b> and sees only this occurrence's scheduled sub-activities and the media allowed above; announce it at the venue.</p>
+                <div class="access-facts"><span>Code <span class="access-mask">48***1</span></span><span class="sep">·</span><span><b>37</b> redemptions</span><span class="sep">·</span><span>last 13 Dec 2026, 17:41</span><span class="sep">·</span><span>issued 13 Dec 2026, 17:30 by Ama Mensah</span><span class="acts"><button class="link-btn">View all codes</button><button class="link-btn">Void</button></span></div>
+                <p class="access-hint">Redemptions count successful code entries: the same person entering the code again in a new session counts again, so 37 is not 37 people.</p>
+              </div>
+            </section>
+          </div>
+          <div class="panel-pane" id="pane-offerings" role="tabpanel" aria-labelledby="tab-offerings" hidden>
+            <div class="occ-scope">
+              <span><b>Attached offerings</b> · counted on the date they are given</span>
+              <span class="who">1 attached</span>
+              <button class="btn panel-verb">Attach offering</button>
+            </div>
+            <div class="table-scroll">
+              <table class="grid-table" aria-label="Offerings attached to this event">
+                <colgroup><col style="width: 28%" /><col style="width: 12%" /><col style="width: 12%" /><col style="width: 16%" /><col style="width: 14%" /><col style="width: 18%" /></colgroup>
+                <thead><tr><th>Offering</th><th>Kind</th><th>Terms</th><th>Available until</th><th>State</th><th><span class="sr-only">Action</span></th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td><span class="grid-name">Evening offering</span></td>
+                    <td>Freewill</td>
+                    <td>v1</td>
+                    <td>20 Dec 2026</td>
+                    <td><span class="grid-status">Active</span></td>
+                    <td><div class="row-actions"><button class="link-btn">View terms</button></div></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel-pane" id="pane-recurrence" role="tabpanel" aria-labelledby="tab-recurrence" hidden>
+            <div class="sub-head" style="border-top:0"><h3>Schedule versions</h3><button class="btn panel-verb">Add schedule version</button></div>
+            <div class="table-scroll">
+              <table class="grid-table" aria-label="Schedule versions">
+                <colgroup><col style="width: 26%" /><col style="width: 44%" /><col style="width: 30%" /></colgroup>
+                <thead><tr><th>Effective from</th><th>Schedule</th><th>Ends on</th></tr></thead>
+                <tbody>
+                  <tr><td>7 Jun 2026</td><td>Weekly on Sunday</td><td>No end date</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="sub-head"><h3>Exceptions</h3><button class="btn panel-verb">Add exception</button></div>
+            <div class="table-scroll">
+              <table class="grid-table" aria-label="Exceptions">
+                <colgroup><col style="width: 24%" /><col style="width: 16%" /><col style="width: 44%" /><col style="width: 16%" /></colgroup>
+                <thead><tr><th>Date</th><th>Kind</th><th>Note</th><th><span class="sr-only">Action</span></th></tr></thead>
+                <tbody>
+
+                </tbody>
+              </table>
+            </div>
+            <p class="occ-note">One schedule version, no exception. An occurrence is cancelled from its own row, and the exception lands here.</p>
+          </div>
+            </section>
+          </div>
+          <aside class="detail-rail" aria-label="Event facts">
+          <section class="ed-rail-dash" aria-label="Event summary">
+            <div class="ed-dash">
+              <div class="kpi"><div class="kpi-label">Next occurrence</div><div class="kpi-value">20 Dec 2026</div><div class="kpi-caption">From today, up to 90 days</div></div>
+              <div class="kpi"><div class="kpi-label">Occurrences</div><div class="kpi-value">3</div><div class="kpi-caption">in this window</div></div>
+              <div class="kpi"><div class="kpi-label">Attendance</div><div class="kpi-value">81%</div><div class="kpi-caption">96 present · Roster 118 on 6 Dec 2026</div></div>
+              <div class="kpi"><div class="kpi-label">Offerings</div><div class="kpi-value">1</div><div class="kpi-caption">GHS 2,140.00 paid this window</div></div>
+            </div>
+          </section>
+
+        <section class="panel" aria-label="Notifications">
+          <div class="panel-head">
+            <h2>Notifications</h2>
+            <span class="meta">active · plan r1</span>
+          </div>
+          <div class="notif-body">
+            <div class="notif-line"><span class="grid-badge">In force</span><span>since <b>2 Dec 2026</b> · next send <b>19 Dec 2026, 09:00</b></span></div>
+            <div class="notif-line"><span>Sunday announcement · <b>r8 frozen</b></span><span class="grid-badge plain">4 slots · 3 triggers</span></div>
+            <p class="import-note">The event owns the plan; the template owns the words. The frozen revision carries the three trigger kinds beside its slots.</p>
+          </div>
+          <div class="panel-foot"><button class="link-btn">Open plan</button></div>
+        </section>
+
+          </aside>
+        </div>
+        </main>
+    <div class="scrim" role="presentation">
+      <div class="dialog" id="occ-dialog" role="dialog" aria-modal="true" aria-labelledby="access-code-issued-title" style="width: 540px">
+        <div class="dialog-head">
+          <h2 id="access-code-issued-title">Event access code issued</h2>
+          <button class="dialog-close" aria-label="Close">&times;</button>
+        </div>
+        <div class="dialog-body">
+          <p class="dialog-context">Sunday Evening Service · Sun 13 Dec 2026 · 17:30–19:30 · Main Auditorium.</p>
+          <div class="access-code-box"><span class="access-code" aria-label="Event access code 482911">482911</span><button class="btn">Copy</button></div>
+          <p class="dlg-hint"><b>Shown once.</b> Closing this dialog is the end of it: the code cannot be listed, looked up or recovered — the record keeps its hint <b>48***1</b> and a hash. If it is lost, void it and issue a new code.</p>
+          <div class="occ-count"><b>Announce it at the venue</b> — a screen, a notice or by word. Nothing is sent by SMS, WhatsApp or email to an anonymous caller, and using the code records no attendance, headcount or member.</div>
+          <p class="dlg-hint">Active from now until <b>13 Dec 2026, 19:30</b>, the occurrence's end. Issuing it voided the active code from 12 Dec 2026, which stays in the history as superseded.</p>
+        </div>
+        <div class="dialog-foot">
+          
+          <button class="btn primary">Done</button>
+        </div>
+      </div>
+    </div>    </div>
+  </body>
+</html>

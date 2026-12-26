@@ -3911,7 +3911,21 @@
           "version": 15,
           "at": "2026-12-24",
           "sha256": "dbd12a711641f01af26da6370b28887081d99501ba707e60e6b287140aaf1c61",
-          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the Media tab is selected, after Sub-activities, and its statuses read Draft / Live / Ended with the verb Stop sharing"
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the Media tab is selected, after Sub-activities, and its statuses read Draft / Live / Ended with the verb Stop sharing",
+          "archived": "mockups/_archive/v2-events/47-occurrence-media-v15.png"
+        },
+        {
+          "version": 16,
+          "at": "2026-12-25",
+          "sha256": "732b5e93e2fc936f82c57cbfe6ee0c6a3342077f94dcb30c7dae9beffc70e5d4",
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the Media tab gains the per-item Allow verified anonymous access control (off by default, read-only on the ended row), its shareable-by-link warning, and the occurrence-level Event access code panel in its not-issued state",
+          "archived": "mockups/_archive/v2-events/47-occurrence-media-v16.png"
+        },
+        {
+          "version": 17,
+          "at": "2026-12-25",
+          "sha256": "4b290301a8170f2055d8f014451d4303272228573d16f5c07961f18dc80d6b83",
+          "change": "re-cut 2026-12-25 (owner mock feedback): the row verbs move into each row’s trailing menu (`More actions for <title>`) and the Verified access column becomes a read-only badge - Allowed / Off / read-only - with no inline checkbox; the shareable-by-link warning and the Event access code panel in its not-issued state stay"
         }
       ],
       "corrections": [
@@ -4009,7 +4023,21 @@
           "version": 12,
           "at": "2026-12-24",
           "sha256": "8dfe762beddde4de0bd58b0683c8c1e48c6b0d69a13c0033317312b1b491eb7c",
-          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the add-media dialog is compact - the link and PDF choice, a PDF dropzone, title, description with its count, scope, visible-until, Copy to future occurrences and the shareable-by-link warning"
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the add-media dialog is compact - the link and PDF choice, a PDF dropzone, title, description with its count, scope, visible-until, Copy to future occurrences and the shareable-by-link warning",
+          "archived": "mockups/_archive/v2-events/48-media-add-v12.png"
+        },
+        {
+          "version": 13,
+          "at": "2026-12-25",
+          "sha256": "0047d6b5b280cafef03f026b1358c998ee40863d619b2dc784d507d381d6e4fa",
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the add-media dialog gains the Allow verified anonymous access control, off by default, under Copy to future occurrences",
+          "archived": "mockups/_archive/v2-events/48-media-add-v13.png"
+        },
+        {
+          "version": 14,
+          "at": "2026-12-25",
+          "sha256": "c09d61c5610429b64379163811d139ad24af5423618cc7ef4519d0de404a94b7",
+          "change": "re-cut 2026-12-25 (owner mock feedback): the page behind draws the menu-only media table; the add dialog keeps its Allow verified anonymous access control, off by default"
         }
       ],
       "corrections": [
@@ -4138,7 +4166,21 @@
           "version": 17,
           "at": "2026-12-25",
           "sha256": "a70092bc57af7b33d4dbc83b9ed6b02dd6d1e4db4dba0da68197c2e59d26616f",
-          "change": "re-cut 2026-12-25 (copy parity with the built dialog): the typed-acknowledgement hint gains the built sentence \"Not a figure to work out.\" after \"...the 100 this church confirms.\" (ui/src/pages/OccurrenceTriggerParts.tsx); the settled 10-character Crockford base32 link bit.ly/9c1e4a7b2d and every other line are the b5a4411 cut’s"
+          "change": "re-cut 2026-12-25 (copy parity with the built dialog): the typed-acknowledgement hint gains the built sentence \"Not a figure to work out.\" after \"...the 100 this church confirms.\" (ui/src/pages/OccurrenceTriggerParts.tsx); the settled 10-character Crockford base32 link bit.ly/9c1e4a7b2d and every other line are the b5a4411 cut’s",
+          "archived": "mockups/_archive/v2-events/49-media-post-v17.png"
+        },
+        {
+          "version": 18,
+          "at": "2026-12-25",
+          "sha256": "396e22297fd58ebad29490ff6b8e0f630c9f6b72507a41c95d89d9401c765124",
+          "change": "re-cut 2026-12-25 (verified anonymous access): the dialog closes with the flag's state for this item - off, so the event access code will not list it while its link stays open to anyone holding it; the typed-acknowledgement text and the shortened link are unchanged",
+          "archived": "mockups/_archive/v2-events/49-media-post-v18.png"
+        },
+        {
+          "version": 19,
+          "at": "2026-12-25",
+          "sha256": "65a15dc1c20186d097a507ddc0c9282bc87e758289663f02182de9bd481bd57f",
+          "change": "re-cut 2026-12-25 (verified anonymous access): the dialog closes with the flag's state for this item - off, so the event access code will not list it while its link stays open to anyone holding it; the page behind is the menu-only media table"
         }
       ],
       "corrections": [
@@ -4271,7 +4313,21 @@
           "version": 17,
           "at": "2026-12-25",
           "sha256": "17052a29da7f0d7f5b68043231c9427dc17a11480eb2618ede0e4cea4fa23b94",
-          "change": "re-cut 2026-12-25 (alphanumeric short-code amendment, spec b5a4411): the hint names the 10-character link bit.ly/9c1e4a7b2d with the https:// form in email and SMS, beside the frozen revision that carries no media_posted content; the dialog is otherwise the 2026-12-24 cut’s"
+          "change": "re-cut 2026-12-25 (alphanumeric short-code amendment, spec b5a4411): the hint names the 10-character link bit.ly/9c1e4a7b2d with the https:// form in email and SMS, beside the frozen revision that carries no media_posted content; the dialog is otherwise the 2026-12-24 cut’s",
+          "archived": "mockups/_archive/v2-events/50-media-post-no-notice-v17.png"
+        },
+        {
+          "version": 18,
+          "at": "2026-12-25",
+          "sha256": "1e04f5a1beeb0bd1c52d6b7a6b2c51fb446131fdef75be82968b863eb9d6d218",
+          "change": "re-cut 2026-12-25 (verified anonymous access): the no-notice dialog carries the same flag line - off, so the code does not list the item and its link is unchanged",
+          "archived": "mockups/_archive/v2-events/50-media-post-no-notice-v18.png"
+        },
+        {
+          "version": 19,
+          "at": "2026-12-25",
+          "sha256": "0386c12d0b2baed217bcf7c8a4891cc0f2838d1e65abb87f0e553227d3faffcf",
+          "change": "re-cut 2026-12-25 (verified anonymous access): the no-notice dialog carries the same flag line - off, so the code does not list the item and its link is unchanged; the page behind is the menu-only media table"
         }
       ],
       "corrections": [
@@ -4376,7 +4432,14 @@
           "version": 13,
           "at": "2026-12-24",
           "sha256": "4d52a2cf56d32f19c604420eceba81633638b097f0a1bbf50d25eb8421343758",
-          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; Withdraw becomes Stop sharing: the title, the primary verb and the copy (removed from member views at once, the link answers 404, the item and its history stay), with the status chip Ended"
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; Withdraw becomes Stop sharing: the title, the primary verb and the copy (removed from member views at once, the link answers 404, the item and its history stay), with the status chip Ended",
+          "archived": "mockups/_archive/v2-events/51-media-withdraw-v13.png"
+        },
+        {
+          "version": 14,
+          "at": "2026-12-25",
+          "sha256": "0cb1b9905b4c7dec565b080a9b89eaecedea4cbc46af3956a93844fd6ccbda9b",
+          "change": "re-cut 2026-12-25 (owner mock feedback): the page behind draws the menu-only media table; the dialog is unchanged - Withdraw becomes Stop sharing, the optional reason and visible-until, and the copy that the link answers 404, the item leaves USSD and the member’s list, and the row and its revision are kept"
         }
       ],
       "corrections": [
@@ -4502,7 +4565,14 @@
           "version": 16,
           "at": "2026-12-24",
           "sha256": "7190d596e19f61b3306094072106fc36624ec80098f5d372b978dba10da2d821",
-          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the cancelled occurrence shows the read-only Sub-activities and Media tab states with no write verb"
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the cancelled occurrence shows the read-only Sub-activities and Media tab states with no write verb",
+          "archived": "mockups/_archive/v2-events/52-occurrence-readonly-v16.png"
+        },
+        {
+          "version": 17,
+          "at": "2026-12-25",
+          "sha256": "1ee83a19104e96cd431976f527426b7803451897153763714c0717ecb3483ee1",
+          "change": "re-cut 2026-12-25 (owner mock feedback): the cancelled occurrence keeps its reason banner and both read-only panels, its occurrence kebabs now draw the component’s own surface, and the Media tab carries no row menu and a read-only Verified access column - nothing surfaced, nothing deleted"
         }
       ],
       "corrections": [
@@ -4635,13 +4705,124 @@
           "version": 17,
           "at": "2026-12-24",
           "sha256": "ce2c4be7371642bf5a63f72f7d6e5a4640d41b7852300560dd0141aebbf1897d",
-          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the row menu opens downward from today’s pressed trigger with the Cancel verb last"
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the row menu opens downward from today’s pressed trigger with the Cancel verb last",
+          "archived": "mockups/_archive/v2-events/53-occurrence-row-menu-v17.png"
+        },
+        {
+          "version": 18,
+          "at": "2026-12-25",
+          "sha256": "5fff9419f4b95db696027c3870a7689f8c7e82b905255190dcdcfaab2379c253",
+          "change": "re-cut 2026-12-25 (owner mock feedback, knock-on): the row menu now draws the component's own surface - `OCC_ROW_CSS` reaches the page, so the kebab, the open menu's card and the row's owner tint are the built ones; the items are unchanged"
         }
       ],
       "corrections": [
         {
           "at": "2026-12-24",
           "note": "correction (record only - no new image, hash unchanged): the drawing as committed carries FIVE tabs - Occurrences · Sub-activities · Media · Offerings · Recurrence - with Offerings as a main-column tab (Attach offering, the attached-offerings list with View terms/Detach and the no-offerings empty state), and the right rail holds only the four-card dashboard and the Notifications card; the note above describes the tab set at its own cut, when Offerings was a rail card and the strip had four tabs."
+        }
+      ]
+    },
+    "54-media-verified-allowed": {
+      "live": "mockups/v2-events/54-media-verified-allowed.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-25",
+          "sha256": "b05558e03708e079d8801b277b525151765cd88a8a807d1414007b656ba2989c",
+          "change": "new state (verified anonymous access): the Media tab with two live items allowed - Allowed badge, the draft off and the ended row read-only - and the Event access code panel on an active code with its expiry, redemption aggregate and View all codes / Void",
+          "archived": "mockups/_archive/v2-events/54-media-verified-allowed-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-25",
+          "sha256": "c3f67c6e86393d9ef4c5742133e33e345cb878824a1b14f91efc8e65ca8a2876",
+          "change": "re-cut 2026-12-25 (owner mock feedback): two live items carry the Allowed badge, the draft Off and the ended row read-only, every row verb is in its trailing menu, and the Event access code panel shows the masked code with its expiry, redemption aggregate and View all codes / Void",
+          "archived": "mockups/_archive/v2-events/54-media-verified-allowed-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-12-25",
+          "sha256": "b081d9b0d684ca989a9390b94aafe178633c5fd435665836d1a4ab045f3465c8",
+          "change": "re-cut 2026-12-25 (owner answer 56 A): the active panel names the code by its hint `48***1` and explains that redemptions count successful code entries, not people; the Allowed badges and the menu-only rows are the previous cut’s"
+        }
+      ]
+    },
+    "55-event-access-code-issued": {
+      "live": "mockups/v2-events/55-event-access-code-issued.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-25",
+          "sha256": "bc52f524f1c5b1fabea1988b1f1cd059639a0c4621480dbf70ab95168c69305f",
+          "change": "new state (verified anonymous access): the show-once dialog - the six-digit code 482913 with Copy, the copy that closing it is the end, the venue-announcement line and the default expiry at the occurrence end",
+          "archived": "mockups/_archive/v2-events/55-event-access-code-issued-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-25",
+          "sha256": "e0e0dd17b2b7c4a1a405069a3571961242f6b25d6cafdc752edf10fddfe7b217",
+          "change": "re-cut 2026-12-25 (owner mock feedback): the page behind draws the menu-only media table with its masked active code; the show-once dialog is unchanged - the six-digit code 482913 with Copy, the copy that closing it is the end, the venue-announcement line and the default expiry",
+          "archived": "mockups/_archive/v2-events/55-event-access-code-issued-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-12-25",
+          "sha256": "f9bee2af3b6a73077e7e08b33d6c4303143ce3860f43970b86212ae4c4cf195d",
+          "change": "re-cut 2026-12-25 (owner answer 56 A): the show-once plaintext is `482911` so its hint `48***1` matches the list and the panel, and the copy names the stored hint beside the hash; the page behind follows the panel’s hint"
+        }
+      ]
+    },
+    "56-event-access-code-list": {
+      "live": "mockups/v2-events/56-event-access-code-list.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-25",
+          "sha256": "4b95a4895e1e28bde694fbe65eafd5fec8a02f0eb3aeb297838d1e40d1987e31",
+          "change": "new state (verified anonymous access): the code history dialog - Active, Expired and Voided on one occurrence with issuer, expiry, redemption count and last redeemed, the Active row’s Void and the voided reason",
+          "archived": "mockups/_archive/v2-events/56-event-access-code-list-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-25",
+          "sha256": "627c64cedfd84995b5e91bc1c391b64c882f0004367679513c04fd52594caed8",
+          "change": "new state (verified anonymous access): the code history dialog - Active, Expired and Voided on one occurrence with issuer, expiry, redemption count and last redeemed, the Active row’s Void and the voided reason",
+          "archived": "mockups/_archive/v2-events/56-event-access-code-list-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-12-25",
+          "sha256": "52c8c293252ec05b8a733f7dfb416b841c5d86620a840d9b6f4f88483c2434ba",
+          "change": "re-cut 2026-12-25 (owner mock feedback): the code history dialog names the code with a six-bullet mask on every row and states that only a hash is kept, beside Active / Expired / Voided, issuer, expiry, redemption count, last redeemed, the Active row’s Void and the voided reason",
+          "archived": "mockups/_archive/v2-events/56-event-access-code-list-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-12-25",
+          "sha256": "1e26f1786f4cc9860464071a447a025a741abe21cb584be8b91dbcadede35c0d",
+          "change": "re-cut 2026-12-25 (owner answer 56 A): the Event code column carries each row’s hint - `48***1`, `73***6`, `21***9` - with the hint explained (first two digits, three masked, last digit; a pre-hint row reads `******`), and Redemptions is explained as successful code entries, not unique people"
+        }
+      ]
+    },
+    "57-media-edit": {
+      "live": "mockups/v2-events/57-media-edit.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-25",
+          "sha256": "d7891478bb25727a65ebd6adb875d918cf6a5ce7a21aefb920d5b63ef1ef0b5e",
+          "change": "new state (owner mock feedback): the Edit media dialog for a live item - its fields plus a Verified access group with the Allow verified anonymous access checkbox on and the shareable-by-link warning; the row behind carries the Allowed badge"
+        }
+      ]
+    },
+    "58-media-row-menu": {
+      "live": "mockups/v2-events/58-media-row-menu.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-25",
+          "sha256": "7a9d24ddfa3f722c499ced810d11839330e8e50c32c1bfabd82e6b318fb30f0f",
+          "change": "new state (owner mock feedback): the media row’s trailing menu drawn open - Edit media…, Replace…, the separator and Stop sharing - with no inline verbs on any row"
         }
       ]
     }

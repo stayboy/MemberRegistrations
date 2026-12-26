@@ -33,44 +33,92 @@
     "console": {
       "mock": {
         "path": "mockups/ussd/44-ussd-console.png",
-        "sha256": "4ea25e0f1085a376d230396a50e478e534c674e55cac9748876986df178efecc",
+        "sha256": "a1e33aac9d49b1e0510596a42d0dd4501a04db6abd04365a1eda4c0cbdb03e53",
         "source": "mockups/ussd/console.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-13",
-        "sha256": "4ea25e0f1085a376d230396a50e478e534c674e55cac9748876986df178efecc"
-      }
+        "at": "2026-12-26",
+        "sha256": "a1e33aac9d49b1e0510596a42d0dd4501a04db6abd04365a1eda4c0cbdb03e53"
+      },
+      "note": "re-cut 2026-12-25 (owner menu Q5): the USSD sidebar's domain item and the member-menu frame read `Events` instead of `Activities`; the handset frame, the Nalo provider, the two blocks and the 103/120 character count are unchanged. Owner-signed 2026-12-26."
     },
     "anonymous-main": {
       "mock": {
         "path": "mockups/ussd/01-anonymous-main.png",
-        "sha256": "48ecb8ccfc1f9462bbb4710e25080c4ff9fdd78ba8345197548c801bac664820",
+        "sha256": "bff657b6e2b1db4e14ac684c3c7c3f21a2c66252fd004a5e6fdfafe4f2e24c67",
         "source": "mockups/ussd/simulator.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-13",
-        "sha256": "48ecb8ccfc1f9462bbb4710e25080c4ff9fdd78ba8345197548c801bac664820"
-      }
+        "at": "2026-12-26",
+        "sha256": "bff657b6e2b1db4e14ac684c3c7c3f21a2c66252fd004a5e6fdfafe4f2e24c67"
+      },
+      "note": "re-cut 2026-12-25 (verified anonymous access + owner menu Q5): the menu reads `1 Register` / `2 Offerings` / `3 Events` / `4 Attendance` / `5 Event access` / `6 Exit` - the top-level label is `Events` and the new entry keeps its `5` before `6 Exit`. Owner-signed 2026-12-26."
     },
     "member-main": {
       "mock": {
         "path": "mockups/ussd/02-member-main.png",
-        "sha256": "7370f95262a691dff1dc5a4cfaa6c03be01f038e0338c80636557d2d32225612",
+        "sha256": "41313d00e0a690176204b31973200ebfc8fc0f50583e62a85d4a2e17d322524e",
         "source": "mockups/ussd/simulator.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-13",
-        "sha256": "7370f95262a691dff1dc5a4cfaa6c03be01f038e0338c80636557d2d32225612"
-      }
+        "at": "2026-12-26",
+        "sha256": "41313d00e0a690176204b31973200ebfc8fc0f50583e62a85d4a2e17d322524e"
+      },
+      "note": "re-cut 2026-12-25 (owner menu Q5): the top-level label `2 Activities` reads `2 Events`; the ordering and every other line are unchanged. Owner-signed 2026-12-26."
+    },
+    "presbyter-main": {
+      "mock": {
+        "path": "mockups/ussd/03-presbyter-main.png",
+        "sha256": "bf15e0d770f44506ee77627929f2dd50a80dac0026c0e855ee5c65a5a466f341",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-26",
+        "sha256": "bf15e0d770f44506ee77627929f2dd50a80dac0026c0e855ee5c65a5a466f341"
+      },
+      "note": "re-cut 2026-12-25 (owner menu Q5): the top-level label reads `2 Events`, with `Yaw Owusu · presbyter` as its identity line; the ordering and every other line are unchanged. Owner-signed 2026-12-26."
+    },
+    "activities-today": {
+      "mock": {
+        "path": "mockups/ussd/08-activities-today.png",
+        "sha256": "d5f35628d52267c013f175a96b9a01cafe8ee8cd00aabb63bb0bcc2966de330c",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-26",
+        "sha256": "d5f35628d52267c013f175a96b9a01cafe8ee8cd00aabb63bb0bcc2966de330c"
+      },
+      "note": "re-cut 2026-12-25 (owner: rename all activities to event): the title reads `Events · today`; the rows, keys and ordering are unchanged. Owner-signed 2026-12-26."
+    },
+    "activities-week": {
+      "mock": {
+        "path": "mockups/ussd/09-activities-week.png",
+        "sha256": "4ea64018a59b18d1c2286d3a753468f3534480d830fc7d1b6474a96200b702a1",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-26",
+        "sha256": "4ea64018a59b18d1c2286d3a753468f3534480d830fc7d1b6474a96200b702a1"
+      },
+      "note": "re-cut 2026-12-25 (owner: rename all activities to event): the title reads `Events · this week`; the rows, keys and ordering are unchanged. Owner-signed 2026-12-26."
     },
     "inbox": {
       "mock": {
@@ -663,6 +711,111 @@
       "baseline": null,
       "coverage": "target",
       "note": "superseded 2026-12-22 by the v2-shell Admin landing set (30/30b/30c); v3 image unsigned and retained for history"
+    },
+    "63-access-code": {
+      "mock": {
+        "path": "mockups/ussd/63-access-code.png",
+        "sha256": "4af8e320819549123507e4255fbde4a8a75e6a004eb28fa0d6f1154f3999f872",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-26",
+        "sha256": "4af8e320819549123507e4255fbde4a8a75e6a004eb28fa0d6f1154f3999f872"
+      },
+      "note": "New 2026-12-25 (verified anonymous access): the `Event access` prompt `Enter event code` with its `(6 digits)` hint and no code drawn, then `9 Back` and `00 Main`; key `access.code`. Owner-signed 2026-12-26."
+    },
+    "64-access-event": {
+      "mock": {
+        "path": "mockups/ussd/64-access-event.png",
+        "sha256": "b6c076dac4a3e59a21fe614095c9c4b0814410ea2dfe958c89da861e717701b8",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-26",
+        "sha256": "b6c076dac4a3e59a21fe614095c9c4b0814410ea2dfe958c89da861e717701b8"
+      },
+      "note": "New 2026-12-25 (verified anonymous access): the verified occurrence hub `Event access` with event, date/time and venue and the fixed keys `1 Activities` / `2 Media`, then `9 Back` and `00 Main`. Owner-signed 2026-12-26."
+    },
+    "65-access-activities": {
+      "mock": {
+        "path": "mockups/ussd/65-access-activities.png",
+        "sha256": "ae5c98fcd0b1a8c614759e37e037bb81b5d28c394449761e510fff0cc8c34adc",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-26",
+        "sha256": "ae5c98fcd0b1a8c614759e37e037bb81b5d28c394449761e510fff0cc8c34adc"
+      },
+      "note": "New 2026-12-25 (verified anonymous access): the `access.activities` list of scheduled sub-activities as name and time range, two rows at 182 with `0 More`, then `9 Back` and `00 Main`. Owner-signed 2026-12-26."
+    },
+    "65b-access-activities-nalo": {
+      "mock": {
+        "path": "mockups/ussd/65b-access-activities-nalo.png",
+        "sha256": "4e0f4750c88f3da4594a49d8a28f6f401c5f833c7cd57babf12f9c90d0243f6a",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-26",
+        "sha256": "4e0f4750c88f3da4594a49d8a28f6f401c5f833c7cd57babf12f9c90d0243f6a"
+      },
+      "note": "New 2026-12-25 (verified anonymous access): the same sub-activity list at Nalo 120, one row a page with `0 More` and the same `9 Back` / `00 Main` keys. Owner-signed 2026-12-26."
+    },
+    "66-access-media": {
+      "mock": {
+        "path": "mockups/ussd/66-access-media.png",
+        "sha256": "4ed81460392e3d1afc00da466b378883321f644ef9e7103a45b8b6deb1463fe4",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-26",
+        "sha256": "4ed81460392e3d1afc00da466b378883321f644ef9e7103a45b8b6deb1463fe4"
+      },
+      "note": "New 2026-12-25 (verified anonymous access): the `access.media` list mirrors `10c` item for item - title, type and the shortened `bit.ly/9c1e4a7b2d` placeholder link, never the words `Link sent by SMS` - and adds the verified flow's `00 Main`. Owner-signed 2026-12-26."
+    },
+    "66b-access-media-nalo": {
+      "mock": {
+        "path": "mockups/ussd/66b-access-media-nalo.png",
+        "sha256": "64dbea2bb45d513fde27226d6d32ff7c2e5ae2437ffda7f894ea1a1bb2265488",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-26",
+        "sha256": "64dbea2bb45d513fde27226d6d32ff7c2e5ae2437ffda7f894ea1a1bb2265488"
+      },
+      "note": "New 2026-12-25 (verified anonymous access): the same media list at Nalo 120, one item a page with the `bit.ly/9c1e4a7b2d` placeholder link, no venue line, `0 More`, then `9 Back` and `00 Main`. Owner-signed 2026-12-26."
+    },
+    "67-access-empty": {
+      "mock": {
+        "path": "mockups/ussd/67-access-empty.png",
+        "sha256": "af85f27de9e21e354404c1ed83ff0f1583907374fd7cfbd12b1d14af0aacb726",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-26",
+        "sha256": "af85f27de9e21e354404c1ed83ff0f1583907374fd7cfbd12b1d14af0aacb726"
+      },
+      "note": "New 2026-12-25 (verified anonymous access): the hub after a valid code when nothing is allowed - `No media or activities` with no action keys, then `9 Back` and `00 Main`; an honest empty. Owner-signed 2026-12-26."
     }
   },
   "inventory": [

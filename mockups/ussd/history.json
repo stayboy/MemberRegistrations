@@ -14,7 +14,14 @@
           "version": 2,
           "at": "2026-12-09",
           "sha256": "7370f95262a691dff1dc5a4cfaa6c03be01f038e0338c80636557d2d32225612",
-          "change": "the identified main menu gains `5 Notifications` before `6 My Profile` and `7 Exit` (N-11) on the drawing's existing layout; hand-written because the player cannot render the new menu yet"
+          "change": "the identified main menu gains `5 Notifications` before `6 My Profile` and `7 Exit` (N-11) on the drawing's existing layout; hand-written because the player cannot render the new menu yet",
+          "archived": "mockups/_archive/ussd/02-member-main-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-12-25",
+          "sha256": "41313d00e0a690176204b31973200ebfc8fc0f50583e62a85d4a2e17d322524e",
+          "change": "re-cut 2026-12-25 (owner menu Q5): the top-level label `2 Activities` reads `2 Events`; the ordering and every other line are unchanged"
         }
       ]
     },
@@ -31,7 +38,14 @@
           "version": 2,
           "at": "2026-12-09",
           "sha256": "a410a509f4bbd314121e85ad1efcebbb5a06b899e0839f2ad1bbc1712b710f85",
-          "change": "the presbyter main menu gains `5 Notifications` before `6 My Profile` and `7 Exit` (N-11) and keeps `Yaw Owusu · presbyter` as its identity line; hand-written because the player cannot render the new menu yet"
+          "change": "the presbyter main menu gains `5 Notifications` before `6 My Profile` and `7 Exit` (N-11) and keeps `Yaw Owusu · presbyter` as its identity line; hand-written because the player cannot render the new menu yet",
+          "archived": "mockups/_archive/ussd/03-presbyter-main-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-12-25",
+          "sha256": "bf15e0d770f44506ee77627929f2dd50a80dac0026c0e855ee5c65a5a466f341",
+          "change": "re-cut 2026-12-25 (owner menu Q5): the top-level label `2 Activities` reads `2 Events`, with `Yaw Owusu · presbyter` as its identity line; the ordering and every other line are unchanged"
         }
       ]
     },
@@ -72,7 +86,14 @@
           "version": 3,
           "at": "2026-12-09",
           "sha256": "4ea25e0f1085a376d230396a50e478e534c674e55cac9748876986df178efecc",
-          "change": "the member menu gains `5 Notifications` before `6 Profile` and `7 Exit` (N-11), so the profile frame is the `6` keypress; two frames (#1 the empty keypress, #2 `6`), the profile frame unchanged at 103/120 characters"
+          "change": "the member menu gains `5 Notifications` before `6 Profile` and `7 Exit` (N-11), so the profile frame is the `6` keypress; two frames (#1 the empty keypress, #2 `6`), the profile frame unchanged at 103/120 characters",
+          "archived": "mockups/_archive/ussd/44-ussd-console-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-12-25",
+          "sha256": "a1e33aac9d49b1e0510596a42d0dd4501a04db6abd04365a1eda4c0cbdb03e53",
+          "change": "re-cut 2026-12-25 (owner menu Q5): the USSD sidebar’s domain item and the member-menu frame read `Events` instead of `Activities`; the handset frame, the Nalo provider, the two blocks and the 103/120 character count are unchanged"
         }
       ]
     },
@@ -503,6 +524,141 @@
           "at": "2026-12-25",
           "sha256": "c2d38d42d0a356e6de9b1a069021d4e048bcf13d569e9b422108706c75002082",
           "change": "parity re-cut 2026-12-25 (Tier 2 review): the Nalo cut is the machine text - `Media - Harvest Service` / `9 Nov 2026 - 09:00`, one item, `0 More`, venue dropped; 98/120 (tests/unit/ussd-media.test.ts)"
+        }
+      ]
+    },
+    "01-anonymous-main": {
+      "live": "mockups/ussd/01-anonymous-main.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "48ecb8ccfc1f9462bbb4710e25080c4ff9fdd78ba8345197548c801bac664820",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/ussd/01-anonymous-main-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-25",
+          "sha256": "a2aa0b95962f330072a3ca7f6a20cfff3ea0cb3970e2ca460c844c9497b83bd8",
+          "change": "verified anonymous access (spec 2026-12-25): the anonymous menu gains `5 Event access` before `6 Exit`, so Exit moves from `9` to `6`; the identified menu is unchanged",
+          "archived": "mockups/_archive/ussd/01-anonymous-main-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-12-25",
+          "sha256": "bff657b6e2b1db4e14ac684c3c7c3f21a2c66252fd004a5e6fdfafe4f2e24c67",
+          "change": "re-cut 2026-12-25 (verified anonymous access + owner menu Q5): the menu reads `1 Register` / `2 Offerings` / `3 Events` / `4 Attendance` / `5 Event access` / `6 Exit` - the top-level label is Events and the new entry keeps its `5` before `6 Exit`"
+        }
+      ]
+    },
+    "63-access-code": {
+      "live": "mockups/ussd/63-access-code.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-25",
+          "sha256": "4af8e320819549123507e4255fbde4a8a75e6a004eb28fa0d6f1154f3999f872",
+          "change": "new state, verified anonymous access: `access.code` - the `Event access` prompt `Enter event code` with the `(6 digits)` hint, no code drawn, `9 Back` and `00 Main`"
+        }
+      ]
+    },
+    "64-access-event": {
+      "live": "mockups/ussd/64-access-event.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-25",
+          "sha256": "b6c076dac4a3e59a21fe614095c9c4b0814410ea2dfe958c89da861e717701b8",
+          "change": "new state, verified anonymous access: the verified occurrence hub `Event access` with event, date/time and venue and the fixed keys `1 Activities` / `2 Media`, then `9 Back` and `00 Main`"
+        }
+      ]
+    },
+    "65-access-activities": {
+      "live": "mockups/ussd/65-access-activities.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-25",
+          "sha256": "ae5c98fcd0b1a8c614759e37e037bb81b5d28c394449761e510fff0cc8c34adc",
+          "change": "new state, verified anonymous access: `access.activities` lists the scheduled sub-activities as name and time range, two rows at 182 with `0 More`, then `9 Back` and `00 Main`"
+        }
+      ]
+    },
+    "65b-access-activities-nalo": {
+      "live": "mockups/ussd/65b-access-activities-nalo.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-25",
+          "sha256": "4e0f4750c88f3da4594a49d8a28f6f401c5f833c7cd57babf12f9c90d0243f6a",
+          "change": "new state, verified anonymous access: the same sub-activity list at Nalo 120 - one row a page with `0 More`"
+        }
+      ]
+    },
+    "66-access-media": {
+      "live": "mockups/ussd/66-access-media.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-25",
+          "sha256": "4ed81460392e3d1afc00da466b378883321f644ef9e7103a45b8b6deb1463fe4",
+          "change": "new state, verified anonymous access: `access.media` mirrors `10c` item for item - title, type and the shortened `bit.ly/<10-char>` link - and adds the verified flow's `00 Main`"
+        }
+      ]
+    },
+    "66b-access-media-nalo": {
+      "live": "mockups/ussd/66b-access-media-nalo.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-25",
+          "sha256": "64dbea2bb45d513fde27226d6d32ff7c2e5ae2437ffda7f894ea1a1bb2265488",
+          "change": "new state, verified anonymous access: the same media list at Nalo 120, one item a page, no venue line, `0 More`, then `9 Back` and `00 Main`"
+        }
+      ]
+    },
+    "67-access-empty": {
+      "live": "mockups/ussd/67-access-empty.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-25",
+          "sha256": "af85f27de9e21e354404c1ed83ff0f1583907374fd7cfbd12b1d14af0aacb726",
+          "change": "new state, verified anonymous access: the hub after a valid code when nothing is allowed - `No media or activities` and no action keys, then `9 Back` and `00 Main`"
+        }
+      ]
+    },
+    "08-activities-today": {
+      "live": "mockups/ussd/08-activities-today.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "31efbf08bfd15db25685973ef94f642350bc51224a6382d044618f8f064c488e",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/ussd/08-activities-today-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-25",
+          "sha256": "d5f35628d52267c013f175a96b9a01cafe8ee8cd00aabb63bb0bcc2966de330c",
+          "change": "re-cut 2026-12-25 (owner: \"rename all activities to event\"): the title reads `Events · today`; the rows, keys and ordering are unchanged"
+        }
+      ]
+    },
+    "09-activities-week": {
+      "live": "mockups/ussd/09-activities-week.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "761c73182a9e92220f6c8b3442b3d8418902a6fa26cab3d810de79be429825ab",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/ussd/09-activities-week-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-25",
+          "sha256": "4ea64018a59b18d1c2286d3a753468f3534480d830fc7d1b6474a96200b702a1",
+          "change": "re-cut 2026-12-25 (owner: \"rename all activities to event\"): the title reads `Events · this week`; the rows, keys and ordering are unchanged"
         }
       ]
     }

@@ -124,7 +124,7 @@ if (failures.length > 0) {
 const result = await recordMock({
   set,
   state,
-  note: 'the member menu gains `5 Notifications` before `6 Profile` and `7 Exit` (N-11), so the profile frame is the `6` keypress; two frames (#1 the empty keypress, #2 `6`), the profile frame unchanged at 103/120 characters',
+  note: 're-cut 2026-12-25 (owner menu Q5): the USSD sidebar’s domain item and the member-menu frame read `Events` instead of `Activities`; the handset frame, the Nalo provider, the two blocks and the 103/120 character count are unchanged',
   capture: async (file) => {
     await page.screenshot({ path: file });
   },

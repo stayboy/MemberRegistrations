@@ -348,7 +348,14 @@
           "version": 3,
           "at": "2026-11-15",
           "sha256": "4474398ddfa2d44ccabe235befd0ef218d9506af802f88b7fc78e8a45fbe3c29",
-          "change": "sentence-case table header from the shared stylesheet"
+          "change": "sentence-case table header from the shared stylesheet",
+          "archived": "mockups/_archive/mvp-offerings/02-offerings-count-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-12-25",
+          "sha256": "0979e508f9fff9bba8f35cbb6a0d3bdf1dca58b520a03b35b713451cefac85cb",
+          "change": "the USSD block sidebar's domain item reads Events, not Activities (owner 2026-12-25: rename all activities to event)"
         }
       ]
     },
@@ -372,7 +379,14 @@
           "version": 3,
           "at": "2026-11-15",
           "sha256": "1eb09a9b9ba841f1ec2ae529d65e3f171c97df79e8ff3091f393815ff20fe0dc",
-          "change": "sentence-case table header from the shared stylesheet"
+          "change": "sentence-case table header from the shared stylesheet",
+          "archived": "mockups/_archive/mvp-offerings/02-offerings-count-dialog-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-12-25",
+          "sha256": "09dc1ac08f521964a2a37ee919714f6a1fe759314461b22d30ce02c5beb42258",
+          "change": "the USSD block sidebar's domain item reads Events, not Activities (owner 2026-12-25: rename all activities to event)"
         }
       ]
     },
@@ -396,7 +410,14 @@
           "version": 3,
           "at": "2026-11-15",
           "sha256": "5f68f46e40bd31521442853a4b0cbb63576e00567b7f59d7889e40d268bd1e65",
-          "change": "sentence-case table header from the shared stylesheet"
+          "change": "sentence-case table header from the shared stylesheet",
+          "archived": "mockups/_archive/mvp-offerings/02-offerings-count-offertory-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-12-25",
+          "sha256": "98728431cf04bafee143ff6b39f83fdb29f1ffbb52ca4221ee88616083f5463e",
+          "change": "the USSD block sidebar's domain item reads Events, not Activities (owner 2026-12-25: rename all activities to event)"
         }
       ]
     },
@@ -420,7 +441,14 @@
           "version": 3,
           "at": "2026-11-15",
           "sha256": "83790e8f81d0f937fab23885c3f34b0d9100d26c3b23babcb9f093deec073d7b",
-          "change": "sentence-case table header from the shared stylesheet"
+          "change": "sentence-case table header from the shared stylesheet",
+          "archived": "mockups/_archive/mvp-offerings/02-offerings-count-pledge-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-12-25",
+          "sha256": "27445f55a3e33de73d766c27c5663273a2f8cd6654fc588b60f8be5b075bcf3e",
+          "change": "the USSD block sidebar's domain item reads Events, not Activities (owner 2026-12-25: rename all activities to event)"
         }
       ]
     },
@@ -444,7 +472,14 @@
           "version": 3,
           "at": "2026-11-15",
           "sha256": "8f16b71bb97a90eb4c9b6c12aaae0ac0dd94ae3a71ef1ed59c3c0c4374ea6164",
-          "change": "sentence-case table header from the shared stylesheet"
+          "change": "sentence-case table header from the shared stylesheet",
+          "archived": "mockups/_archive/mvp-offerings/02-offerings-count-pledge-officer-reason-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-12-25",
+          "sha256": "774bb51f90e50934a8a977a2177a358259576ea7949bc961fd913b593920081b",
+          "change": "the USSD block sidebar's domain item reads Events, not Activities (owner 2026-12-25: rename all activities to event)"
         }
       ]
     },
@@ -468,7 +503,14 @@
           "version": 3,
           "at": "2026-11-15",
           "sha256": "bbd3a1b1e634abe06d4cb0c1f34786b54b412bb621e6adbd3af20f0024a0b8ce",
-          "change": "sentence-case table header from the shared stylesheet"
+          "change": "sentence-case table header from the shared stylesheet",
+          "archived": "mockups/_archive/mvp-offerings/02-offerings-count-pledge-no-shepherd-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-12-25",
+          "sha256": "5a6a8fadf1f2db1d3c20910ef81f7507424bb3e6b605e6c32189b40080b23459",
+          "change": "the USSD block sidebar's domain item reads Events, not Activities (owner 2026-12-25: rename all activities to event)"
         }
       ]
     },
@@ -492,7 +534,14 @@
           "version": 3,
           "at": "2026-11-15",
           "sha256": "62f85e31991bf3b314295c7e1d3ca22fa1ecc16da6125e1b145a121c3840fb4b",
-          "change": "sentence-case table header from the shared stylesheet"
+          "change": "sentence-case table header from the shared stylesheet",
+          "archived": "mockups/_archive/mvp-offerings/02-offerings-count-pledge-shepherd-loading-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-12-25",
+          "sha256": "2b5f774cc167c1562d5cddd097271ee3da3512df439969b4d336dd11e2f8eef7",
+          "change": "the USSD block sidebar's domain item reads Events, not Activities (owner 2026-12-25: rename all activities to event)"
         }
       ]
     },
@@ -516,7 +565,14 @@
           "version": 3,
           "at": "2026-11-15",
           "sha256": "98f9d1bcd6887c26d7cb0a3c8d90c3cb3aedbae2a8d584add041e71640c3f51c",
-          "change": "sentence-case table header from the shared stylesheet"
+          "change": "sentence-case table header from the shared stylesheet",
+          "archived": "mockups/_archive/mvp-offerings/02-offerings-count-pledge-shepherd-error-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-12-25",
+          "sha256": "f44d5940fb69a5eee55130c80a344a5f345db2bdd2598591a44deb39b022e9c5",
+          "change": "the USSD block sidebar's domain item reads Events, not Activities (owner 2026-12-25: rename all activities to event)"
         }
       ]
     },
@@ -540,7 +596,14 @@
           "version": 3,
           "at": "2026-11-15",
           "sha256": "fe9d521c5e9b51e5d0d0934f856a63ea1f4fc66a797e6be84bff996e26295578",
-          "change": "sentence-case table header from the shared stylesheet"
+          "change": "sentence-case table header from the shared stylesheet",
+          "archived": "mockups/_archive/mvp-offerings/02-offerings-count-lists-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-12-25",
+          "sha256": "4df3da1be68c4c138ee08a9fac70d1e1c524b552b4741b0c8c1c0cd9ad26e760",
+          "change": "the USSD block sidebar's domain item reads Events, not Activities (owner 2026-12-25: rename all activities to event)"
         }
       ]
     },
@@ -557,7 +620,14 @@
           "version": 2,
           "at": "2026-11-14",
           "sha256": "93d51e8e4ec1d76a0a73909e9602f719d8a36463996096a3769c6af1fecc6880",
-          "change": "shell parity: the real Date and time control replaces the sun glyph and text chevron"
+          "change": "shell parity: the real Date and time control replaces the sun glyph and text chevron",
+          "archived": "mockups/_archive/mvp-offerings/02-offerings-count-none-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-12-25",
+          "sha256": "9896c30c617e16fffd20d61313f4baac718a13d9957e41ac6aee598d8161dd7e",
+          "change": "the USSD block sidebar's domain item reads Events, not Activities (owner 2026-12-25: rename all activities to event)"
         }
       ]
     },
@@ -581,7 +651,14 @@
           "version": 3,
           "at": "2026-11-15",
           "sha256": "5d414c6455e28e87d2ed21bdb68713dfd4ffb4f62f7e560a9fd3e1e0514aaaad",
-          "change": "sentence-case table header from the shared stylesheet"
+          "change": "sentence-case table header from the shared stylesheet",
+          "archived": "mockups/_archive/mvp-offerings/02-offerings-count-correcting-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-12-25",
+          "sha256": "425eeb055f4f26d824b59679ca14f0b99879633e38aba4c967131779842070bc",
+          "change": "the USSD block sidebar's domain item reads Events, not Activities (owner 2026-12-25: rename all activities to event)"
         }
       ]
     },
@@ -598,7 +675,14 @@
           "version": 2,
           "at": "2026-11-14",
           "sha256": "2d2a7717e0ce7699a3969974b988623ea4307d052d7357f3c222b7f35d078448",
-          "change": "shell parity: the real Date and time control replaces the sun glyph and text chevron"
+          "change": "shell parity: the real Date and time control replaces the sun glyph and text chevron",
+          "archived": "mockups/_archive/mvp-offerings/02-offerings-count-loading-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-12-25",
+          "sha256": "4dd99fba8f4d66d765ffa0c49ab0f794a296a84bc725158e109ed350bf1352cb",
+          "change": "the USSD block sidebar's domain item reads Events, not Activities (owner 2026-12-25: rename all activities to event)"
         }
       ]
     },
@@ -615,7 +699,14 @@
           "version": 2,
           "at": "2026-11-14",
           "sha256": "52168ec3b3612b21c51c50deffa47a7573934acf22a5650f6b43548dce06eec8",
-          "change": "shell parity: the real Date and time control replaces the sun glyph and text chevron"
+          "change": "shell parity: the real Date and time control replaces the sun glyph and text chevron",
+          "archived": "mockups/_archive/mvp-offerings/02-offerings-count-error-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-12-25",
+          "sha256": "8a56860fc9e067e338d12baf64f4b5b4049f9bd531bc11f2131c7a853980b246",
+          "change": "the USSD block sidebar's domain item reads Events, not Activities (owner 2026-12-25: rename all activities to event)"
         }
       ]
     },
@@ -639,7 +730,14 @@
           "version": 3,
           "at": "2026-11-15",
           "sha256": "8fe5bcd24510415420a83fbb6baa190bc5be6fc9ecde16e2e0c0173ce1041578",
-          "change": "sentence-case table header from the shared stylesheet"
+          "change": "sentence-case table header from the shared stylesheet",
+          "archived": "mockups/_archive/mvp-offerings/02-offerings-count-dark-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-12-25",
+          "sha256": "d19f28dafd15ba3119259f36924fb81644346bbd6edc75382b13fe3eb5374d38",
+          "change": "the USSD block sidebar's domain item reads Events, not Activities (owner 2026-12-25: rename all activities to event)"
         }
       ]
     },
@@ -663,7 +761,14 @@
           "version": 3,
           "at": "2026-11-15",
           "sha256": "4da7866c553442a1b4f0d96e594707a07f5c04ff8a9d7ede0a5f6635d57b011a",
-          "change": "sentence-case table header from the shared stylesheet"
+          "change": "sentence-case table header from the shared stylesheet",
+          "archived": "mockups/_archive/mvp-offerings/02-offerings-count-dialog-dark-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-12-25",
+          "sha256": "334828401cb74642f5c60af6e674e19f1c43a08a97754b4089dc386b3d5cdd1a",
+          "change": "the USSD block sidebar's domain item reads Events, not Activities (owner 2026-12-25: rename all activities to event)"
         }
       ]
     },

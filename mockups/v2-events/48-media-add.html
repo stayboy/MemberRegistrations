@@ -543,6 +543,67 @@
       .rail-off-row .nm { font-weight: 600; color: var(--ink); }
       .rail-off-row .mt { display: block; margin-top: 1px; color: var(--muted); font-size: 11px; line-height: 15px; }
       .rail-off-row .act { align-self: center; }
+
+      /* The occurrence row's trailing menu (P-1 / RowActionsMenu). */
+      .occ-actions { position: relative; }
+      .occ-kebab {
+        width: 26px;
+        height: 26px;
+        display: inline-grid;
+        place-items: center;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--muted);
+      }
+      /* The trigger while its menu is open: Fluent's subtle button in its pressed state, with a hairline
+         so the open card is visibly tied to the row it belongs to (the P2 on 53). */
+      .occ-kebab[aria-expanded='true'] {
+        background: var(--field);
+        color: var(--ink);
+        box-shadow: inset 0 0 0 1px var(--control-line);
+      }
+      /* The row whose menu is open reads as the menu's owner. */
+      .grid-table tr.is-menu-open > td { background: var(--field); }
+      .occ-menu {
+        position: absolute;
+        top: 30px;
+        right: 0;
+        z-index: 6;
+        min-width: 196px;
+        padding: 4px;
+        border: 1px solid var(--control-line);
+        border-radius: 6px;
+        background: var(--surface);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+        text-align: left;
+      }
+      .occ-menu[hidden] { display: none; }
+      /* Fluent flips the popover when it would leave the viewport; a last-occurrence row's menu opens
+         upward for the same reason. */
+      .occ-menu.up { top: auto; bottom: 30px; }
+      .occ-menu button {
+        display: block;
+        width: 100%;
+        padding: 6px 8px;
+        border: 0;
+        border-radius: 4px;
+        background: none;
+        font: inherit;
+        font-size: 12.5px;
+        line-height: 18px;
+        color: var(--ink);
+        text-align: left;
+      }
+      .occ-menu button:disabled { color: var(--muted); }
+      .occ-menu .sep { height: 1px; margin: 4px 0; background: var(--line); }
+      /* The occurrence date is the row's navigation (owner 2026-12-24). */
+      .occ-date { color: var(--brand); text-decoration: none; }
+      /* A panel's own caption, under the rows. */
+      .occ-note { margin: 0; padding: 10px 13px; border-top: 1px solid var(--hair); font-size: 11.5px; line-height: 16px; color: var(--muted); }
+      .occ-note b { color: var(--ink-2); font-weight: 600; }
+      /* An open row menu is lifted out of the panel's and the scroller's clip. */
+      .occ-lift, .occ-lift .table-scroll { overflow: visible; }
       .occ-scope { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 13px; border-bottom: 1px solid var(--hair); font-size: 12.5px; color: var(--ink-2); }
       .occ-scope .who { margin-left: auto; color: var(--muted); font-size: 11.5px; }
       .occ-count { margin: 0; padding: 9px 11px; border: 1px solid var(--line); border-radius: 6px; background: var(--field); font-size: 12.5px; line-height: 18px; color: var(--ink-2); }
@@ -578,6 +639,32 @@
       .dropzone .dz-title { display: block; font-size: 12.5px; color: var(--ink); }
       .dropzone .dz-sub { display: block; margin-top: 2px; font-size: 11.5px; line-height: 15px; color: var(--muted); }
       .dropzone .dz-browse { color: var(--brand); text-decoration: underline; }
+      /* Verified anonymous access (owner mock feedback 2026-12-25): the flag is a read-only badge on the
+         row and a checkbox in the item's own dialog; the code panel states its code as a mask. */
+      .occ-warn { margin: 0; padding: 8px 12px; border-bottom: 1px solid var(--hair); background: var(--warn-soft); font-size: 12px; line-height: 17px; color: var(--ink-2); }
+      .occ-warn b { color: var(--ink); font-weight: 600; }
+      .access-panel { margin: 12px 0 0; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+      .access-head { display: flex; align-items: center; gap: 10px; padding: 6px 12px; border-bottom: 1px solid var(--hair); }
+      .access-head h3 { margin: 0; font-size: 13px; font-weight: 600; color: var(--ink); }
+      .access-head .verb { margin-left: auto; }
+      .access-body { display: flex; flex-direction: column; gap: 7px; padding: 9px 12px 11px; }
+      .access-copy { margin: 0; font-size: 12px; line-height: 17px; color: var(--ink-2); }
+      .access-copy b { color: var(--ink); font-weight: 600; }
+      .access-facts { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--ink-2); }
+      .access-facts .sep { color: var(--hair); }
+      .access-facts .acts { margin-left: auto; display: flex; gap: 8px; }
+      .access-none { font-size: 12px; color: var(--muted); }
+      .access-code-box { display: flex; align-items: center; gap: 14px; padding: 10px 12px; border: 1px solid var(--control-line); border-radius: 6px; background: var(--field); }
+      .access-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 26px; line-height: 32px; letter-spacing: 0.16em; font-weight: 600; color: var(--ink); }
+      .access-code-box .btn { margin-left: auto; }
+      .access-mask { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.14em; color: var(--ink-2); }
+      .access-flag { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--canvas); }
+      .access-flag .occ-warn { margin: 0; padding: 0; border: 0; background: none; font-size: 11.5px; line-height: 16px; color: var(--muted); }
+      .access-flag .occ-warn b { color: var(--ink-2); }
+      .access-codes-table { margin-top: 2px; }
+      .access-codes-table td { vertical-align: top; }
+      .access-codes-table .grid-status { width: auto; max-width: 100%; }
+      .access-codes-table th { white-space: nowrap; }
 
     </style>
   </head>
@@ -891,13 +978,14 @@
           <div class="panel-pane" id="pane-media" role="tabpanel" aria-labelledby="tab-media">
             <div class="occ-scope">
               <span><b>Sun 13 Dec 2026</b> · 17:30–19:30 · Main Auditorium</span>
-              <span class="who">served at one capability URL each</span>
+              <span class="who">served at one capability URL each · every row’s verbs are in its trailing menu</span>
               <button class="btn panel-verb">Add media</button>
             </div>
+            <p class="occ-warn"><b>Allow verified anonymous access</b> — off by default. An allowed item is reachable from this occurrence's event access code and <b>stays shareable by anyone who holds its link</b>, so it must not contain member personal data.</p>
             <div class="table-scroll">
               <table class="grid-table" aria-label="Occurrence media">
-                <colgroup><col style="width: 28%" /><col style="width: 10%" /><col style="width: 13%" /><col style="width: 15%" /><col style="width: 12%" /><col style="width: 7%" /><col style="width: 15%" /></colgroup>
-                <thead><tr><th>Item</th><th>Type</th><th>Status</th><th>Posted</th><th>Visible until</th><th>Rev</th><th><span class="sr-only">Action</span></th></tr></thead>
+                <colgroup><col style="width: 21%" /><col style="width: 9%" /><col style="width: 12%" /><col style="width: 14%" /><col style="width: 11%" /><col style="width: 5%" /><col style="width: 16%" /><col style="width: 12%" /></colgroup>
+                <thead><tr><th>Item</th><th>Type</th><th>Status</th><th>Posted</th><th>Visible until</th><th>Rev</th><th>Verified access</th><th><span class="sr-only">Action</span></th></tr></thead>
                 <tbody>
                 <tr>
                   <td><div class="occ-stack"><span class="grid-name">Watch the evening service</span><span class="when-sub">Occurrence · link</span></div></td>
@@ -906,7 +994,16 @@
                   <td>13 Dec 2026, 17:35</td>
                   <td>—</td>
                   <td class="dlg-mono">r2</td>
-                  <td><div class="row-actions"><button class="link-btn">Edit</button><button class="link-btn">Replace</button><button class="link-btn">Stop sharing</button></div></td>
+                  <td><span class="muted-12">Off</span></td>
+                  <td><div class="occ-actions">
+                <button class="occ-kebab" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for Watch the evening service"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="3.4" cy="8" r="1.15" /><circle cx="8" cy="8" r="1.15" /><circle cx="12.6" cy="8" r="1.15" /></svg></button>
+                <div class="occ-menu" role="menu" aria-label="More actions for Watch the evening service" hidden>
+              <button role="menuitem">Edit media…</button>
+              <button role="menuitem">Replace…</button>
+              <div class="sep" role="separator"></div>
+              <button role="menuitem">Stop sharing</button>
+                </div>
+              </div></td>
                 </tr>
                 <tr>
                   <td><div class="occ-stack"><span class="grid-name">Bible study notes — Week 3</span><span class="when-sub">Bible study · PDF</span></div></td>
@@ -915,7 +1012,16 @@
                   <td>13 Dec 2026, 18:04</td>
                   <td>20 Dec 2026</td>
                   <td class="dlg-mono">r1</td>
-                  <td><div class="row-actions"><button class="link-btn">Edit</button><button class="link-btn">Replace</button><button class="link-btn">Stop sharing</button></div></td>
+                  <td><span class="muted-12">Off</span></td>
+                  <td><div class="occ-actions">
+                <button class="occ-kebab" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for Bible study notes — Week 3"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="3.4" cy="8" r="1.15" /><circle cx="8" cy="8" r="1.15" /><circle cx="12.6" cy="8" r="1.15" /></svg></button>
+                <div class="occ-menu" role="menu" aria-label="More actions for Bible study notes — Week 3" hidden>
+              <button role="menuitem">Edit media…</button>
+              <button role="menuitem">Replace…</button>
+              <div class="sep" role="separator"></div>
+              <button role="menuitem">Stop sharing</button>
+                </div>
+              </div></td>
                 </tr>
                 <tr>
                   <td><div class="occ-stack"><span class="grid-name">Order of service</span><span class="when-sub">Occurrence · PDF</span></div></td>
@@ -924,7 +1030,15 @@
                   <td>—</td>
                   <td>—</td>
                   <td class="dlg-mono">r1</td>
-                  <td><div class="row-actions"><button class="link-btn">Post live</button><button class="link-btn">Edit</button><button class="link-btn">Replace</button></div></td>
+                  <td><span class="muted-12">Off</span></td>
+                  <td><div class="occ-actions">
+                <button class="occ-kebab" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for Order of service"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="3.4" cy="8" r="1.15" /><circle cx="8" cy="8" r="1.15" /><circle cx="12.6" cy="8" r="1.15" /></svg></button>
+                <div class="occ-menu" role="menu" aria-label="More actions for Order of service" hidden>
+              <button role="menuitem">Post live…</button>
+              <button role="menuitem">Edit media…</button>
+              <button role="menuitem">Replace…</button>
+                </div>
+              </div></td>
                 </tr>
                 <tr>
                   <td><div class="occ-stack"><span class="grid-name">Last week's stream</span><span class="when-sub">Occurrence · link</span></div></td>
@@ -933,12 +1047,24 @@
                   <td>6 Dec 2026, 17:32</td>
                   <td>—</td>
                   <td class="dlg-mono">r1</td>
-                  <td><div class="row-actions"><span class="muted-12">Reason: stale link</span></div></td>
+                  <td><span class="muted-12">read-only</span></td>
+                  <td><span class="muted-12">Reason: stale link</span></td>
                 </tr>
                 </tbody>
               </table>
             </div>
-            <p class="occ-note">A posted item fires <b>media_posted</b> once; editing or replacing it does not send again. <b>Stop sharing</b> removes it from member views at once — its link answers <b>404</b> — and the item and its history stay in the record.</p>
+            <p class="occ-note">A posted item fires <b>media_posted</b> once; editing or replacing it does not send again. <b>Stop sharing</b> removes it from member views at once and its link answers <b>404</b> — the item and its history stay.</p>
+            <section class="access-panel" aria-label="Event access code">
+              <div class="access-head">
+                <h3>Event access code</h3>
+                <span class="grid-badge plain">Not issued</span>
+                <button class="btn panel-verb verb">Issue code</button>
+              </div>
+              <div class="access-body">
+                <p class="access-copy">One shared six-digit code for this occurrence, <b>shown once</b> at issue and never listed again — the record keeps only a hash, so no screen can recover it. An anonymous caller enters it from <b>5 Event access</b> and sees only this occurrence's scheduled sub-activities and the media allowed above; announce it at the venue.</p>
+                
+              </div>
+            </section>
           </div>
           <div class="panel-pane" id="pane-offerings" role="tabpanel" aria-labelledby="tab-offerings" hidden>
             <div class="occ-scope">
@@ -1053,6 +1179,12 @@
             <span class="cbox on" role="checkbox" aria-checked="true" aria-label="Copy to future occurrences" tabindex="0"><svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.4 6.2 2.3 2.3 4.9-5" /></svg></span>
             <span>Copy to future occurrences
               <small>One separate item per future scheduled occurrence — 20 Dec 2026 today; occurrences generated later start empty, each copy with its own link.</small>
+            </span>
+          </div>
+          <div class="occ-check">
+            <span class="cbox" role="checkbox" aria-checked="false" aria-label="Allow verified anonymous access" tabindex="0"></span>
+            <span>Allow verified anonymous access
+              <small>Off. Allowed items are reachable from this occurrence's event access code. A draft takes effect only when it is posted; a withdrawn item is read-only.</small>
             </span>
           </div>
           <p class="dlg-hint"><b>Documents are shareable by link.</b> Anyone holding an item’s link can open it, so keep member personal data — names, phone numbers, member numbers — out of a PDF and out of a link.</p>

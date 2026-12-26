@@ -46,7 +46,7 @@ The panel is read-only by design: the full offering catalogue/detail is O1 post-
 
 The USSD section in a production build:
 
-- The sidebar keeps Codes, Registrations, Clocking, Headcount, Offerings count, Activities, Products
+- The sidebar keeps Codes, Registrations, Clocking, Headcount, Offerings count, Events, Products
   and Claims. **The Simulator item is absent.**
 - The page carries one notice: `USSD is not live in this production build.` It explains that the
   Simulator is development-only, `POST /dev/ussd/session` refuses, and handset sessions return

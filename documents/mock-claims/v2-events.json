@@ -4,7 +4,8 @@
     "documents/specs/member-registrations-ui.md",
     "documents/specs/member-registrations-events-offerings.md",
     "documents/specs/member-registrations-event-notifications.md",
-    "documents/specs/member-registrations-event-occurrence-media.md"
+    "documents/specs/member-registrations-event-occurrence-media.md",
+    "documents/specs/member-registrations-verified-anonymous-access.md"
   ],
   "surfaces": [
     {
@@ -1735,107 +1736,182 @@
     "47-occurrence-media": {
       "mock": {
         "path": "mockups/v2-events/47-occurrence-media.png",
-        "sha256": "dbd12a711641f01af26da6370b28887081d99501ba707e60e6b287140aaf1c61",
+        "sha256": "4b290301a8170f2055d8f014451d4303272228573d16f5c07961f18dc80d6b83",
         "source": "mockups/v2-events/47-occurrence-media.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-24",
-        "sha256": "dbd12a711641f01af26da6370b28887081d99501ba707e60e6b287140aaf1c61"
+        "at": "2026-12-26",
+        "sha256": "4b290301a8170f2055d8f014451d4303272228573d16f5c07961f18dc80d6b83"
       },
-      "note": "Re-cut 2026-12-24 to the owner's mock review: the Media tab is selected after Sub-activities on the two-column detail with the inline description, the Occurrences · Sub-activities · Media · Offerings · Recurrence strip and the 320 px rail of four dashboard cards in two rows plus Notifications. The panel's statuses read Draft / Live / Ended and its row verbs are Post live / Edit / Replace / Stop sharing. Four items sit across the three states with title, link or PDF type, the sub-activity scope, posted and visible-until instants and the revision; the footnote states that media_posted fires once and that Stop sharing leaves a 404. Owner-signed 2026-12-24. Status pills inside grids now take the uniform allowable width, so Held, Scheduled and Cancelled are equal width with the text centred behind the 1px border (2026-12-24). The page's date window is the occurrences grid's filter bar - the From/To fields plus the Next 30/60/90 toggles with 90 selected - but that bar is not in frame on this capture's tab or dialog (2026-12-24)."
+      "note": "Re-cut 2026-12-24 to the owner's mock review: the Media tab is selected after Sub-activities on the two-column detail with the inline description, the Occurrences · Sub-activities · Media · Offerings · Recurrence strip and the 320 px rail of four dashboard cards in two rows plus Notifications. The panel's statuses read Draft / Live / Ended and its row verbs are Post live / Edit / Replace / Stop sharing. Four items sit across the three states with title, link or PDF type, the sub-activity scope, posted and visible-until instants and the revision; the footnote states that media_posted fires once and that Stop sharing leaves a 404. Owner-signed 2026-12-24. Status pills inside grids now take the uniform allowable width, so Held, Scheduled and Cancelled are equal width with the text centred behind the 1px border (2026-12-24). The page's date window is the occurrences grid's filter bar - the From/To fields plus the Next 30/60/90 toggles with 90 selected - but that bar is not in frame on this capture's tab or dialog (2026-12-24). Re-cut 2026-12-25 (owner mock feedback): the row verbs move into each row's trailing menu (`More actions for <title>`) and the Verified access column becomes a read-only badge - Allowed / Off / read-only - with no inline checkbox; the Event access code panel stays in its not-issued state. Re-signed by the owner 2026-12-26."
     },
     "48-media-add": {
       "mock": {
         "path": "mockups/v2-events/48-media-add.png",
-        "sha256": "8dfe762beddde4de0bd58b0683c8c1e48c6b0d69a13c0033317312b1b491eb7c",
+        "sha256": "c09d61c5610429b64379163811d139ad24af5423618cc7ef4519d0de404a94b7",
         "source": "mockups/v2-events/48-media-add.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-24",
-        "sha256": "8dfe762beddde4de0bd58b0683c8c1e48c6b0d69a13c0033317312b1b491eb7c"
+        "at": "2026-12-26",
+        "sha256": "c09d61c5610429b64379163811d139ad24af5423618cc7ef4519d0de404a94b7"
       },
-      "note": "Re-cut 2026-12-24 to the owner's mock review: the add-media dialog is compact over the Media tab of the two-column detail and keeps a visible PDF dropzone (Drop a PDF here, or browse; one file, up to 10 MiB, checked as a real PDF) beside the link choice, with the short required title, the description with its 280-character count, the sub-activity scope, the optional visible-until, Copy to future occurrences with its own-token copy, and the shareable-by-link / no-member-personal-data warning. Owner-signed 2026-12-24. The page's date window is the occurrences grid's filter bar - the From/To fields plus the Next 30/60/90 toggles with 90 selected - but that bar is not in frame on this capture's tab or dialog (2026-12-24)."
+      "note": "Re-cut 2026-12-24 to the owner's mock review: the add-media dialog is compact over the Media tab of the two-column detail and keeps a visible PDF dropzone (Drop a PDF here, or browse; one file, up to 10 MiB, checked as a real PDF) beside the link choice, with the short required title, the description with its 280-character count, the sub-activity scope, the optional visible-until, Copy to future occurrences with its own-token copy, and the shareable-by-link / no-member-personal-data warning. Owner-signed 2026-12-24. The page's date window is the occurrences grid's filter bar - the From/To fields plus the Next 30/60/90 toggles with 90 selected - but that bar is not in frame on this capture's tab or dialog (2026-12-24). Re-cut 2026-12-25 (owner mock feedback): the page behind draws the menu-only media table; the add dialog keeps its Allow verified anonymous access control, off by default. Re-signed by the owner 2026-12-26."
     },
     "49-media-post": {
       "mock": {
         "path": "mockups/v2-events/49-media-post.png",
-        "sha256": "a70092bc57af7b33d4dbc83b9ed6b02dd6d1e4db4dba0da68197c2e59d26616f",
+        "sha256": "65a15dc1c20186d097a507ddc0c9282bc87e758289663f02182de9bd481bd57f",
         "source": "mockups/v2-events/49-media-post.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-25",
-        "sha256": "a70092bc57af7b33d4dbc83b9ed6b02dd6d1e4db4dba0da68197c2e59d26616f"
+        "at": "2026-12-26",
+        "sha256": "65a15dc1c20186d097a507ddc0c9282bc87e758289663f02182de9bd481bd57f"
       },
-      "note": "Re-cut 2026-12-24 to the owner's mock review: Post becomes Post live in the row, the dialog title (Post live 'Order of service'?) and its primary verb. The confirmation keeps the projected reach per channel, the copy that the notice carries the title and the short link while WhatsApp carries the title alone and no file is attached on any channel, and the typed acknowledgement 128 SMS requires; the backdrop is the re-cut detail with the inline description, the Occurrences · Sub-activities · Media · Offerings · Recurrence strip and the 320 px rail of four dashboard cards in two rows plus Notifications. Re-cut 2026-12-25 (owner-signed): the shortened first-party link is settled as the 10-char Crockford base32 placeholder `bit.ly/9c1e4a7b2d`, and the dialog's channel rule reads absolute https in email and SMS, host and path in the inbox and the USSD body, WhatsApp title-only. Status pills inside grids now take the uniform allowable width, so Held, Scheduled and Cancelled are equal width with the text centred behind the 1px border (2026-12-24). The page's date window is the occurrences grid's filter bar - the From/To fields plus the Next 30/60/90 toggles with 90 selected - but that bar is not in frame on this capture's tab or dialog (2026-12-24). Parity re-cut 2026-12-25 (Tier 2 review): the typed-acknowledgement hint now includes \"Not a figure to work out.\" matching the build and the baseline; owner-signed 2026-12-25."
+      "note": "Re-cut 2026-12-24 to the owner's mock review: Post becomes Post live in the row, the dialog title (Post live 'Order of service'?) and its primary verb. The confirmation keeps the projected reach per channel, the copy that the notice carries the title and the short link while WhatsApp carries the title alone and no file is attached on any channel, and the typed acknowledgement 128 SMS requires; the backdrop is the re-cut detail with the inline description, the Occurrences · Sub-activities · Media · Offerings · Recurrence strip and the 320 px rail of four dashboard cards in two rows plus Notifications. Re-cut 2026-12-25 (owner-signed): the shortened first-party link is settled as the 10-char Crockford base32 placeholder `bit.ly/9c1e4a7b2d`, and the dialog's channel rule reads absolute https in email and SMS, host and path in the inbox and the USSD body, WhatsApp title-only. Status pills inside grids now take the uniform allowable width, so Held, Scheduled and Cancelled are equal width with the text centred behind the 1px border (2026-12-24). The page's date window is the occurrences grid's filter bar - the From/To fields plus the Next 30/60/90 toggles with 90 selected - but that bar is not in frame on this capture's tab or dialog (2026-12-24). Parity re-cut 2026-12-25 (Tier 2 review): the typed-acknowledgement hint now includes \"Not a figure to work out.\" matching the build and the baseline; owner-signed 2026-12-25. Re-cut 2026-12-25 (verified anonymous access): the dialog closes with the flag off for this item, so the event access code will not list it while its link stays open to anyone holding it; the page behind is the menu-only media table, and the typed-acknowledgement text and shortened link are unchanged. Re-signed by the owner 2026-12-26."
     },
     "50-media-post-no-notice": {
       "mock": {
         "path": "mockups/v2-events/50-media-post-no-notice.png",
-        "sha256": "17052a29da7f0d7f5b68043231c9427dc17a11480eb2618ede0e4cea4fa23b94",
+        "sha256": "0386c12d0b2baed217bcf7c8a4891cc0f2838d1e65abb87f0e553227d3faffcf",
         "source": "mockups/v2-events/50-media-post-no-notice.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-25",
-        "sha256": "17052a29da7f0d7f5b68043231c9427dc17a11480eb2618ede0e4cea4fa23b94"
+        "at": "2026-12-26",
+        "sha256": "0386c12d0b2baed217bcf7c8a4891cc0f2838d1e65abb87f0e553227d3faffcf"
       },
-      "note": "Re-cut 2026-12-24 to the owner's mock review: Post live with the frozen revision carrying no media_posted content - the fact is recorded, every channel reads 0, nothing is queued, and the item is still visible at its link; Post live stays available. Re-cut 2026-12-25 (owner-signed): the shortened first-party link is settled as the 10-char Crockford base32 placeholder `bit.ly/9c1e4a7b2d`, and the dialog's channel rule reads absolute https in email and SMS, host and path in the inbox and the USSD body, WhatsApp title-only. Owner-signed 2026-12-24. Status pills inside grids now take the uniform allowable width, so Held, Scheduled and Cancelled are equal width with the text centred behind the 1px border (2026-12-24). The page's date window is the occurrences grid's filter bar - the From/To fields plus the Next 30/60/90 toggles with 90 selected - but that bar is not in frame on this capture's tab or dialog (2026-12-24)."
+      "note": "Re-cut 2026-12-24 to the owner's mock review: Post live with the frozen revision carrying no media_posted content - the fact is recorded, every channel reads 0, nothing is queued, and the item is still visible at its link; Post live stays available. Re-cut 2026-12-25 (owner-signed): the shortened first-party link is settled as the 10-char Crockford base32 placeholder `bit.ly/9c1e4a7b2d`, and the dialog's channel rule reads absolute https in email and SMS, host and path in the inbox and the USSD body, WhatsApp title-only. Owner-signed 2026-12-24. Status pills inside grids now take the uniform allowable width, so Held, Scheduled and Cancelled are equal width with the text centred behind the 1px border (2026-12-24). The page's date window is the occurrences grid's filter bar - the From/To fields plus the Next 30/60/90 toggles with 90 selected - but that bar is not in frame on this capture's tab or dialog (2026-12-24). Re-cut 2026-12-25 (verified anonymous access): the no-notice dialog carries the same flag line - off, so the code does not list the item and its link is unchanged; the page behind is the menu-only media table. Re-signed by the owner 2026-12-26."
     },
     "51-media-withdraw": {
       "mock": {
         "path": "mockups/v2-events/51-media-withdraw.png",
-        "sha256": "4d52a2cf56d32f19c604420eceba81633638b097f0a1bbf50d25eb8421343758",
+        "sha256": "0cb1b9905b4c7dec565b080a9b89eaecedea4cbc46af3956a93844fd6ccbda9b",
         "source": "mockups/v2-events/51-media-withdraw.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-24",
-        "sha256": "4d52a2cf56d32f19c604420eceba81633638b097f0a1bbf50d25eb8421343758"
+        "at": "2026-12-26",
+        "sha256": "0cb1b9905b4c7dec565b080a9b89eaecedea4cbc46af3956a93844fd6ccbda9b"
       },
-      "note": "Re-cut 2026-12-24 to the owner's mock review: Withdraw becomes Stop sharing - the title (Stop sharing 'Watch the evening service'?), the primary verb and the copy: removed from member views at once, the link answers 404, and the item and its history stay in the record. The optional reason and optional visible-until remain, and the status chip reads Ended. The backdrop is the re-cut detail with the inline description, the Occurrences · Sub-activities · Media · Offerings · Recurrence strip and the 320 px rail of four dashboard cards in two rows plus Notifications. Owner-signed 2026-12-24. Status pills inside grids now take the uniform allowable width, so Held, Scheduled and Cancelled are equal width with the text centred behind the 1px border (2026-12-24). The page's date window is the occurrences grid's filter bar - the From/To fields plus the Next 30/60/90 toggles with 90 selected - but that bar is not in frame on this capture's tab or dialog (2026-12-24)."
+      "note": "Re-cut 2026-12-24 to the owner's mock review: Withdraw becomes Stop sharing - the title (Stop sharing 'Watch the evening service'?), the primary verb and the copy: removed from member views at once, the link answers 404, and the item and its history stay in the record. The optional reason and optional visible-until remain, and the status chip reads Ended. The backdrop is the re-cut detail with the inline description, the Occurrences · Sub-activities · Media · Offerings · Recurrence strip and the 320 px rail of four dashboard cards in two rows plus Notifications. Owner-signed 2026-12-24. Status pills inside grids now take the uniform allowable width, so Held, Scheduled and Cancelled are equal width with the text centred behind the 1px border (2026-12-24). The page's date window is the occurrences grid's filter bar - the From/To fields plus the Next 30/60/90 toggles with 90 selected - but that bar is not in frame on this capture's tab or dialog (2026-12-24). Re-cut 2026-12-25 (owner mock feedback): the page behind draws the menu-only media table; the Stop sharing dialog is otherwise unchanged - the optional reason and visible-until, and the copy that the link answers 404, the item leaves USSD and the member's list, and the row and its revision are kept. Re-signed by the owner 2026-12-26."
     },
     "52-occurrence-readonly": {
       "mock": {
         "path": "mockups/v2-events/52-occurrence-readonly.png",
-        "sha256": "7190d596e19f61b3306094072106fc36624ec80098f5d372b978dba10da2d821",
+        "sha256": "1ee83a19104e96cd431976f527426b7803451897153763714c0717ecb3483ee1",
         "source": "mockups/v2-events/52-occurrence-readonly.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-24",
-        "sha256": "7190d596e19f61b3306094072106fc36624ec80098f5d372b978dba10da2d821"
+        "at": "2026-12-26",
+        "sha256": "1ee83a19104e96cd431976f527426b7803451897153763714c0717ecb3483ee1"
       },
-      "note": "Re-cut 2026-12-24 to the owner's mock review: the cancelled occurrence reads read-only on the two-column detail with the inline description, the Occurrences · Sub-activities · Media · Offerings · Recurrence strip and the 320 px rail of four dashboard cards in two rows plus Notifications - 20 Dec cancelled with its pending opening cleared, the banner giving the reason, and the Sub-activities and Media tab states drawn without a write verb and with a Read-only chip, stating that nothing is surfaced or deleted and that an archived event reads the same way. Owner-signed 2026-12-24. Status pills inside grids now take the uniform allowable width, so Held, Scheduled and Cancelled are equal width with the text centred behind the 1px border (2026-12-24). The date window is the occurrences grid's filter bar, drawn with the Next 30/60/90 toggles (90 selected) and the From/To fields this state's dates fill; its hint reads \"UTC dates · today is 13 Dec 2026 · Africa/Accra\" and no per-preset anchoring caption is drawn beyond it (2026-12-24)."
+      "note": "Re-cut 2026-12-24 to the owner's mock review: the cancelled occurrence reads read-only on the two-column detail with the inline description, the Occurrences · Sub-activities · Media · Offerings · Recurrence strip and the 320 px rail of four dashboard cards in two rows plus Notifications - 20 Dec cancelled with its pending opening cleared, the banner giving the reason, and the Sub-activities and Media tab states drawn without a write verb and with a Read-only chip, stating that nothing is surfaced or deleted and that an archived event reads the same way. Owner-signed 2026-12-24. Status pills inside grids now take the uniform allowable width, so Held, Scheduled and Cancelled are equal width with the text centred behind the 1px border (2026-12-24). The date window is the occurrences grid's filter bar, drawn with the Next 30/60/90 toggles (90 selected) and the From/To fields this state's dates fill; its hint reads \"UTC dates · today is 13 Dec 2026 · Africa/Accra\" and no per-preset anchoring caption is drawn beyond it (2026-12-24). Re-cut 2026-12-25 (owner mock feedback): the cancelled occurrence keeps its reason banner and both read-only panels, its occurrence kebabs draw the component's own surface, and the Media tab carries no row menu and a read-only Verified access column - nothing surfaced, nothing deleted. Re-signed by the owner 2026-12-26."
     },
     "53-occurrence-row-menu": {
       "mock": {
         "path": "mockups/v2-events/53-occurrence-row-menu.png",
-        "sha256": "ce2c4be7371642bf5a63f72f7d6e5a4640d41b7852300560dd0141aebbf1897d",
+        "sha256": "5fff9419f4b95db696027c3870a7689f8c7e82b905255190dcdcfaab2379c253",
         "source": "mockups/v2-events/53-occurrence-row-menu.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-24",
-        "sha256": "ce2c4be7371642bf5a63f72f7d6e5a4640d41b7852300560dd0141aebbf1897d"
+        "at": "2026-12-26",
+        "sha256": "5fff9419f4b95db696027c3870a7689f8c7e82b905255190dcdcfaab2379c253"
       },
-      "note": "Re-cut 2026-12-24 to the owner's mock review: the row menu opens downward from today's pressed kebab - Mark opened, Sub-activities, Media, the separator and the destructive Cancel last - with the panel's clip lifted so the card is whole, while every other row keeps its menu closed and its compact height. The page is the two-column detail with the inline description, the Occurrences · Sub-activities · Media · Offerings · Recurrence strip and the 320 px rail of four dashboard cards in two rows plus Notifications. Owner-signed 2026-12-24. Status pills inside grids now take the uniform allowable width, so Held, Scheduled and Cancelled are equal width with the text centred behind the 1px border (2026-12-24). The date window is the occurrences grid's filter bar, drawn with the Next 30/60/90 toggles (90 selected) and the From/To fields this state's dates fill; its hint reads \"UTC dates · today is 13 Dec 2026 · Africa/Accra\" and no per-preset anchoring caption is drawn beyond it (2026-12-24)."
+      "note": "Re-cut 2026-12-24 to the owner's mock review: the row menu opens downward from today's pressed kebab - Mark opened, Sub-activities, Media, the separator and the destructive Cancel last - with the panel's clip lifted so the card is whole, while every other row keeps its menu closed and its compact height. The page is the two-column detail with the inline description, the Occurrences · Sub-activities · Media · Offerings · Recurrence strip and the 320 px rail of four dashboard cards in two rows plus Notifications. Owner-signed 2026-12-24. Status pills inside grids now take the uniform allowable width, so Held, Scheduled and Cancelled are equal width with the text centred behind the 1px border (2026-12-24). The date window is the occurrences grid's filter bar, drawn with the Next 30/60/90 toggles (90 selected) and the From/To fields this state's dates fill; its hint reads \"UTC dates · today is 13 Dec 2026 · Africa/Accra\" and no per-preset anchoring caption is drawn beyond it (2026-12-24). Re-cut 2026-12-25 (owner mock feedback, knock-on): the row menu draws the component's own surface (`OCC_ROW_CSS` reaches the page), so the kebab, the open menu's card and the row's owner tint are the built ones; the items are unchanged. Re-signed by the owner 2026-12-26."
+    },
+    "54-media-verified-allowed": {
+      "mock": {
+        "path": "mockups/v2-events/54-media-verified-allowed.png",
+        "sha256": "b081d9b0d684ca989a9390b94aafe178633c5fd435665836d1a4ab045f3465c8",
+        "source": "mockups/v2-events/54-media-verified-allowed.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-26",
+        "sha256": "b081d9b0d684ca989a9390b94aafe178633c5fd435665836d1a4ab045f3465c8"
+      },
+      "note": "New 2026-12-25 (owner mock feedback): two live media items carry the Allowed badge, the draft Off and the ended row read-only, every row verb sits in its trailing menu, and the Event access code panel names the masked code `48***1` with its expiry, redemption aggregate and View all codes / Void; redemptions count successful code entries, not people. Owner-signed 2026-12-26."
+    },
+    "55-event-access-code-issued": {
+      "mock": {
+        "path": "mockups/v2-events/55-event-access-code-issued.png",
+        "sha256": "f9bee2af3b6a73077e7e08b33d6c4303143ce3860f43970b86212ae4c4cf195d",
+        "source": "mockups/v2-events/55-event-access-code-issued.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-26",
+        "sha256": "f9bee2af3b6a73077e7e08b33d6c4303143ce3860f43970b86212ae4c4cf195d"
+      },
+      "note": "New 2026-12-25 (owner answer 56 A): the show-once dialog holds the six-digit plaintext `482911`, whose stored hint `48***1` matches the list and the panel; Copy, the copy that closing it is the end, the venue-announcement line and the default expiry are drawn over the menu-only media table with its masked active code. Owner-signed 2026-12-26."
+    },
+    "56-event-access-code-list": {
+      "mock": {
+        "path": "mockups/v2-events/56-event-access-code-list.png",
+        "sha256": "1e26f1786f4cc9860464071a447a025a741abe21cb584be8b91dbcadede35c0d",
+        "source": "mockups/v2-events/56-event-access-code-list.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-26",
+        "sha256": "1e26f1786f4cc9860464071a447a025a741abe21cb584be8b91dbcadede35c0d"
+      },
+      "note": "New 2026-12-25 (owner answer 56 A): the code history dialog names each row by its hint - `48***1`, `73***6`, `21***9` - explains the hint (first two digits, three masked, last digit; a pre-hint row reads `******`), and explains Redemptions as successful code entries, not unique people, beside Active / Expired / Voided, issuer, expiry, last redeemed and the Void action. Owner-signed 2026-12-26."
+    },
+    "57-media-edit": {
+      "mock": {
+        "path": "mockups/v2-events/57-media-edit.png",
+        "sha256": "d7891478bb25727a65ebd6adb875d918cf6a5ce7a21aefb920d5b63ef1ef0b5e",
+        "source": "mockups/v2-events/57-media-edit.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-26",
+        "sha256": "d7891478bb25727a65ebd6adb875d918cf6a5ce7a21aefb920d5b63ef1ef0b5e"
+      },
+      "note": "New 2026-12-25 (owner mock feedback): the Edit media dialog for a live item carries its fields plus a Verified access group with the Allow verified anonymous access checkbox on and the shareable-by-link warning; the row behind carries the Allowed badge. Owner-signed 2026-12-26."
+    },
+    "58-media-row-menu": {
+      "mock": {
+        "path": "mockups/v2-events/58-media-row-menu.png",
+        "sha256": "7a9d24ddfa3f722c499ced810d11839330e8e50c32c1bfabd82e6b318fb30f0f",
+        "source": "mockups/v2-events/58-media-row-menu.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-26",
+        "sha256": "7a9d24ddfa3f722c499ced810d11839330e8e50c32c1bfabd82e6b318fb30f0f"
+      },
+      "note": "New 2026-12-25 (owner mock feedback): the media row's trailing menu drawn open - Edit media…, Replace…, the separator and Stop sharing - with no inline verbs on any row. Owner-signed 2026-12-26."
     },
     "80-template-trigger-kinds": {
       "mock": {

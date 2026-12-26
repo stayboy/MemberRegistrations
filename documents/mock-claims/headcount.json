@@ -18,44 +18,47 @@
     "live": {
       "mock": {
         "path": "mockups/headcount/10-capture-state.png",
-        "sha256": "6f507845362cf25da3fa3a879c39c4f2e778c0f3f86244b14b4a2413a0687a5d",
+        "sha256": "ec14faf6424e0a96ce39f3159a4291cced972e49d02b574ae335202751734d27",
         "source": "mockups/headcount/10-capture-state.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-11-15",
-        "sha256": "6f507845362cf25da3fa3a879c39c4f2e778c0f3f86244b14b4a2413a0687a5d"
-      }
+        "at": "2026-12-26",
+        "sha256": "ec14faf6424e0a96ce39f3159a4291cced972e49d02b574ae335202751734d27"
+      },
+      "note": "re-cut 2026-12-25: one sidebar label only - the USSD block's domain item reads `Events` instead of `Activities`; no headcount content changed. Owner-signed 2026-12-26."
     },
     "ended": {
       "mock": {
         "path": "mockups/headcount/13-headcount-ended.png",
-        "sha256": "7e4bda32a6c3335e6894add7a846d7162c787b57560714fa3bafd7faa44fb8dd",
+        "sha256": "40933e2ff3c7ccddb7caa69ba3b26554822621c1d58270b702add0b66c2e4a97",
         "source": "mockups/headcount/13-headcount-ended.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-11-15",
-        "sha256": "7e4bda32a6c3335e6894add7a846d7162c787b57560714fa3bafd7faa44fb8dd"
-      }
+        "at": "2026-12-26",
+        "sha256": "40933e2ff3c7ccddb7caa69ba3b26554822621c1d58270b702add0b66c2e4a97"
+      },
+      "note": "re-cut 2026-12-25: one sidebar label only - the USSD block's domain item reads `Events` instead of `Activities`; no headcount content changed. Owner-signed 2026-12-26."
     },
     "not-live": {
       "mock": {
         "path": "mockups/headcount/14-headcount-not-live.png",
-        "sha256": "b3adef7f109ec41a3e5f4d3397ffb23f2ec9bfab4a37e743d6e8d76e4548ca51",
+        "sha256": "8b4ff103a9d7c124ec63032539bfb2f6e2ab67d3b4e3ecd27264c4da694a64df",
         "source": "mockups/headcount/14-headcount-not-live.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-11-15",
-        "sha256": "b3adef7f109ec41a3e5f4d3397ffb23f2ec9bfab4a37e743d6e8d76e4548ca51"
-      }
+        "at": "2026-12-26",
+        "sha256": "8b4ff103a9d7c124ec63032539bfb2f6e2ab67d3b4e3ecd27264c4da694a64df"
+      },
+      "note": "re-cut 2026-12-25: one sidebar label only - the USSD block's domain item reads `Events` instead of `Activities`; no headcount content changed. Owner-signed 2026-12-26."
     }
   },
   "inventory": [

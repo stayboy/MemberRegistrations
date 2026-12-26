@@ -27,6 +27,7 @@ import {
   occurrenceRow,
   occurrencesTable,
   readOnlyMenu,
+  OCC_ROW_CSS,
 } from './occ-row.mjs';
 import {
   CARD_ARCHIVED,
@@ -91,6 +92,34 @@ const EXTRA_CSS = `      .occ-scope { display: flex; align-items: center; gap: 1
       .dropzone .dz-title { display: block; font-size: 12.5px; color: var(--ink); }
       .dropzone .dz-sub { display: block; margin-top: 2px; font-size: 11.5px; line-height: 15px; color: var(--muted); }
       .dropzone .dz-browse { color: var(--brand); text-decoration: underline; }
+      /* Verified anonymous access (owner mock feedback 2026-12-25): the flag is a read-only badge on the
+         row and a checkbox in the item's own dialog; the code panel states its code as a mask. */
+      .occ-warn { margin: 0; padding: 8px 12px; border-bottom: 1px solid var(--hair); background: var(--warn-soft); font-size: 12px; line-height: 17px; color: var(--ink-2); }
+      .occ-warn b { color: var(--ink); font-weight: 600; }
+      .access-panel { margin: 12px 0 0; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+      .access-head { display: flex; align-items: center; gap: 10px; padding: 6px 12px; border-bottom: 1px solid var(--hair); }
+      .access-head h3 { margin: 0; font-size: 13px; font-weight: 600; color: var(--ink); }
+      .access-head .verb { margin-left: auto; }
+      .access-body { display: flex; flex-direction: column; gap: 7px; padding: 9px 12px 11px; }
+      .access-copy { margin: 0; font-size: 12px; line-height: 17px; color: var(--ink-2); }
+      .access-copy b { color: var(--ink); font-weight: 600; }
+      .access-facts { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--ink-2); }
+      .access-facts .sep { color: var(--hair); }
+      .access-facts .acts { margin-left: auto; display: flex; gap: 8px; }
+      .access-none { font-size: 12px; color: var(--muted); }
+      .access-code-box { display: flex; align-items: center; gap: 14px; padding: 10px 12px; border: 1px solid var(--control-line); border-radius: 6px; background: var(--field); }
+      .access-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 26px; line-height: 32px; letter-spacing: 0.16em; font-weight: 600; color: var(--ink); }
+      .access-code-box .btn { margin-left: auto; }
+      .access-mask { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; letter-spacing: 0.06em; color: var(--ink-2); }
+      .access-hint { margin: 0; font-size: 11.5px; line-height: 16px; color: var(--muted); }
+      .access-hint b { color: var(--ink-2); font-weight: 600; }
+      .access-flag { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--canvas); }
+      .access-flag .occ-warn { margin: 0; padding: 0; border: 0; background: none; font-size: 11.5px; line-height: 16px; color: var(--muted); }
+      .access-flag .occ-warn b { color: var(--ink-2); }
+      .access-codes-table { margin-top: 2px; }
+      .access-codes-table td { vertical-align: top; }
+      .access-codes-table .grid-status { width: auto; max-width: 100%; }
+      .access-codes-table th { white-space: nowrap; }
 `;
 
 /* ---- the page --------------------------------------------------------------------------------- */
@@ -106,7 +135,7 @@ const document = ({ state, title, main }) => `<!doctype html>
 ${pageStyles}
     </style>
     <style>
-${DETAIL_CSS}${EXTRA_CSS}
+${DETAIL_CSS}${OCC_ROW_CSS}${EXTRA_CSS}
     </style>
   </head>
   ${shell(state)}
@@ -237,27 +266,54 @@ const subRow = ({ name, start, end, reason, cancelled = false, readOnly = false 
                   <td>${readOnly || cancelled ? '' : '<div class="row-actions"><button class="link-btn">Edit</button><button class="link-btn">Cancel</button></div>'}</td>
                 </tr>`;
 
-const mediaRow = (item, readOnly) => `                <tr>
+const flagCell = (item, readOnly) => {
+  if (readOnly) return '<td><span class="muted-12">read-only</span></td>';
+  if (item.allow === 'on') return '<td><span class="grid-badge accent">Allowed</span></td>';
+  if (item.allow === 'locked') return '<td><span class="muted-12">read-only</span></td>';
+  return '<td><span class="muted-12">Off</span></td>';
+};
+
+/* The row's verbs, in the set's trailing-menu idiom (P-1 / RowActionsMenu): Edits open the media
+   dialog, where the verified-access flag also lives, and the destructive Stop sharing sits after a
+   separator and last. A withdrawn row has no menu at all - it is read-only. */
+const mediaMenu = (item) => {
+  if (item.status === 'Live') {
+    return [{ label: 'Edit media…' }, { label: 'Replace…' }, null, { label: 'Stop sharing' }];
+  }
+  if (item.status === 'Draft') {
+    return [{ label: 'Post live…' }, { label: 'Edit media…' }, { label: 'Replace…' }];
+  }
+  return [];
+};
+
+const mediaRow = (item, readOnly, { openMenu = null } = {}) => {
+  const items = readOnly ? [] : mediaMenu(item);
+  const open = openMenu !== null && openMenu === item.title;
+  return `                <tr${open ? ' class="is-menu-open"' : ''}>
                   <td><div class="occ-stack"><span class="grid-name">${item.title}</span><span class="when-sub">${item.scope}</span></div></td>
                   <td><div class="occ-stack"><span class="grid-badge plain">${item.kind}</span>${item.size ? `<span class="when-sub">${item.size}</span>` : ''}</div></td>
                   <td><div class="occ-stack"><span class="grid-status ${item.tone}">${item.status}</span>${item.fact ? `<span class="when-sub">${item.fact}</span>` : ''}</div></td>
                   <td>${item.posted}</td>
                   <td>${item.visibleUntil}</td>
                   <td class="dlg-mono">${item.revision}</td>
-                  <td>${readOnly ? '<div class="row-actions"><span class="muted-12">read-only</span></div>' : item.reason ? `<div class="row-actions"><span class="muted-12">${item.reason}</span></div>` : `<div class="row-actions">${item.verbs.map((v) => `<button class="link-btn">${v}</button>`).join('')}</div>`}</td>
+                  ${flagCell(item, readOnly)}
+                  <td>${readOnly ? '<span class="muted-12">read-only</span>' : items.length === 0 ? `<span class="muted-12">${item.reason ?? 'read-only'}</span>` : menuCell({ label: item.title, items, open })}</td>
                 </tr>`;
+};
 
-const mediaTable = (items, { readOnly = false, scope, note }) => `            <div class="occ-scope">
+const VERIFIED_WARNING = `            <p class="occ-warn"><b>Allow verified anonymous access</b> — off by default. An allowed item is reachable from this occurrence's event access code and <b>stays shareable by anyone who holds its link</b>, so it must not contain member personal data.</p>`;
+
+const mediaTable = (items, { readOnly = false, scope, note, openMenu = null }) => `            <div class="occ-scope">
               <span><b>${scope}</b> · 17:30–19:30 · Main Auditorium</span>
-              <span class="who">${readOnly ? 'hidden while the occurrence is cancelled' : 'served at one capability URL each'}</span>
+              <span class="who">${readOnly ? 'hidden while the occurrence is cancelled' : 'served at one capability URL each · every row’s verbs are in its trailing menu'}</span>
               ${readOnly ? '<span class="grid-badge plain">Read-only</span>' : '<button class="btn panel-verb">Add media</button>'}
             </div>
-            <div class="table-scroll">
+${readOnly ? '' : `${VERIFIED_WARNING}\n`}            <div class="table-scroll">
               <table class="grid-table" aria-label="Occurrence media">
-                <colgroup><col style="width: 28%" /><col style="width: 10%" /><col style="width: 13%" /><col style="width: 15%" /><col style="width: 12%" /><col style="width: 7%" /><col style="width: 15%" /></colgroup>
-                <thead><tr><th>Item</th><th>Type</th><th>Status</th><th>Posted</th><th>Visible until</th><th>Rev</th><th><span class="sr-only">Action</span></th></tr></thead>
+                <colgroup><col style="width: 21%" /><col style="width: 9%" /><col style="width: 12%" /><col style="width: 14%" /><col style="width: 11%" /><col style="width: 5%" /><col style="width: 16%" /><col style="width: 12%" /></colgroup>
+                <thead><tr><th>Item</th><th>Type</th><th>Status</th><th>Posted</th><th>Visible until</th><th>Rev</th><th>Verified access</th><th><span class="sr-only">Action</span></th></tr></thead>
                 <tbody>
-${items.map((item) => mediaRow(item, readOnly)).join('\n')}
+${items.map((item) => mediaRow(item, readOnly, { openMenu })).join('\n')}
                 </tbody>
               </table>
             </div>
@@ -290,6 +346,32 @@ ${exceptions.map(([date, tone, kind, text]) => `                  <tr><td>${date
             <p class="occ-note">${note}</p>`;
 };
 
+/* ---- the occurrence's Event access code panel (spec 2026-12-25, Q15/Q19) ----------------------- */
+
+/*
+ * One panel, three drawn states: `none` (no code issued yet), `active` (one live code, its aggregate
+ * and the two verbs) and `history` (the panel keeps its summary and the history opens as a dialog,
+ * `56`). The copy is the spec's: six digits, shown once, never listed or recoverable, no SMS delivery,
+ * and the warning that allowed media stays shareable by link.
+ */
+const accessPanel = ({ status = 'none' }) => {
+  const issued = status !== 'none';
+  return `            <section class="access-panel" aria-label="Event access code">
+              <div class="access-head">
+                <h3>Event access code</h3>
+                ${issued ? '<span class="grid-status">Active</span><span class="muted-12">expires 13 Dec 2026, 19:30</span>' : '<span class="grid-badge plain">Not issued</span>'}
+                <button class="btn panel-verb verb">Issue code</button>
+              </div>
+              <div class="access-body">
+                <p class="access-copy">One shared six-digit code for this occurrence, <b>shown once</b> at issue and never listed again — the record keeps a hint (two digits, a mask, the last digit) and a hash, never the code itself. An anonymous caller enters it from <b>5 Event access</b> and sees only this occurrence's scheduled sub-activities and the media allowed above; announce it at the venue.</p>
+                ${issued
+                  ? `<div class="access-facts"><span>Code <span class="access-mask">48***1</span></span><span class="sep">·</span><span><b>37</b> redemptions</span><span class="sep">·</span><span>last 13 Dec 2026, 17:41</span><span class="sep">·</span><span>issued 13 Dec 2026, 17:30 by Ama Mensah</span><span class="acts"><button class="link-btn">View all codes</button><button class="link-btn">Void</button></span></div>
+                <p class="access-hint">Redemptions count successful code entries: the same person entering the code again in a new session counts again, so 37 is not 37 people.</p>`
+                  : ''}
+              </div>
+            </section>`;
+};
+
 /* ---- the dialog surface ----------------------------------------------------------------------- */
 
 const dialog = ({ id, title, width = 560, body, cancel, confirm, confirmDisabled = false }) => `    <div class="scrim" role="presentation">
@@ -302,7 +384,7 @@ const dialog = ({ id, title, width = 560, body, cancel, confirm, confirmDisabled
 ${body}
         </div>
         <div class="dialog-foot">
-          <button class="btn">${cancel}</button>
+          ${cancel === null ? '' : `<button class="btn">${cancel}</button>`}
           <button class="btn primary"${confirmDisabled ? ' disabled aria-disabled="true"' : ''}>${confirm}</button>
         </div>
       </div>
@@ -377,9 +459,55 @@ const addMediaDialog = () =>
               <small>One separate item per future scheduled occurrence — 20 Dec 2026 today; occurrences generated later start empty, each copy with its own link.</small>
             </span>
           </div>
+          <div class="occ-check">
+            <span class="cbox" role="checkbox" aria-checked="false" aria-label="Allow verified anonymous access" tabindex="0"></span>
+            <span>Allow verified anonymous access
+              <small>Off. Allowed items are reachable from this occurrence's event access code. A draft takes effect only when it is posted; a withdrawn item is read-only.</small>
+            </span>
+          </div>
           <p class="dlg-hint"><b>Documents are shareable by link.</b> Anyone holding an item’s link can open it, so keep member personal data — names, phone numbers, member numbers — out of a PDF and out of a link.</p>`,
     cancel: 'Cancel',
     confirm: 'Save draft',
+  });
+
+/* The Edit dialog (owner mock feedback 2026-12-25): the row's verbs open it, and it is the one place
+   the per-item verified-access flag is set - no inline checkbox in the table. */
+const editMediaDialog = () =>
+  dialog({
+    id: 'media-edit',
+    title: "Edit media — ‘Watch the evening service’",
+    width: 620,
+    body: `          <p class="dialog-context">Sun 13 Dec 2026 · 17:30–19:30 · Main Auditorium · link · live since 13 Dec 2026, 17:35 · revision r2.</p>
+          <div class="dlg-field">
+            <label for="edit-url">Link <span class="req" aria-hidden="true">*</span></label>
+            <input class="dlg-input" id="edit-url" value="https://live.gracechapel.example/evening" />
+          </div>
+          <div class="occ-pair">
+            <div class="dlg-field">
+              <label for="edit-title">Title <span class="req" aria-hidden="true">*</span></label>
+              <input class="dlg-input" id="edit-title" value="Watch the evening service" />
+            </div>
+            <div class="dlg-field">
+              <label for="edit-scope">Belongs to</label>
+              <button class="dlg-input" id="edit-scope" style="display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left">Occurrence-wide ${chevron}</button>
+            </div>
+          </div>
+          <div class="dlg-field">
+            <label for="edit-desc">Description (optional)</label>
+            <textarea class="dlg-textarea" id="edit-desc" aria-describedby="edit-desc-count">Opens at 17:30. The recording stays here for a week.</textarea>
+            <p class="occ-count-line"><span id="edit-desc-count">55 of 280 characters</span><span>Visible until <input class="dlg-input" id="edit-until" value="20 Dec 2026" style="width:140px;height:26px;margin-left:6px" /></span></p>
+          </div>
+          <div class="access-flag">
+            <div class="occ-check">
+              <span class="cbox on" role="checkbox" aria-checked="true" aria-label="Allow verified anonymous access" tabindex="0">${tick}</span>
+              <span>Allow verified anonymous access
+                <small>On. This item is listed in the event access code, so an anonymous caller who enters the code reaches it on a basic phone.</small>
+              </span>
+            </div>
+            <p class="occ-warn"><b>It stays shareable by anyone who holds its link</b>, whether or not the caller has the code — so it must not contain member personal data: no names, phone numbers or member numbers.</p>
+          </div>`,
+    cancel: 'Cancel',
+    confirm: 'Save changes',
   });
 
 const stopSharingDialog = () =>
@@ -399,6 +527,67 @@ const stopSharingDialog = () =>
           </div>`,
     cancel: 'Keep it live',
     confirm: 'Stop sharing',
+  });
+
+/* The show-once dialog (spec Q15): the plaintext six digits exist here and nowhere else. */
+const issuedCodeDialog = () =>
+  dialog({
+    id: 'access-code-issued',
+    title: 'Event access code issued',
+    width: 540,
+    body: `          <p class="dialog-context">Sunday Evening Service · Sun 13 Dec 2026 · 17:30–19:30 · Main Auditorium.</p>
+          <div class="access-code-box"><span class="access-code" aria-label="Event access code 482911">482911</span><button class="btn">Copy</button></div>
+          <p class="dlg-hint"><b>Shown once.</b> Closing this dialog is the end of it: the code cannot be listed, looked up or recovered — the record keeps its hint <b>48***1</b> and a hash. If it is lost, void it and issue a new code.</p>
+          <div class="occ-count"><b>Announce it at the venue</b> — a screen, a notice or by word. Nothing is sent by SMS, WhatsApp or email to an anonymous caller, and using the code records no attendance, headcount or member.</div>
+          <p class="dlg-hint">Active from now until <b>13 Dec 2026, 19:30</b>, the occurrence's end. Issuing it voided the active code from 12 Dec 2026, which stays in the history as superseded.</p>`,
+    cancel: null,
+    confirm: 'Done',
+  });
+
+/* The code history dialog (spec Q15): status, issuer, expiry, the aggregate redemption facts, void. */
+const codeHistoryDialog = () =>
+  dialog({
+    id: 'access-codes',
+    title: 'Event access codes',
+    width: 820,
+    body: `          <p class="dialog-context">Sunday Evening Service · Sun 13 Dec 2026 · 17:30–19:30 · Main Auditorium.</p>
+          <div class="table-scroll">
+            <table class="grid-table access-codes-table" aria-label="Event access codes for this occurrence">
+              <colgroup><col style="width: 12%" /><col style="width: 13%" /><col style="width: 22%" /><col style="width: 18%" /><col style="width: 25%" /><col style="width: 10%" /></colgroup>
+              <thead><tr><th>Status</th><th>Event code</th><th>Issued</th><th>Expires</th><th>Redemptions</th><th><span class="sr-only">Action</span></th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><span class="grid-status">Active</span></td>
+                  <td><span class="access-mask">48***1</span></td>
+                  <td><div class="occ-stack"><span>13 Dec 2026, 17:30</span><span class="when-sub">Ama Mensah</span></div></td>
+                  <td>13 Dec 2026, 19:30</td>
+                  <td><div class="occ-stack"><span><b>37</b></span><span class="when-sub">last 13 Dec 2026, 17:41</span></div></td>
+                  <td><div class="row-actions"><button class="link-btn">Void</button></div></td>
+                </tr>
+                <tr>
+                  <td><span class="grid-status archived">Expired</span></td>
+                  <td><span class="access-mask">73***6</span></td>
+                  <td><div class="occ-stack"><span>13 Dec 2026, 09:12</span><span class="when-sub">Yaw Owusu</span></div></td>
+                  <td>13 Dec 2026, 12:00</td>
+                  <td><div class="occ-stack"><span><b>4</b></span><span class="when-sub">last 13 Dec 2026, 11:58</span></div></td>
+                  <td><span class="muted-12">—</span></td>
+                </tr>
+                <tr>
+                  <td><span class="grid-status cancelled">Voided</span></td>
+                  <td><span class="access-mask">21***9</span></td>
+                  <td><div class="occ-stack"><span>12 Dec 2026, 18:00</span><span class="when-sub">Ama Mensah</span></div></td>
+                  <td><div class="occ-stack"><span>13 Dec 2026, 19:30</span><span class="when-sub">voided 13 Dec, 09:10</span></div></td>
+                  <td><div class="occ-stack"><span><b>12</b></span><span class="when-sub">last 12 Dec 2026, 21:04</span></div></td>
+                  <td><span class="muted-12">—</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="dlg-hint">Each row shows the code's <b>hint</b> — the first two digits, three masked digits and the last digit. The rest is kept only as a hash, so the full code cannot be listed, looked up or recovered; it exists once, in the dialog that issues it. A code issued before hints were kept reads <span class="access-mask">******</span>.</p>
+          <p class="dlg-hint"><b>Redemptions</b> count successful code entries — the same person entering the code again in a new session counts again, so the number is not a count of people. Voiding stops a code at the next read and the row stays as history.</p>
+          <p class="dlg-hint">Voided 13 Dec 2026, 09:10 by Yaw Owusu: <b>“Shared in the wrong group chat.”</b></p>`,
+    cancel: 'Close',
+    confirm: 'Issue code',
   });
 
 /* ---- the evening fixture --------------------------------------------------------------------- */
@@ -451,13 +640,20 @@ const EVENING_SUBS = [
 ];
 
 const EVENING_MEDIA = [
-  { title: 'Watch the evening service', scope: 'Occurrence · link', kind: 'Link', status: 'Live', tone: '', fact: '13 Dec 17:35', posted: '13 Dec 2026, 17:35', visibleUntil: '—', revision: 'r2', verbs: ['Edit', 'Replace', 'Stop sharing'] },
-  { title: 'Bible study notes — Week 3', scope: 'Bible study · PDF', kind: 'PDF', size: '96 KB', status: 'Live', tone: '', fact: '13 Dec 18:04', posted: '13 Dec 2026, 18:04', visibleUntil: '20 Dec 2026', revision: 'r1', verbs: ['Edit', 'Replace', 'Stop sharing'] },
-  { title: 'Order of service', scope: 'Occurrence · PDF', kind: 'PDF', size: '214 KB', status: 'Draft', tone: 'held', fact: 'never posted', posted: '—', visibleUntil: '—', revision: 'r1', verbs: ['Post live', 'Edit', 'Replace'] },
-  { title: "Last week's stream", scope: 'Occurrence · link', kind: 'Link', status: 'Ended', tone: 'cancelled', fact: 'ended 12 Dec', posted: '6 Dec 2026, 17:32', visibleUntil: '—', revision: 'r1', reason: 'Reason: stale link' },
+  { title: 'Watch the evening service', scope: 'Occurrence · link', kind: 'Link', status: 'Live', tone: '', fact: '13 Dec 17:35', posted: '13 Dec 2026, 17:35', visibleUntil: '—', revision: 'r2', allow: 'off' },
+  { title: 'Bible study notes — Week 3', scope: 'Bible study · PDF', kind: 'PDF', size: '96 KB', status: 'Live', tone: '', fact: '13 Dec 18:04', posted: '13 Dec 2026, 18:04', visibleUntil: '20 Dec 2026', revision: 'r1', allow: 'off' },
+  { title: 'Order of service', scope: 'Occurrence · PDF', kind: 'PDF', size: '214 KB', status: 'Draft', tone: 'held', fact: 'never posted', posted: '—', visibleUntil: '—', revision: 'r1', allow: 'off' },
+  { title: "Last week's stream", scope: 'Occurrence · link', kind: 'Link', status: 'Ended', tone: 'cancelled', fact: 'ended 12 Dec', posted: '6 Dec 2026, 17:32', visibleUntil: '—', revision: 'r1', allow: 'locked', reason: 'Reason: stale link' },
 ];
 
-const evening = ({ active = 'occurrences', counts = { occurrences: 3, sub: 2, media: 4, offerings: 1, recurrence: 1 }, banner = '', overlay = '', lift = false, cancelled = false, openMenu = null, subReadOnly = false } = {}) => {
+/* The allowed cut (`54`): the two live items are flagged for verified anonymous access; the draft is
+   still off (its flag would take effect at Post) and the ended row stays read-only. */
+const withAllowed = () =>
+  EVENING_MEDIA.map((item) =>
+    item.status === 'Live' ? { ...item, allow: 'on' } : item,
+  );
+
+const evening = ({ active = 'occurrences', counts = { occurrences: 3, sub: 2, media: 4, offerings: 1, recurrence: 1 }, banner = '', overlay = '', lift = false, cancelled = false, openMenu = null, subReadOnly = false, access = 'none', allowed = false, openMediaMenu = null } = {}) => {
   const rows = [
     occurrenceRow({
       date: '6 Dec 2026',
@@ -556,13 +752,14 @@ const evening = ({ active = 'occurrences', counts = { occurrences: 3, sub: 2, me
       ],
       [
         'media',
-        mediaTable(EVENING_MEDIA, {
+        `${mediaTable(allowed ? withAllowed() : EVENING_MEDIA, {
           readOnly: subReadOnly,
           scope: subReadOnly ? 'Sun 20 Dec 2026' : 'Sun 13 Dec 2026',
+          openMenu: openMediaMenu,
           note: subReadOnly
             ? '<b>Occurrence cancelled:</b> nothing here is surfaced or fired, and the rows stay exactly as they were — history is never rewritten and no bytes are deleted.'
-            : 'A posted item fires <b>media_posted</b> once; editing or replacing it does not send again. <b>Stop sharing</b> removes it from member views at once — its link answers <b>404</b> — and the item and its history stay in the record.',
-        }),
+            : 'A posted item fires <b>media_posted</b> once; editing or replacing it does not send again. <b>Stop sharing</b> removes it from member views at once and its link answers <b>404</b> — the item and its history stay.',
+        })}${subReadOnly ? '' : `\n${accessPanel({ status: access })}`}`,
       ],
       [
         'recurrence',
@@ -942,6 +1139,11 @@ const states = [
     }),
   },
   { state: '53-occurrence-row-menu', title: 'event detail, an occurrence row menu open', main: evening({ openMenu: '13 Dec 2026', lift: true }) },
+  { state: '54-media-verified-allowed', title: 'event detail, media allowed for verified anonymous access', main: evening({ active: 'media', allowed: true, access: 'active' }) },
+  { state: '55-event-access-code-issued', title: 'event detail, event access code shown once', main: evening({ active: 'media', allowed: true, access: 'active', overlay: issuedCodeDialog() }) },
+  { state: '56-event-access-code-list', title: 'event detail, event access code history and void', main: evening({ active: 'media', allowed: true, access: 'active', overlay: codeHistoryDialog() }) },
+  { state: '57-media-edit', title: 'event detail, edit occurrence media', main: evening({ active: 'media', allowed: true, access: 'active', overlay: editMediaDialog() }) },
+  { state: '58-media-row-menu', title: 'event detail, a media row menu open', main: evening({ active: 'media', allowed: true, access: 'active', openMediaMenu: 'Watch the evening service', lift: true }) },
 ];
 
 /* 13c carries the attach-offering picker over the draft. */

@@ -652,16 +652,81 @@ way Fluent flips a popover at the frame's edge - so the owner can read the card'
 | `44-sub-activities` | One occurrence's sub-activities: Bible study 18:00-19:00 `Scheduled`, Sermon 19:00 `Cancelled` with its reason, the venue shown as **inherited**, the **Add sub-activity** verb, and the note that no automatic notice tells members of a move or cancellation |
 | `45-sub-activity-dialog` | The add/edit dialog: short required name, required start, optional end, the inherited venue read-only, and the tick copy (nothing after the start; a retime or cancel before it moves or stops the pending notice) |
 | `46-sub-activity-cancel` | The cancel confirmation: cancelled and never deleted, the optional reason kept on the history, its pending `activity_start` stopped if it has not fired |
-| `47-occurrence-media` | Four items across **draft / published / withdrawn** with title, link or PDF type, the sub-activity scope, posted and visible-until instants, the revision, and the row verbs Post / Edit / Replace / Withdraw |
-| `48-media-add` | The add-item dialog: **HTTPS link or PDF upload**, the link and title fields, the description with its **280-character** count, the sub-activity scope, optional visible-until, **Copy to future occurrences**, and the shareable-by-link / no-member-personal-data warning |
-| `49-media-post` | Post: occurrence and date, the per-channel reach, the shortened `bit.ly/<10-char>` link the notice carries (absolute `https://` in email and SMS, host and path in inbox and the USSD body), the copy that WhatsApp carries the title alone and **no file is attached on any channel**, and the typed acknowledgement 128 SMS requires, whose hint is the built dialog's — "…above the 100 this church confirms. Not a figure to work out." |
-| `50-media-post-no-notice` | Post with the frozen revision carrying no `media_posted` content: the fact is recorded, every channel 0, the item is still visible at its shortened `bit.ly/<10-char>` link, Post stays available |
-| `51-media-withdraw` | The optional reason, the optional visible-until (a date keeps it live until then), and the effect: the link answers **404**, the item leaves USSD and the member's list, the row and its revision are kept |
-| `52-occurrence-readonly` | A **cancelled occurrence** (20 Dec, opening cleared) with the reason banner and both panels drawn without a write verb and with a `Read-only` chip - nothing surfaced, nothing deleted |
-| `53-occurrence-row-menu` | The row menu drawn **open** on today's occurrence: `Mark opened`, `Sub-activities`, `Media`, the separator and `Cancel`, with the panel's clip lifted so the card is whole |
+| `47-occurrence-media` | Four items across **draft / published / withdrawn** with title, link or PDF type, the sub-activity scope, posted and visible-until instants, the revision, **no inline verbs** (each row's verbs are in its trailing `More actions for <title>` menu), the read-only **Verified access** badge (Allowed / Off / read-only) with its shareable-by-link warning, and the occurrence's **Event access code** panel in its not-issued state |
+| `48-media-add` | The add-item dialog: **HTTPS link or PDF upload**, the link and title fields, the description with its **280-character** count, the sub-activity scope, optional visible-until, **Copy to future occurrences**, **Allow verified anonymous access** (off by default), and the shareable-by-link / no-member-personal-data warning; the page behind is the menu-only table |
+| `49-media-post` | Post: occurrence and date, the per-channel reach, the shortened `bit.ly/<10-char>` link the notice carries (absolute `https://` in email and SMS, host and path in inbox and the USSD body), the copy that WhatsApp carries the title alone and **no file is attached on any channel**, the typed acknowledgement 128 SMS requires, whose hint is the built dialog's — "…above the 100 this church confirms. Not a figure to work out." — and the item's verified-access state (off, so the code will not list it and its link is unchanged) |
+| `50-media-post-no-notice` | Post with the frozen revision carrying no `media_posted` content: the fact is recorded, every channel 0, the item is still visible at its shortened `bit.ly/<10-char>` link, Post stays available, and the same verified-access line |
+| `51-media-withdraw` | The optional reason, the optional visible-until (a date keeps it live until then), and the effect: the link answers **404**, the item leaves USSD and the member's list, the row and its revision are kept — over the menu-only table |
+| `52-occurrence-readonly` | A **cancelled occurrence** (20 Dec, opening cleared) with the reason banner and both panels drawn without a write verb, no row menu, a read-only **Verified access** column and no access-code panel - nothing surfaced, nothing deleted |
+| `53-occurrence-row-menu` | The row menu drawn **open** on today's occurrence: `Mark opened`, `Sub-activities`, `Media`, the separator and `Cancel`, with the panel's clip lifted so the card is whole. Re-cut in this round as a knock-on: the menu now draws the component's own surface (`OCC_ROW_CSS` reaches the page - pressed kebab, menu card, the row marked as its owner); the items are unchanged |
+| `54-media-verified-allowed` | The allowed cut of `47`: the two live items carry an **Allowed** badge, the draft stays Off (its flag takes effect at Post) and the ended row reads `read-only`; verbs are in the row menus, and the **Event access code** panel shows the code's **hint** (`Code 48***1`), the active code's expiry, the redemption aggregate with the line that redemptions count entries not people, and the **View all codes** / **Void** verbs |
+| `55-event-access-code-issued` | The **show-once** dialog: the six-digit code `482911` with **Copy**, the copy that closing it is the end (never listed, looked up or recovered; the record keeps its hint `48***1` and a hash), the venue-announcement line (no SMS, WhatsApp or email, no attendance or member row), and the default expiry at the occurrence's end with the superseded previous code named |
+| `56-event-access-code-list` | The code history dialog: **Active / Expired / Voided** rows on one occurrence, each naming its code by its **hint** in an **Event code** column (`48***1`, `73***6`, `21***9`; a pre-hint row would read `******`), the hint explained as two digits, three masked, the last digit and the rest hash-only, **Redemptions** explained as successful entries rather than people, issuer and instant, expiry, last redeemed, the Active row's **Void**, and the voided row's reason |
+| `57-media-edit` | The **Edit media** dialog (owner feedback 2026-12-25), reached from a row's `Edit media…`: the item's link, title, scope, description, visible-until, and its own **Verified access** group - the `Allow verified anonymous access` checkbox **on**, the line that the item is listed in the event access code, and the warning that it stays shareable by anyone holding its link and must not contain member personal data |
+| `58-media-row-menu` | The media row's trailing menu drawn **open** on the allowed live item: `Edit media…`, `Replace…`, the separator and `Stop sharing` - the pattern every row follows, with the kebab's pressed state and the row marked as the menu's owner |
 
 The **opened marker is a fact, not a state** (FR-4b, Q4): it sits under the status pill and never reads
 as a close. `Live` stays clock-derived and **End of session** is still the only close.
+
+### Verified anonymous access (spec `member-registrations-verified-anonymous-access.md`, 2026-12-25; row pattern re-cut on owner feedback)
+
+Two controls on the Media tab, both occurrence-scoped and both drawn in `47`, `54`-`58`:
+
+- **The per-item flag lives in the Edit dialog, not on the row** (owner, 2026-12-25: "row actions inline
+  not recommended"). The table's **Verified access** column is a **read-only status**: an accent
+  **Allowed** badge when the item is in, a muted **Off** when it is not, and `read-only` on an ended or
+  withdrawn row. The control itself is the Fluent `Checkbox` in the item's own dialog - `Allow verified
+  anonymous access`, with the warning that an allowed item is reachable from the occurrence's event
+  access code and **stays shareable by anyone who holds its link**, so it must not contain member
+  personal data. `48` draws it **off** in the add dialog (a draft's flag takes effect at Post); `57`
+  draws it **on** in the Edit dialog for the live item, whose row behind carries the **Allowed** badge.
+- **The row's verbs are its trailing menu** (the same `RowActionsMenu` the occurrence rows use):
+  `Edit media…`, `Replace…`, the separator, `Stop sharing` on a live item; `Post live…`, `Edit media…`,
+  `Replace…` on a draft; nothing on a withdrawn row, which is read-only. The menu is drawn open once
+  (`58`) so its contents are reviewable, and the trigger is `More actions for <media title>`. Choosing
+  `Edit media…` is how the flag is reached: the flag is a property of one item with an audit trail and a
+  warning, and a second entry point in the menu would duplicate the rule rather than shorten the path.
+  The menu control, its pressed state and the row's owner tint are `OCC_ROW_CSS` from `occ-row.mjs`,
+  now injected into every state this builder writes.
+- **The Event access code panel.** One shared six-digit code per occurrence, issued by any
+  authenticated officer: `Issue code` in the panel head, the plaintext shown **once** in `55` with a
+  Copy button (`482911` is the synthetic drawing; the build's code is a CSPRNG draw), and the derived
+  statuses **Active / Expired / Voided** in the history dialog (`56`) with issuer, expiry, the
+  aggregate `redemptions` and `last redeemed` - never the plaintext - and the Active row's **Void**.
+  `54` is the running state: the panel carries the code's **hint** (`Code 48***1`), the active code's
+  expiry, its aggregate and the two verbs. `47` is the state before anything is issued and shows no
+  code value at all.
+
+**The hint is the mask** (owner, 2026-12-25: "add last digit to hint as well. eg. 48***1"). Every code
+row in `56`, and the active fact line in `54`, names its code by a stored hint: **two leading digits, three
+`*`, the last digit** (`48***1`, `73***6`, `21***9`). The rest is kept only as an HMAC, so the full code
+cannot be listed, looked up or recovered; it exists once, in the dialog that issues it (`55`, whose
+`482911` is the one plaintext a screen carries, and whose hint `48***1` matches the list). A code issued
+before hints were kept reads `******`. The build must therefore persist the three disclosed digits
+(`code_hint`) beside the hash - a data-model addition for Round B, not a change to what is stored about a
+caller.
+
+**Redemptions are entries, not people** (owner, 2026-12-25: "explain meaning of redemptions"). Both `54`
+and `56` say so in words: redemptions count successful code entries, the same person entering the code
+again in a new session counts again, so 37 is not 37 people. That is the honest reading of the aggregate
+the spec keeps (`redemption_count` / `last_redeemed_at`) with no per-attendee ledger.
+
+`56`'s three rows are one occurrence's history and they add up: the active code was issued at 17:30
+(today's occurrence, expiring at its 19:30 end, 37 redemptions), a deliberately short 12:00 expiry
+expired earlier the same day (4), and the code issued the evening before was voided at 09:10 with the
+reason "Shared in the wrong group chat" (12). Issuing the 17:30 code superseded nothing: the earlier
+rows were already expired at that instant, which is why no row reads `superseded` here.
+
+The page grew: `47` is **962** and `54`/`58` are **1013**/**990** px tall at 1440 wide, inside the set's
+existing range for a page state (`02` is 944, `52` is 959), and `55`-`57` are the 1440 x 900 frame with
+the dialog over it. `52` stays 959.
+
+**A knock-on this round fixed:** `53-occurrence-row-menu` predated `OCC_ROW_CSS` reaching the page, so the
+occurrence menu it draws open was unstyled - default button boxes, no menu surface - while `58` draws the
+same component correctly. `53` is therefore re-cut in the same pass (its items and copy unchanged) so the
+set draws one menu surface, not two. `52` moves with it for the same reason: its occurrence kebabs are now
+the component's own.
+
 
 ### The six details re-cut to it (owner, 2026-12-24, Q4-Q6)
 
